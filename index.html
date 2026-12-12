@@ -260,9 +260,9 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
 <section class="card">
   <div class="row"><h2>Yanlış defteri</h2><button class="pri" id="wqopen">+ Soru ekle</button></div>
   <div class="wqf" id="wqform">
-    <div class="form"><label>Ders<select id="wqd"></select></label><label style="grid-column:span 2">Konu<input id="wqk" maxlength="50" placeholder="ör. Mol kavramı"></label><label style="grid-column:1/-1">Kaynak<input id="wqs" maxlength="60" placeholder="ör. 3D TYT Kimya, s.45, soru 7"></label></div>
+    <div class="form"><label>Ders<select id="wqd"></select></label><label style="grid-column:span 2">Konu<input id="wqk" maxlength="50" placeholder="ör. Mol kavramı" list="wqkl"><datalist id="wqkl"></datalist></label><label style="grid-column:1/-1">Kaynak<input id="wqs" maxlength="60" placeholder="ör. 3D TYT Kimya, s.45, soru 7"></label></div>
     <div class="mut" style="margin-top:8px">Neden yanlış yaptın?</div><div class="types" id="wqt"></div>
-    <label class="mut" style="display:block">Doğru çözüm / not<textarea id="wqn" rows="2" placeholder="Doğrusu neydi, bir dahakine neye dikkat edeceksin?"></textarea></label>
+    <label class="mut" style="display:block">Doğru çözüm<textarea id="wqcz" rows="2" placeholder="Doğru cevap ve çözüm yolu"></textarea></label><label class="mut" style="display:block;margin-top:6px">Kişisel not<textarea id="wqn" rows="2" placeholder="Bir dahakine neye dikkat edeceksin?"></textarea></label>
     <div class="mut" style="margin-top:8px">Sorunun fotoğrafı (isteğe bağlı)</div>
     <div class="inl" style="margin-top:4px"><label class="pri" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--g) 65%,#000)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotoğraf çek<input type="file" id="wqcam" accept="image/*" capture="environment" style="display:none"></label>
     <label style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);font-weight:600;cursor:pointer;box-shadow:0 3px 0 var(--line)">Galeriden seç<input type="file" id="wqi" accept="image/*" style="display:none"></label></div>
@@ -673,7 +673,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='4.0';
+const APPV='4.1';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -758,7 +758,9 @@ function validS(o){if(!o||typeof o!=='object'||Array.isArray(o)||!o.cal||typeof 
      if(RECOVERED){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}}}
  else{try{for(const o of['hayat-oyun-v2','hayat-oyun-v1']){const v=JSON.parse(localStorage.getItem(o)||'null');if(v&&v.cal){S.cal=v.cal;break}}}catch(e){}}}
 /* data version + migrations (each runs once, after a safety copy) */
-const DV=2,MIGS=[];
+const DV=3,MIGS=[];
+MIGS[2]=function(o){const ren={'Bilgi eksikliği':'Konuyu bilmiyorum','Soruyu yanlış okuma':'Soruyu yanlış anladım'},d=new Date(),tk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  (o.wq||[]).forEach(w=>{if(ren[w.type])w.type=ren[w.type];if(!w.rv)w.rv=w.st==='cozuldu'?{st:5,due:'',n:1,ok:1,fail:0,last:w.sol||''}:{st:0,due:tk,n:0,ok:0,fail:0,last:''}})};
 MIGS[1]=function(o){o.tp=o.tp||{};o.qs=o.qs||[];o.opt=o.opt||[];const CHm=[1,3,7,14,30],map={0:0,1:2,2:4,3:5};
   for(const k in (o.topics||{})){const r=o.tp[k]||(o.tp[k]={s:0,c:0,w:0,b:0,min:0,last:'',h:[],rv:null});if(r.rv)continue;const old=(o.rev||{})[k]||0,st=map[Math.min(3,old)];
     if(st>=5)r.rv={st:5,due:'',ok:old,fail:0,hist:[]};else{const base=new Date(o.topics[k]);base.setDate(base.getDate()+CHm[st]);const dk=base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(base.getDate()).padStart(2,'0');r.rv={st,due:dk,ok:old,fail:0,hist:[]}}}};
@@ -1218,7 +1220,7 @@ function dailyLogin(){if(S.login.includes(TK))return;S.login.push(TK);S.login=S.
 
 /* ---------- FIX 9 ---------- */
 const CHC=['Türkçe','Matematik','Fen','Anneme yardım'];
-const WQT=['Bilgi eksikliği','İşlem hatası','Dikkatsizlik','Soruyu yanlış okuma','Süre yetmedi','Tahmin ettim'];
+const WQT=['Konuyu bilmiyorum','Dikkatsizlik','İşlem hatası','Soruyu yanlış anladım','Süre yetmedi','Bilgiyi unuttum','Tahmin ettim'];
 const GT2=[['ders','Ders saati','saat'],['soru','Soru','soru'],['namaz','Namaz','vakit'],['konu','Konu bitirme','konu'],['kuran','Kur\'an','sayfa'],['etkinlik','Takvim etkinliği','etkinlik'],['ozel','Özel hedef','kez']];
 const JQ=['Bugün seni en çok ne zorladı?','Bugün kendinle gurur duyduğun bir şey neydi?','Bugün kime iyilik yaptın, kim sana iyilik yaptı?','Bugün telefona ne kadar zaman verdin, değdi mi?','Sınavdan sonra hayatında ne olsun istiyorsun?','Bugün hangi dersi daha iyi anladın?','Bugün neyi erteledin, neden?','Bir yıl sonraki sana ne söylemek istersin?','Bugün seni ne güldürdü?','Bu hafta değiştirmek istediğin tek alışkanlık ne?','Bugün en verimli olduğun an hangisiydi?','Annene, babana bugün ne söylemek isterdin?','Bugün neyden endişelendin, gerçekten o kadar önemli mi?','Bugün öğrendiğin en ilginç şey neydi?','Namazlarında bugün nasıl hissettin?','Bugün dinlenmeyi hak ettin mi, nasıl dinlendin?','Bugün kaçırdığın bir fırsat oldu mu?','Seni motive eden 3 şeyi yaz.','Bugün kime teşekkür etmek istersin?','Bugünü tek kelimeyle anlat ve nedenini yaz.'];
 const JTAGS=['Okul','Ders','Aile','Namaz','Arkadaş','Spor','Sağlık','Motivasyon','Zor gün','Güzel gün'];
@@ -1301,16 +1303,30 @@ function renderStudy(){$('stmode').innerHTML=[['hafta','Haftalık'],['ay','Aylı
   const pm=Math.max(1,...Object.values(per));$('stcat').innerHTML=Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([c,m])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><i style="width:${m/pm*100}%;background:${CC[c]||'#ff7a1a'}"></i></div><b>${h(m)} sa</b></div>`).join('')}
 
 /* wrong notebook */
+const wqRv=w=>w.rv||(w.rv={st:w.st==='cozuldu'?5:0,due:w.st==='cozuldu'?'':TK,n:0,ok:0,fail:0,last:''});
+const wqDue=w=>w.st==='acik'&&(!wqRv(w).due||wqRv(w).due<=TK);
+const wqHard=w=>w.st==='acik'&&wqRv(w).fail>=2;
 function renderWQ(){if(!$('wqd').options.length)$('wqd').innerHTML=Object.keys(TOPICS).map(d=>`<option>${d}</option>`).join('');
+  $('wqkl').innerHTML=(TOPICS[$('wqd').value]||[]).map(t=>`<option value="${esc(t)}">`).join('');
   $('wqt').innerHTML=WQT.map(t=>`<button data-wqt="${esc(t)}" class="${wqType===t?'sel':''}">${esc(t)}</button>`).join('');
-  const open=S.wq.filter(w=>w.st==='acik').length,sv=S.wq.length-open;
+  const due=S.wq.filter(wqDue).length,inrev=S.wq.filter(w=>w.st==='acik').length,sv=S.wq.length-inrev,hard=S.wq.filter(wqHard).length;
+  const tries=S.wq.reduce((a,w)=>a+wqRv(w).ok+wqRv(w).fail,0),oks=S.wq.reduce((a,w)=>a+wqRv(w).ok,0);
   const tc={};S.wq.forEach(w=>{if(w.type)tc[w.type]=(tc[w.type]||0)+1});const tm=Math.max(1,...Object.values(tc));const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]);
-  $('wqstat').innerHTML=S.wq.length?`<div class="inl" style="gap:16px;margin-bottom:6px"><span><b style="font:800 22px Outfit,sans-serif;color:var(--acc)">${open}</b> <span class="mut">tekrar bekliyor</span></span><span><b style="font:800 22px Outfit,sans-serif;color:var(--g)">${sv}</b> <span class="mut">çözüldü</span></span></div>`+(top.length?top.map(([t,n])=>`<div class="bar"><span>${esc(t)}</span><div class="t"><i style="width:${n/tm*100}%;background:var(--acc)"></i></div><b>${n}</b></div>`).join('')+`<p class="mut" style="margin:4px 0 0">En çok <b>${esc(top[0][0].toLowerCase())}</b> yüzünden yanlış yapıyorsun.</p>`:''):'<p class="mut" style="margin:0">Henüz soru yok. Yanlış yaptığın her soruyu fotoğrafıyla ekle, sonra tekrar çöz.</p>';
+  const big=(n,c,l)=>`<span><b style="font:800 22px Outfit,sans-serif;color:${c}">${n}</b> <span class="mut">${l}</span></span>`;
+  $('wqstat').innerHTML=S.wq.length?`<div class="inl" style="gap:14px;margin-bottom:6px">${big(due,'var(--acc)','bugün tekrar')}${big(inrev,'#2f6fde','tekrarda')}${big(sv,'var(--g)','öğrenildi')}${hard?big(hard,'#d93a3a','inatçı'):''}</div>`+(tries?`<p class="mut" style="margin:0 0 6px;font-size:13px">Tekrar başarın: %${Math.round(oks/tries*100)} (${oks}/${tries} deneme)</p>`:'')+(top.length?top.map(([t,n])=>`<div class="bar"><span>${esc(t)}</span><div class="t"><i style="width:${n/tm*100}%;background:var(--acc)"></i></div><b>${n}</b></div>`).join('')+`<p class="mut" style="margin:4px 0 0">En çok <b>${esc(top[0][0].toLowerCase())}</b> yüzünden yanlış yapıyorsun.</p>`:''):'<p class="mut" style="margin:0">Henüz soru yok. Yanlış yaptığın her soruyu fotoğrafıyla ekle; 1, 3, 7, 14 ve 30 gün sonra tekrar karşına çıkar.</p>';
   const ders=[...new Set(S.wq.map(w=>w.d))];
-  $('wqflt').innerHTML=S.wq.length?[['acik','Tekrar bekleyen'],['cozuldu','Çözülenler'],['hepsi','Hepsi']].map(([k,n])=>`<button data-wqf="${k}" class="${wqF===k?'sel':''}">${n}</button>`).join('')+ders.map(d=>`<button data-wqf="d:${esc(d)}" class="${wqF==='d:'+d?'sel':''}">${esc(d)}</button>`).join(''):'';
+  if(!['hepsi','bugun','acik','inatci','cozuldu'].includes(wqF)&&!wqF.startsWith('d:'))wqF='hepsi';
+  $('wqflt').innerHTML=S.wq.length?[['bugun','Bugün ('+due+')'],['acik','Tekrarda'],['inatci','İnatçı ('+hard+')'],['cozuldu','Öğrenildi'],['hepsi','Hepsi']].map(([k,n])=>`<button data-wqf="${k}" class="${wqF===k?'sel':''}">${n}</button>`).join('')+ders.map(d=>`<button data-wqf="d:${esc(d)}" class="${wqF==='d:'+d?'sel':''}">${esc(d)}</button>`).join(''):'';
   const DC={'Türkçe':CC['Türkçe'],'Matematik':CC['Matematik'],'Geometri':CC['Matematik'],'Fizik':CC['Fen'],'Kimya':CC['Fen'],'Biyoloji':CC['Fen']};
-  const l=S.wq.filter(w=>wqF==='hepsi'||(wqF.startsWith('d:')?w.d===wqF.slice(2):w.st===wqF)).slice().reverse();
-  $('wqlist').innerHTML=l.map(w=>`<div class="wq${w.st==='cozuldu'?' sv':''}" style="--cc:${DC[w.d]||'#e07b24'}"><div class="row" style="margin:0"><b>${esc(w.d)} · ${esc(w.k)}</b></div>${IMG[w.id]?`<img src="${IMG[w.id]}" alt="Soru fotoğrafı" data-zoom="${esc(w.id)}">`:''}<div class="tg">${w.type?`<span style="color:var(--acc)">${esc(w.type)}</span>`:''}${w.src?`<span>${esc(w.src)}</span>`:''}<span>${esc(w.t)}</span></div>${w.note?`<div style="font-size:14px">${esc(w.note)}</div>`:''}<div class="acts">${w.st==='acik'?`<button class="pri" data-wqok="${esc(w.id)}">Çözdüm</button>`:`<button data-wqre="${esc(w.id)}">Tekrar listeye al</button>`}<button class="x" data-wqdel="${esc(w.id)}" style="flex:0 0 auto">Sil</button></div></div>`).join('')}
+  const F={hepsi:()=>true,bugun:wqDue,acik:w=>w.st==='acik',inatci:wqHard,cozuldu:w=>w.st==='cozuldu'};
+  const l=S.wq.filter(w=>wqF.startsWith('d:')?w.d===wqF.slice(2):F[wqF](w)).slice().reverse();
+  $('wqlist').innerHTML=l.length?l.map(w=>{const v=wqRv(w),dd=wqDue(w);return `<div class="wq${w.st==='cozuldu'?' sv':''}" style="--cc:${DC[w.d]||'#e07b24'}"><div class="row" style="margin:0"><b>${esc(w.d)} · ${esc(w.k)}</b>${wqHard(w)?'<span class="chip" style="background:#d93a3a;color:#fff">inatçı</span>':''}</div>${IMG[w.id]?`<img src="${IMG[w.id]}" alt="Soru fotoğrafı" data-zoom="${esc(w.id)}">`:''}
+    <div class="tg">${w.type?`<span style="color:var(--acc)">${esc(w.type)}</span>`:''}${w.src?`<span>${esc(w.src)}</span>`:''}<span>Eklendi ${esc(w.t)}</span>${v.last?`<span>Son tekrar ${esc(v.last)}</span>`:''}<span>${v.ok} doğru · ${v.fail} yanlış</span>${w.st==='acik'?`<span>${dd?'<b>Bugün tekrar</b>':'Sonraki: '+esc(v.due)}</span>`:''}</div>
+    ${w.cz?`<details><summary style="cursor:pointer;font-size:14px;font-weight:600">Doğru çözümü göster</summary><div style="font-size:14px;white-space:pre-wrap;margin-top:4px">${esc(w.cz)}</div></details>`:''}${w.note?`<div style="font-size:14px">${esc(w.note)}</div>`:''}
+    <div class="acts">${w.st==='acik'?(dd?`<button class="pri" data-wqright="${esc(w.id)}">Doğru çözdüm</button><button data-wqwrong="${esc(w.id)}">Yine yanlış</button>`:`<button data-wqright="${esc(w.id)}">Erken çözdüm</button>`):`<button data-wqre="${esc(w.id)}">Tekrar listeye al</button>`}<button data-wqedit="${esc(w.id)}" style="flex:0 0 auto">Düzenle</button><button class="x" data-wqdel="${esc(w.id)}" style="flex:0 0 auto">Sil</button></div></div>`}).join(''):(S.wq.length?'<p class="mut">Bu filtrede soru yok.</p>':'')}
+function wqAnswer(id,ok){const w=S.wq.find(x=>x.id===id);if(!w)return;const v=wqRv(w);v.n=(v.n||0)+1;v.last=TK;
+  if(ok){v.ok++;v.st=Math.min(5,v.st+1);if(v.st>=5){w.st='cozuldu';w.sol=TK;v.due=''}else v.due=key(addD(TODAY,CHN.at(v.st)))}
+  else{v.fail++;v.st=0;v.due=key(addD(TODAY,1))}}
 function resizeImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=800,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
 
 /* journal */
@@ -1356,11 +1372,13 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-j
   if(t.id==='wqcancel'){wqFile=null;$('wqprev').innerHTML='';$('wqform').classList.remove('on');$('wqopen').style.display='';return}
   if(d.wqt){wqType=wqType===d.wqt?'':d.wqt;renderWQ();return}
   if(t.id==='wqsave'){const k=$('wqk').value.trim();if(!k){toast('Konuyu yaz');return}const id='w'+Date.now(),f=wqFile;
-    const finish=img=>{if(img){IMG[id]=img;if(!saveImg()){delete IMG[id];toast('Telefonda yer kalmadı, fotoğraf eklenemedi')}}change(()=>{S.wq.push({id,d:$('wqd').value,k,src:$('wqs').value.trim(),type:wqType,note:$('wqn').value.trim(),st:'acik',t:TK})},'Yanlış defterine eklendi');['wqk','wqs','wqn'].forEach(x=>$(x).value='');$('wqi').value='';$('wqcam').value='';wqFile=null;$('wqprev').innerHTML='';wqType='';wqF='acik';$('wqform').classList.remove('on');$('wqopen').style.display='';renderWQ()};
+    const finish=img=>{if(img){IMG[id]=img;if(!saveImg()){delete IMG[id];toast('Telefonda yer kalmadı, fotoğraf eklenemedi')}}change(()=>{S.wq.push({id,d:$('wqd').value,k,src:$('wqs').value.trim(),type:wqType,cz:$('wqcz').value.trim(),note:$('wqn').value.trim(),st:'acik',t:TK,rv:{st:0,due:key(addD(TODAY,1)),n:0,ok:0,fail:0,last:''}})},'Yanlış defterine eklendi, yarın tekrar karşına çıkacak');['wqk','wqs','wqn','wqcz'].forEach(x=>$(x).value='');$('wqi').value='';$('wqcam').value='';wqFile=null;$('wqprev').innerHTML='';wqType='';wqF='hepsi';$('wqform').classList.remove('on');$('wqopen').style.display='';renderWQ()};
     if(f)resizeImg(f,finish);else finish(null);return}
   if(d.wqf){wqF=d.wqf;renderWQ();return}
-  if(d.wqok){change(()=>{const w=S.wq.find(x=>x.id===d.wqok);w.st='cozuldu';w.sol=TK},'Harika, artık bu soruyu biliyorsun');return}
-  if(d.wqre){change(()=>{const w=S.wq.find(x=>x.id===d.wqre);w.st='acik'});return}
+  if(d.wqok||d.wqright){const id=d.wqok||d.wqright;change(()=>wqAnswer(id,true),'Doğru! Sonraki tekrar daha geç gelecek');const w=S.wq.find(x=>x.id===id);if(w&&w.st==='cozuldu'){confetti();toast('Bu soruyu artık öğrendin!')}return}
+  if(d.wqwrong){change(()=>wqAnswer(d.wqwrong,false));toast('Sorun değil, yarın tekrar karşına çıkacak');return}
+  if(d.wqedit){const w=S.wq.find(x=>x.id===d.wqedit);if(!w)return;modal(`<h2 style="font-size:20px">${esc(w.d)} · ${esc(w.k)}</h2><label class="mut" style="display:block;text-align:left">Neden<select id="wqe_t">${['',...WQT].map(t=>`<option${w.type===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label><label class="mut" style="display:block;text-align:left;margin-top:6px">Doğru çözüm<textarea id="wqe_cz" rows="3">${esc(w.cz||'')}</textarea></label><label class="mut" style="display:block;text-align:left;margin-top:6px">Kişisel not<textarea id="wqe_n" rows="2">${esc(w.note||'')}</textarea></label>`,[['Kaydet',()=>{const t=$('wqe_t').value,cz=$('wqe_cz').value.trim(),n=$('wqe_n').value.trim();change(()=>{w.type=t;w.cz=cz;w.note=n},'Kaydedildi')}],['Vazgeç',null]]);return}
+  if(d.wqre){change(()=>{const w=S.wq.find(x=>x.id===d.wqre);w.st='acik';const v=wqRv(w);v.st=0;v.due=key(addD(TODAY,1))});return}
   if(d.wqdel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Emin misin?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Sil'}},2500);return}delete IMG[d.wqdel];saveImg();change(()=>{S.wq=S.wq.filter(x=>x.id!==d.wqdel)});return}
   if(d.zoom){modal(`<img src="${IMG[d.zoom]}" alt="Soru fotoğrafı" style="width:100%;border-radius:12px">`,[['Kapat',null]]);return}
   if(d.jm){const dk=key(jday);change(()=>{const o=S.mood[dk]=S.mood[dk]||{};o.m=+d.jm},'Ruh hali kaydedildi');return}
@@ -1687,10 +1705,11 @@ function renderQlog(){if(!$('qld').options.length){$('qld').innerHTML=Object.key
   const k=$('qld').value+'|'+$('qlt').value,w=lvlWhy(k);$('qlinfo').innerHTML=`Bu konu: <span class="lvl" style="--lc:${LVC.at(w.L-1)}">${LVN.at(w.L-1)}</span> ${esc(w.txt)}`;
   const td=(S.qs||[]).filter(x=>x.dk===TK).slice().reverse();$('qllist').innerHTML=td.length?'<li class="mut" style="border:0">Bugün kaydedilenler</li>'+td.map(x=>`<li><span>${esc(x.d)} · ${esc(x.t)}<br><span class="mut">${x.c} D · ${x.w} Y · ${x.b} B${x.min?' · '+x.min+' dk':''}</span></span><b>%${Math.round(x.c/Math.max(1,x.c+x.w+x.b)*100)}</b><button class="x" data-qsdel="${esc(x.id)}">Sil</button></li>`).join(''):''}
 /* --- reviews --- */
-function renderRev(){const L=dueList();$('rvcount').textContent=L.length?L.length+' tekrar':'tekrar yok';
+function renderRev(){const L=dueList(),WD=(S.wq||[]).filter(wqDue);$('rvcount').textContent=(L.length+WD.length)?(L.length+WD.length)+' tekrar':'tekrar yok';
   const row=([k,r])=>{const[d,t]=k.split('|');return `<div class="rvi"><span><b>${esc(t)}</b><br><span class="mut" style="font-size:12px">${esc(d)} · ${r.rv.st+1}. tekrar (${CHN.at(Math.min(r.rv.st,4))} gün)${r.rv.due<TK?' · gecikti':''}</span></span><span class="acts"><button class="pri" data-rvok="${esc(k)}">Hatırladım</button><button data-rvno="${esc(k)}">Zorlandım</button></span></div>`};
   const html=L.length?L.slice(0,8).map(row).join('')+(L.length>8?`<p class="mut" style="margin:6px 0 0">+${L.length-8} tekrar daha</p>`:''):`<p class="mut" style="margin:0">Bugün tekrar edilecek konu yok. ${Object.values(S.tp||{}).some(r=>r.rv&&r.rv.due)?'Sıradaki tekrarlar zamanı gelince burada çıkar.':'Konu bitirdikçe ya da bir konuda 20 soru çözdükçe tekrar listesine girer.'}</p>`;
-  $('rvlist').innerHTML=html;const old=$('revs');if(old)old.innerHTML=html}
+  const wqh=WD.length?`<div class="rvi"><span><b>${WD.length} yanlış soru</b><br><span class="mut" style="font-size:12px">Yanlış defterinde bugün tekrar çözülecek</span></span><span class="acts"><button class="pri" data-cgo="yanlisbugun">Çöz</button></span></div>`:'';
+  $('rvlist').innerHTML=(wqh&&!L.length?wqh:html+wqh);const old=$('revs');if(old)old.innerHTML=html}
 /* --- coach --- */
 function coachItems(){const out=[],tp=S.tp||{};
   for(const[k,r]of Object.entries(tp)){const[d,t]=k.split('|');if(r.h.length>=2){const last=r.h.at(-1),ln=last.c+last.w+last.b,la=ln?last.c/ln:0,prev=r.h.slice(0,-1),pn=prev.reduce((a,x)=>a+x.c+x.w+x.b,0),pa=pn?prev.reduce((a,x)=>a+x.c,0)/pn:0;
@@ -1701,6 +1720,7 @@ function coachItems(){const out=[],tp=S.tp||{};
   if(S.exams.length){const ex=[...S.exams].sort((a,b)=>a.d<b.d?-1:1).slice(-3),MX=[40,20,40,20],NM=['Türkçe','Sosyal','Matematik','Fen'];const loss=NM.map((_,i)=>(MX.at(i)-ex.reduce((a,e)=>a+e.n.at(i),0)/ex.length)/MX.at(i));const wi=loss.indexOf(Math.max(...loss));
     out.push({sc:60+loss.at(wi)*30,t:`Denemede en çok ${NM.at(wi)} kaybettiriyor`,why:`Son ${ex.length} denemede ${NM.at(wi)} netinin ortalama %${Math.round(loss.at(wi)*100)}'ini kaybediyorsun.`,act:`Bu hafta ${NM.at(wi)} için ekstra bir blok ayır.`})}
   const wq={};(S.wq||[]).forEach(w=>{if(w.st==='acik')wq[w.d]=(wq[w.d]||0)+1});const wqt=Object.entries(wq).sort((a,b)=>b[1]-a[1])[0];if(wqt&&wqt[1]>=3)out.push({sc:55+wqt[1],t:`${wqt[0]}: ${wqt[1]} yanlış soru bekliyor`,why:'Yanlış defterinde tekrar çözülmemiş sorular birikiyor.',act:'Bugün bunları yeniden çöz.',go:'yanlis'});
+  const hq=(S.wq||[]).filter(wqHard);if(hq.length)out.push({sc:75+hq.length,t:`${hq.length} inatçı soru var`,why:`Bu soruları en az 2 kez tekrar yanlış yaptın (${[...new Set(hq.map(w=>w.k))].slice(0,3).join(', ')}).`,act:'Doğru çözümlerine tekrar bak, sonra yeniden çöz.',go:'yanlis'});
   out.sort((a,b)=>b.sc-a.sc);const seen=new Set();return out.filter(x=>{const id=x.k||x.t;if(seen.has(id))return false;seen.add(id);return true}).slice(0,4)}
 function renderCoach(){const L=coachItems();$('coachl').innerHTML=L.length?L.map(x=>`<div class="coach"><b>${esc(x.t)}</b><div class="why">Neden: ${esc(x.why)}</div><div style="font-size:14px;margin-top:6px">${esc(x.act)}</div>${x.k||x.go?`<div class="acts">${x.k?`<button data-tpd="${esc(x.k)}">Konuyu aç</button>`:''}${x.go==='todayrev'?'<button data-cgo="todayrev">Tekrarlara git</button>':''}${x.go==='yanlis'?'<button data-cgo="yanlis">Yanlış defteri</button>':''}</div>`:''}</div>`).join(''):'<p class="mut" style="margin:0">Konu bazlı soru kaydettikçe (Ders → Çalışma → Soru çözdüm) sana özel öneriler burada çıkacak.</p>'}
 /* --- optical exam --- */
@@ -1737,7 +1757,7 @@ function renderOres(){const last=(S.opt||[]).at(-1),B=$('optresb');if(!B)return;
 setInterval(()=>{const o=S.optCur;if(!o||o.stage!=='run'||!o.run)return;const rem=ODUR-oEl();const el=$('otime');if(el)el.textContent=fmtMs(Math.max(0,rem));if(rem<=0){oSecFlush();o.acc=ODUR;o.run=false;o.stage='key';save();renderOptic();toast('Süre doldu! Şimdi cevap anahtarını gir.');sfx('lvl')}},1000);
 function renderTYT(){try{decorateTopics()}catch(e){}try{renderQlog()}catch(e){}try{renderRev()}catch(e){}try{renderCoach()}catch(e){}
   if(!document.activeElement||!$('optbody').contains(document.activeElement)){try{renderOptic()}catch(e){}}try{renderOres()}catch(e){}}
-document.addEventListener('change',ev=>{if(ev.target.id==='qld'){fillTopicSel();renderQlog()}else if(ev.target.id==='qlt')renderQlog()});
+document.addEventListener('change',ev=>{if(ev.target.id==='wqd'){$('wqkl').innerHTML=(TOPICS[ev.target.value]||[]).map(t=>`<option value="${esc(t)}">`).join('')}if(ev.target.id==='qld'){fillTopicSel();renderQlog()}else if(ev.target.id==='qlt')renderQlog()});
 document.addEventListener('click',ev=>{const t=ev.target.closest('button,.lvl');if(!t)return;const d=t.dataset;
   if(d.tpd){ev.preventDefault();ev.stopPropagation();tpDetail(d.tpd);return}
   if(t.id==='qlsave'){const c=Math.max(0,+$('qlc').value||0),w=Math.max(0,+$('qlw').value||0),b=Math.max(0,+$('qlb').value||0),m=Math.max(0,+$('qlm').value||0);if(c+w+b===0){toast('Doğru, yanlış ya da boş sayısını gir');return}if(c+w+b>500){toast('Tek seferde en fazla 500 soru');return}
@@ -1745,7 +1765,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,.lvl');
   if(d.qsdel){const x=(S.qs||[]).find(q=>q.id===d.qsdel);if(!x)return;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Emin misin?';return}
     change(()=>{const k=x.d+'|'+x.t,r=tpGet(k);r.s=Math.max(0,r.s-(x.c+x.w+x.b));r.c=Math.max(0,r.c-x.c);r.w=Math.max(0,r.w-x.w);r.b=Math.max(0,r.b-x.b);r.min=Math.max(0,r.min-(x.min||0));const hi=r.h.map(h=>h.d===x.dk&&h.c===x.c&&h.w===x.w&&h.b===x.b).lastIndexOf(true);if(hi>=0)r.h.splice(hi,1);const o=S.q[x.dk]||{},qd=QDM[x.d]||x.d;o[qd]=Math.max(0,(o[qd]||0)-(x.c+x.w+x.b));S.qs=S.qs.filter(q=>q.id!==x.id)});return}
   if(d.rvok||d.rvno){const k=d.rvok||d.rvno;change(()=>doReview(k,!!d.rvok),d.rvok?'Tekrar başarılı':'');if(d.rvno)toast('Sorun değil, bu konu yarın tekrar gelecek');return}
-  if(d.cgo){if(d.cgo==='todayrev'){S.tab='ana';save();showTab();setTimeout(()=>$('todayrev').scrollIntoView({behavior:'smooth'}),80)}else{S.tab='ders';S.sub=S.sub||{};S.sub.ders='yanlis';save();showTab()}return}
+  if(d.cgo){if(d.cgo==='todayrev'){S.tab='ana';save();showTab();setTimeout(()=>$('todayrev').scrollIntoView({behavior:'smooth'}),80)}else{if(d.cgo==='yanlisbugun')wqF='bugun';S.tab='ders';S.sub=S.sub||{};S.sub.ders='yanlis';save();showTab();render()}return}
   if(t.id==='ostart'){S.optCur={id:'o'+Date.now(),name:($('oname').value||'').trim().slice(0,40),stage:'run',start:Date.now(),acc:0,run:true,rs:Date.now(),sec:'tr',ss:Date.now(),secT:{},ans:{},marks:{},key:{}};oView='tr';save();renderOptic();return}
   if(t.id==='opause'){const o=S.optCur;oSecFlush();o.acc=oEl();o.run=false;save();renderOptic();return}
   if(t.id==='oresume'){const o=S.optCur;o.run=true;o.rs=Date.now();o.ss=Date.now();save();renderOptic();return}
