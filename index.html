@@ -738,7 +738,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='5.0';
+const APPV='5.1';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -2003,6 +2003,20 @@ function showTab(){try{bkSched()}catch(e){}if(!$('t-'+S.tab))S.tab='ana';documen
 if(RECOVERED)setTimeout(()=>modal('<h2>Verilerin kurtarıldı</h2><p>Kayıtlı veriler okunamadı. '+new Date(RECOVERED).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+' tarihli otomatik kopyadan geri yüklendi.</p>',[['Tamam',null]]),800);
 organize();if(!$('t-'+S.tab))S.tab='ana';setTimeout(()=>doSync(false),1500);
 setTimeout(()=>{try{if(window.AndroidApp&&AndroidApp.ready)AndroidApp.ready()}catch(e){}},300);
+/* ===== aşağı çekip yenileme ===== */
+(function(){const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>';
+  const st=document.createElement('style');st.textContent='#ptr{position:fixed;left:50%;top:0;z-index:60;width:42px;height:42px;margin-left:-21px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--g);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translateY(-60px);opacity:0;pointer-events:none}#ptr.go svg{animation:ptrs .8s linear infinite}@keyframes ptrs{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st);document.body.appendChild(ind);
+  let y0=null,dy=0,busy=false;const MAX=150,GO=110;
+  const blocked=t=>document.querySelector('#modal.on')||(t&&t.closest&&t.closest('input,textarea,select,.otabs,.flt,.path,.grid,table,.seg,.oq'));
+  document.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||(window.scrollY||document.documentElement.scrollTop)>0||blocked(e.target)){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0===null)return;if((window.scrollY||document.documentElement.scrollTop)>0){y0=null;ind.style.opacity=0;return}dy=Math.max(0,e.touches[0].clientY-y0);const d=Math.min(MAX,dy*.55);
+    ind.style.transition='none';ind.style.opacity=Math.min(1,d/50);ind.style.transform=`translateY(${d-10}px) rotate(${d*3}deg)`;ind.style.color=d*1.8>=GO?'var(--gold)':'var(--g)'},{passive:true});
+  document.addEventListener('touchend',()=>{if(y0===null)return;y0=null;const d=Math.min(MAX,dy*.55);ind.style.transition='transform .25s,opacity .25s';
+    if(d*1.8>=GO){busy=true;ind.classList.add('go');ind.style.transform='translateY(70px)';try{save()}catch(e){}setTimeout(()=>location.reload(),350)}
+    else{ind.style.transform='translateY(-60px)';ind.style.opacity=0}},{passive:true});
+})();
+
 (function(){const u=localStorage.getItem('hayat-oyun-icsurl')||'';$('icsurl').value=u?u.slice(0,48)+'…':'';$('icsurl').dataset.has=u?1:'';
   const ic=(()=>{try{return JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null')}catch(e){return null}})();
   $('icsstat').textContent=!window.AndroidApp?'Otomatik takvim eşitleme sadece telefona kurulan uygulamada çalışır.':u?(ic?'Son eşitleme: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Eşitleniyor…'):'Henüz bağlanmadı.';
