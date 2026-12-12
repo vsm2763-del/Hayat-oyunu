@@ -429,7 +429,9 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
   <div class="mut">Unvan</div><div class="opts" id="titles"></div>
 </section>
 <section class="card" id="ayarlar"><h2 style="margin-bottom:10px">Ayarlar ve yedek</h2>
-  <h3>Yedekle</h3><p class="mut" style="margin:4px 0">Bu kodu kopyalayıp bir yere (ör. kendine WhatsApp mesajı) kaydet. Telefon değişirse ya da tarayıcı temizlenirse geri yükle.</p>
+  <h3>Cihazlar arası eşitleme</h3><p class="mut" style="margin:4px 0">Tablet ve telefon aynı verileri görsün diye verilerin GitHub'daki <b>gizli</b> deponda saklanır. Her cihazda bir kez kur.</p>
+  <div id="syncbox"></div>
+<h3 style="margin-top:14px">Yedekle</h3><p class="mut" style="margin:4px 0">Bu kodu kopyalayıp bir yere (ör. kendine WhatsApp mesajı) kaydet. Telefon değişirse ya da tarayıcı temizlenirse geri yükle.</p>
   <textarea id="bkout" rows="3" readonly></textarea><div class="inl" style="margin-top:6px"><button class="pri" id="bkcopy">Kodu kopyala</button><span class="mut" id="bklen"></span><span class="mut" id="bkmsg"></span></div><div id="bkparts" style="margin-top:8px"></div>
   <h3 style="margin-top:14px">Geri yükle</h3><textarea id="bkin" rows="3" placeholder="Yedek kodunu buraya yapıştır"></textarea><p class="mut" id="bkstat" style="margin:4px 0 0"></p><div style="margin-top:6px"><button id="bkload">Geri yükle</button></div>
   <h3 style="margin-top:14px">Ceza sistemi</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="pen" style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> Kaçırdığım etkinlikler XP düşürsün (−3, namaz −5)</label><p class="mut" id="pent" style="margin:2px 0 0"></p>
@@ -637,7 +639,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='3.0';
+const APPV='3.1';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -712,7 +714,7 @@ const TESB=[['Sübhanallah',33],['Elhamdülillah',33],['Allahu Ekber',33]];
 let S={cal:{},bonus:[],spent:[],chestN:0,chestLoot:[],claimed:[],msrw:{},shop:[['Sevdiğin bir tatlı',50],['1 saat gönlünce edit',40],['Bir saat telefonsuz uzanmak',30],['Sevdiğin bir video / dizi bölümü',40],['Pazar sabahı alarmsız uyku',80],['Sevdiğin yemeği sen seç',100],['Bir akşam ders yok',120]],items:[],eq:{},skin:'orman',title:'',topics:{},q:{},exams:[],wrong:[],mood:{},sleep:{},water:{},screen:{},yt:{},ytGoal:5,ytNotes:'',j:{},wheel:{},goalH:15,timer:null,tab:'ana',quests:{},tgt:{name:'',net:''},rev:{},swh:[],fc:{ok:0,seen:0},kuran:{},zikir:{},kaza:{borc:{},kil:{}},sport:{},money:[],sv:{n:'',g:'',h:''},pen:{on:false,since:''},night:false,login:[],loginC:0,sound:true,sim:null,simN:0,tesb:{},bad:[],wg:{},friends:{},name:'',mini:{},sw2:{run:false,st:0,acc:0,d:'Matematik'},study:[],wq:[],wg2:{},jtagsel:'',miss:{},nt:{ev:true,before:5,nmz:true,mOn:true,m:'07:30',eOn:true,e:'21:30',st:true}};
 const K='hayat-oyun-v3';
 try{const r=localStorage.getItem(K);if(r){const p=JSON.parse(r);if(p&&p.cal)S=Object.assign(S,p)}else{for(const o of['hayat-oyun-v2','hayat-oyun-v1']){const v=JSON.parse(localStorage.getItem(o)||'null');if(v&&v.cal){S.cal=v.cal;break}}}}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{syncSoon()}catch(e){}};
 if(!S.rwV2){const OLD=['1 saat oyun','Film gecesi','Dışarıda yemek','Yarım gün tatil'];S.shop=[['Sevdiğin bir tatlı',50],['1 saat gönlünce edit',40],['Bir saat telefonsuz uzanmak',30],['Sevdiğin bir video / dizi bölümü',40],['Pazar sabahı alarmsız uyku',80],['Sevdiğin yemeği sen seç',100],['Bir akşam ders yok',120]].concat((S.shop||[]).filter(x=>!OLD.includes(x[0])));S.msrw={};S.rwV2=1;save()}
 const evs=(dk,c)=>(BY[dk]||[]).filter(e=>!c||e.c===c);
 const done=e=>!!S.cal[e.k];
@@ -797,7 +799,7 @@ function render(){
   $('coins').textContent=coins+' altın';$('coins2').textContent=coins+' altın';$('shields').textContent=st.left+' kalkan';
   $('streak').textContent=st.n;$('todayp').textContent=Math.round((pct(TK)??0)*100)+'%';
   const days=Math.max(0,Math.ceil((pk(key(TYT))-TODAY)/864e5));$('tytd').textContent=days;$('tytbig').textContent=days;
-  avatar();renderExtra();renderAna();try{renderBar();renderTodayPlan();renderBalance()}catch(e){};renderX3();renderMiss();renderNT();schedNotifs();renderSW();renderStudy();renderPlan();renderChains();renderWG();bkSched();renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
+  avatar();renderExtra();renderAna();try{renderSync()}catch(e){};try{renderBar();renderTodayPlan();renderBalance()}catch(e){};renderX3();renderMiss();renderNT();schedNotifs();renderSW();renderStudy();renderPlan();renderChains();renderWG();bkSched();renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
 }
 
 function renderAna(){
@@ -1498,8 +1500,59 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(t.id==='abgear'){S.tab=S.tab==='ayar'?'ana':'ayar';save();showTab();return}
   if(t.dataset.tpdone){const k=t.dataset.tpdone;change(()=>{S.topics[k]=TK},'Konu bitti');return}
   if(t.classList.contains('box')){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}});
+
+/* ---------- GitHub SYNC ---------- */
+const SK='hayat-oyun-sync';
+let SC={};try{SC=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){SC={}}
+const saveSC=()=>{try{localStorage.setItem(SK,JSON.stringify(SC))}catch(e){}};
+const LOCALK=['tab','sub','timer','sw2','jtagsel'];
+const syncable=()=>{const o={};for(const k in S)if(!LOCALK.includes(k))o[k]=S[k];o.__icsu=localStorage.getItem('hayat-oyun-icsurl')||'';return o};
+const J=x=>x===undefined?'§u':JSON.stringify(x);
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+function merge3(b,l,r){if(J(l)===J(r))return l;if(J(l)===J(b))return r;if(J(r)===J(b))return l;
+  if(isObj(l)&&isObj(r)){const out={},bb=isObj(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=merge3(bb[k],l[k],r[k]);if(v!==undefined)out[k]=v}return out}
+  if(Array.isArray(l)&&Array.isArray(r)){const idOf=x=>isObj(x)&&x.id!==undefined?'i:'+x.id:'j:'+JSON.stringify(x);const bm={};(Array.isArray(b)?b:[]).forEach(x=>bm[idOf(x)]=x);const lm={},rm={};l.forEach(x=>lm[idOf(x)]=x);r.forEach(x=>rm[idOf(x)]=x);
+    const keys=[...l.map(idOf),...r.map(idOf).filter(k=>!(k in lm))];const out=[];const seen=new Set();for(const k of keys){if(seen.has(k))continue;seen.add(k);const v=merge3(bm[k],lm[k],rm[k]);if(v!==undefined)out.push(v)}return out}
+  return l}
+const u2b=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const b2u=b=>{const s=atob(b.replace(/\s/g,'')),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)};
+async function gh(method,body){const r=await fetch(`https://api.github.com/repos/${SC.repo}/contents/hayat-oyunu.json`+(method==='GET'?'?t='+Date.now():''),{method,headers:{'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined,cache:'no-store'});return r}
+let syncing=false,syncT=null,syncMsg='';
+async function doSync(manual){if(!SC.repo||!SC.token||syncing)return;syncing=true;syncMsg='Eşitleniyor…';renderSync();
+  try{for(let attempt=0;attempt<3;attempt++){
+    let remote=null,sha=null;const g=await gh('GET');
+    if(g.status===200){const d=await g.json();sha=d.sha;try{remote=JSON.parse(b2u(d.content))}catch(e){remote=null}}
+    else if(g.status===404){const t=await g.text();if(!/Not Found/i.test(t)||!(await repoOk()))throw new Error(g.status===404?'Depo bulunamadı ya da anahtarın bu depoya izni yok.':'')}
+    else if(g.status===401)throw new Error('Anahtar (token) geçersiz ya da süresi dolmuş.');
+    else if(g.status===403)throw new Error('Anahtarın bu depoya yazma izni yok (Contents: Read and write olmalı).');
+    else throw new Error('GitHub hatası: '+g.status);
+    const local=syncable(),base=SC.base?JSON.parse(SC.base):null;
+    const merged=remote?merge3(base,local,remote):local;
+    // apply merged locally
+    const icsu=merged.__icsu;delete merged.__icsu;const before=JSON.stringify(syncable());
+    for(const k in merged)S[k]=merged[k];for(const k of Object.keys(S))if(!(k in merged)&&!LOCALK.includes(k))delete S[k];
+    if(icsu&&icsu!==localStorage.getItem('hayat-oyun-icsurl')){localStorage.setItem('hayat-oyun-icsurl',icsu);setTimeout(()=>{try{icsSync()}catch(e){}},500)}
+    try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}const after=syncable();const changedLocal=JSON.stringify(after)!==before;
+    const payload=JSON.stringify(after);
+    if(!remote||JSON.stringify(remote)!==payload){const p=await gh('PUT',{message:'Eşitleme '+new Date().toISOString(),content:u2b(payload),sha:sha||undefined});
+      if(p.status===409||p.status===422){continue}if(!(p.status===200||p.status===201)){if(p.status===403||p.status===404)throw new Error('Anahtarın bu depoya yazma izni yok (Contents: Read and write olmalı).');throw new Error('Yazılamadı: '+p.status)}}
+    SC.base=payload;SC.last=Date.now();saveSC();syncMsg='';if(changedLocal){render()}if(manual)toast(changedLocal?'Eşitlendi, diğer cihazdaki değişiklikler geldi':'Eşitlendi');break}}
+  catch(e){syncMsg=(e&&e.message)||'İnternet bağlantısı yok';if(!SC.last&&/Anahtar|Depo|izni/.test(syncMsg)){SC={};saveSC()}if(manual)toast(syncMsg)}
+  syncing=false;renderSync()}
+async function repoOk(){try{const r=await fetch(`https://api.github.com/repos/${SC.repo}`,{headers:{'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json'}});return r.status===200}catch(e){return false}}
+function syncSoon(){if(!SC.repo||!SC.token)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(false),15000)}
+function renderSync(){const box=$('syncbox');if(!box)return;const ae=document.activeElement;if(ae&&box.contains(ae)&&ae.tagName==='INPUT')return;const on=SC.repo&&SC.token;
+  box.innerHTML=on?`<div class="rv" style="border:0;padding:4px 0"><span><b>Bağlı:</b> ${esc(SC.repo)}<br><span class="mut" style="font-size:13px">${syncing?'Eşitleniyor…':syncMsg?'<span style="color:var(--acc)">'+esc(syncMsg)+'</span>':SC.last?'Son eşitleme: '+new Date(SC.last).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Henüz eşitlenmedi'}</span></span></div><div class="inl"><button class="pri" id="syncnow">Şimdi eşitle</button><button id="syncoff">Bağlantıyı kaldır</button></div><p class="mut" style="margin:6px 0 0;font-size:13px">Uygulama açılınca, kapanırken ve değişiklikten 15 saniye sonra kendiliğinden eşitlenir. Soru fotoğrafları eşitlenmez.</p>`
+  :`<label class="mut" style="display:block">Depo<input id="syrepo" value="${esc(SC.repo||'vsm2763-del/hayat-veri')}" style="width:100%" autocomplete="off"></label><label class="mut" style="display:block;margin-top:6px">Erişim anahtarı (github_pat_…)<input id="sytok" type="password" style="width:100%" autocomplete="off" placeholder="github_pat_…"></label><div class="inl" style="margin-top:6px"><button class="pri" id="syncon">Bağlan ve eşitle</button></div>${syncMsg?`<p style="color:var(--acc);margin:6px 0 0">${esc(syncMsg)}</p>`:''}`}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
+  if(t.id==='syncon'){const repo=$('syrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('sytok').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Depo "kullanıcı/depo" biçiminde olmalı');return}if(tok.length<20){toast('Erişim anahtarını yapıştır');return}
+    SC={repo,token:tok};saveSC();syncMsg='';doSync(true);return}
+  if(t.id==='syncnow'){doSync(true);return}
+  if(t.id==='syncoff'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Emin misin?';return}SC={};saveSC();syncMsg='';renderSync();toast('Eşitleme kapatıldı. Verilerin bu cihazda duruyor.');return}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SC.repo&&SC.token){clearTimeout(syncT);doSync(false)}else if(!document.hidden)doSync(false)});
+window.addEventListener('appresume',()=>doSync(false));
 function showTab(){try{bkSched()}catch(e){}if(!$('t-'+S.tab))S.tab='ana';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);applySubs();drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
-organize();if(!$('t-'+S.tab))S.tab='ana';
+organize();if(!$('t-'+S.tab))S.tab='ana';setTimeout(()=>doSync(false),1500);
 (function(){const u=localStorage.getItem('hayat-oyun-icsurl')||'';$('icsurl').value=u?u.slice(0,48)+'…':'';$('icsurl').dataset.has=u?1:'';
   const ic=(()=>{try{return JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null')}catch(e){return null}})();
   $('icsstat').textContent=!window.AndroidApp?'Otomatik takvim eşitleme sadece telefona kurulan uygulamada çalışır.':u?(ic?'Son eşitleme: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Eşitleniyor…'):'Henüz bağlanmadı.';
