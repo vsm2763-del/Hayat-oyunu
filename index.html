@@ -571,7 +571,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='1.4';
+const APPV='1.5';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1252,17 +1252,20 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='swd'){S.sw2
 $('jsearch').addEventListener('input',()=>renderJ());
 
 /* ---------- NOTIFICATIONS ---------- */
+const NCH=[['namaz','Namaz vakitleri'],['ders','Dersler ve görevler'],['sabah','Günün sözü'],['aksam','Akşam hatırlatması'],['seri','Seri uyarısı']];
+function sndUI(){if(!(window.AndroidApp&&typeof AndroidApp.testCh==='function'))return '<p class="mut" style="margin:6px 0;font-size:13px">Her bildirim türüne ayrı ses için uygulamanın 1.5 sürümü gerekiyor.</p>';
+  return '<div style="margin:10px 0 4px;font-weight:600">Bildirim sesleri</div>'+NCH.map(([k,n])=>`<div class="rv"><span>${n}</span><span><button data-chplay="${k}" aria-label="${n} sesini dinle">▶ Dinle</button> <button data-chset="${k}">Değiştir</button></span></div>`).join('')+'<p class="mut" style="margin:4px 0 0;font-size:13px">"Değiştir" telefonun ayarlarını açar; oradan istediğin sesi seçebilirsin.</p>'}
 const NA=()=>window.AndroidApp&&typeof AndroidApp.setNotifs==='function';
 let ntLast='',ntT=null,ntCount=null;
 const atMs=(dk,hm)=>{const[y,m,d]=dk.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
 function buildNotifs(){const N=S.nt,out=[],nowMs=Date.now();
   for(let i=0;i<5;i++){const d=addD(TODAY,i),dk=key(d),l=evs(dk);
     l.forEach(e=>{if(!e[1]||done(e)||e.c==='Mola')return;const isN=e.c==='Namaz';if(isN?!N.nmz:!N.ev)return;
-      const at=atMs(dk,e[1])-(isN?0:N.before)*60000;out.push({at,t:e[3],b:(isN?'Vakit girdi':(N.before?N.before+' dk sonra başlıyor':'Şimdi başlıyor'))+' · '+e[1]+(e[2]?'–'+e[2]:'')+' · +'+evXP(e)+' XP'})});
+      const at=atMs(dk,e[1])-(isN?0:N.before)*60000;out.push({at,ch:isN?'namaz':'ders',t:e[3],b:(isN?'Vakit girdi':(N.before?N.before+' dk sonra başlıyor':'Şimdi başlıyor'))+' · '+e[1]+(e[2]?'–'+e[2]:'')+' · +'+evXP(e)+' XP'})});
     if(N.mOn&&N.m){const qi=(Math.floor(d.getTime()/864e5)%QUOTES.length+QUOTES.length)%QUOTES.length,q=QUOTES[qi];const n=l.filter(e=>e.c!=='Mola').length;
-      out.push({at:atMs(dk,N.m),t:'Günaydın! Bugün '+n+' etkinliğin var',b:q[0]+(q[1]?' ('+q[1]+')':'')})}
-    if(N.eOn&&N.e){const p=i===0?pct(TK):null;out.push({at:atMs(dk,N.e),t:'Günü kapatma zamanı',b:(p!==null?'Bugün şu ana kadar %'+Math.round(p*100)+'. ':'')+'Takvimini işaretle, günlüğünü yaz.'})}
-    if(i===0&&N.st){const st=streakInfo().n,p=pct(TK)??0;if(st>0&&p<.5)out.push({at:atMs(TK,'21:00'),t:'Serin tehlikede!',b:st+' günlük serini korumak için bugünkü etkinliklerin en az yarısını tamamla.'})}}
+      out.push({at:atMs(dk,N.m),ch:'sabah',t:'Günaydın! Bugün '+n+' etkinliğin var',b:q[0]+(q[1]?' ('+q[1]+')':'')})}
+    if(N.eOn&&N.e){const p=i===0?pct(TK):null;out.push({at:atMs(dk,N.e),ch:'aksam',t:'Günü kapatma zamanı',b:(p!==null?'Bugün şu ana kadar %'+Math.round(p*100)+'. ':'')+'Takvimini işaretle, günlüğünü yaz.'})}
+    if(i===0&&N.st){const st=streakInfo().n,p=pct(TK)??0;if(st>0&&p<.5)out.push({at:atMs(TK,'21:00'),ch:'seri',t:'Serin tehlikede!',b:st+' günlük serini korumak için bugünkü etkinliklerin en az yarısını tamamla.'})}}
   return out.filter(o=>o.at>nowMs+30000).sort((a,b)=>a.at-b.at)}
 function schedNotifs(){if(!NA())return;clearTimeout(ntT);ntT=setTimeout(()=>{try{const j=JSON.stringify(buildNotifs());if(j===ntLast)return;ntLast=j;ntCount=AndroidApp.setNotifs(j);renderNT()}catch(e){}},1200)}
 function renderNT(){const box=$('ntbox');if(!box)return;if(box.contains(document.activeElement))return;const N=S.nt;
@@ -1276,7 +1279,7 @@ function renderNT(){const box=$('ntbox');if(!box)return;if(box.contains(document
    tg('mOn','Sabah günün sözü')+`<div class="inl" style="margin:0 0 6px 30px"><label class="mut">Saat <input type="time" id="ntm" value="${esc(N.m)}"></label></div>`+
    tg('eOn','Akşam "günü kapat" hatırlatması')+`<div class="inl" style="margin:0 0 6px 30px"><label class="mut">Saat <input type="time" id="nte" value="${esc(N.e)}"></label></div>`+
    tg('st',"Serim tehlikedeyse 21:00'de uyar")+
-   `<div class="inl" style="margin-top:6px"><button id="nttest">Deneme bildirimi gönder</button><span class="mut">${ntCount!==null?'Önümüzdeki günler için '+ntCount+' bildirim kurulu.':''}</span></div>
+   sndUI()+`<div class="inl" style="margin-top:6px"><button id="nttest">Deneme bildirimi gönder</button><span class="mut">${ntCount!==null?'Önümüzdeki günler için '+ntCount+' bildirim kurulu.':''}</span></div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">Bildirimler gecikirse: Ayarlar → Pil → Uygulama başlatma → Hayat Oyunu → "Otomatik yönet"i kapatıp hepsini aç.</p>`}
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.ntk){S.nt[t.dataset.ntk]=t.checked;save();ntLast='';renderNT();schedNotifs();return}
@@ -1284,6 +1287,8 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='ntm'||t.id==='nte'){if(t.value){S.nt[t.id==='ntm'?'m':'e']=t.value;save();ntLast='';schedNotifs()}return}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.id==='ntask'){try{AndroidApp.askNotif()}catch(e){}return}
+  if(t.dataset.chplay){const k=t.dataset.chplay,n=NCH.find(x=>x[0]===k)[1];try{AndroidApp.testCh(k,n,'Bu bildirim türünün sesi böyle.')}catch(e){}return}
+  if(t.dataset.chset){try{AndroidApp.openCh(t.dataset.chset)}catch(e){}return}
   if(t.id==='nttest'){try{AndroidApp.testNotif('Hayat Oyunu','Bildirimler çalışıyor! Sıradaki etkinliğinden önce seni uyaracağım.');toast('Deneme bildirimi gönderildi')}catch(e){}return}});
 window.addEventListener('appresume',()=>{ntLast='';renderNT();schedNotifs()});
 function showTab(){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
