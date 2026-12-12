@@ -34,10 +34,28 @@ public class MainActivity extends Activity {
         return new String(bo.toByteArray(), "UTF-8");
     }
 
+    volatile boolean ready;
+    boolean onDownloaded;
+    File badFile() { return new File(getFilesDir(), "app.bad"); }
+
     void loadApp() {
         File f = appFile();
-        if (f.exists() && f.length() > 20000) web.loadUrl("file://" + f.getAbsolutePath());
-        else web.loadUrl("file:///android_asset/index.html");
+        ready = false;
+        if (f.exists() && f.length() > 20000) {
+            onDownloaded = true;
+            web.loadUrl("file://" + f.getAbsolutePath());
+            web.postDelayed(new WatchTask(this), 15000);
+        } else { onDownloaded = false; web.loadUrl("file:///android_asset/index.html"); }
+    }
+
+    /* the downloaded version did not finish starting: go back to the built-in version */
+    void checkStarted() {
+        if (ready || !onDownloaded) return;
+        File f = appFile();
+        try { File b = badFile(); if (b.exists()) b.delete(); f.renameTo(b); } catch (Exception e) { }
+        onDownloaded = false;
+        web.loadUrl("file:///android_asset/index.html");
+        Toast.makeText(this, "Yeni sürüm açılamadı, güvenli sürüme dönüldü. Verilerin yerinde.", Toast.LENGTH_LONG).show();
     }
 
     void onUpdated() {

@@ -9,11 +9,15 @@ public class Bridge {
     private final MainActivity a;
     public Bridge(MainActivity a) { this.a = a; }
     @JavascriptInterface
+    public void ready() { a.ready = true; }
+    @JavascriptInterface
+    public String saveFile(String name, String text) { return SaveTask.save(a, name, text); }
+    @JavascriptInterface
     public void copy(String text) { a.runOnUiThread(new CopyTask(a, text)); }
     @JavascriptInterface
     public void fetchIcs(String url) { new Thread(new IcsTask(a, url)).start(); }
     @JavascriptInterface
-    public String version() { return "1.6"; }
+    public String version() { return "2.0"; }
     @JavascriptInterface
     public int setNotifs(String json) { return Notif.schedule(a, json); }
     @JavascriptInterface

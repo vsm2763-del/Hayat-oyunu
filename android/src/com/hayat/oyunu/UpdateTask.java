@@ -9,7 +9,9 @@ public class UpdateTask implements Runnable {
     public void run() {
         try {
             String html = Net.get(MainActivity.REMOTE + "?t=" + System.currentTimeMillis(), 8000);
-            if (html.length() < 20000 || !html.contains("Hayatım bir oyun") || !html.contains("</html>")) return;
+            if (html.length() < 20000 || !(html.contains("Hayatım bir oyun") || html.contains("Hayat RPG")) || !html.contains("</html>")) return;
+            File bad = a.badFile();
+            if (bad.exists() && html.equals(MainActivity.read(bad))) return;
             File f = a.appFile();
             String old = f.exists() ? MainActivity.read(f) : null;
             if (html.equals(old)) return;
