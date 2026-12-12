@@ -199,7 +199,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
 </style>
 <section class="card">
   <h2>TYT geri sayım</h2>
-  <div class="count"><span class="num" id="tytbig">0</span><span style="font:600 20px Outfit,sans-serif">gün kaldı</span><span class="mut">19 Haziran 2027 Cumartesi, 10:15</span></div>
+  <div class="count"><span class="num" id="tytbig">0</span><span style="font:600 20px Outfit,sans-serif">gün kaldı</span><span class="mut" id="tytdate"></span></div>
   <div id="pace" style="margin-top:8px"></div>
 </section>
 <section class="card"><div class="row"><h2>Sınav provası</h2><span class="chip">+100 XP</span></div><div id="sim"></div></section>
@@ -429,7 +429,8 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
   <div class="mut">Unvan</div><div class="opts" id="titles"></div>
 </section>
 <section class="card" id="ayarlar"><h2 style="margin-bottom:10px">Ayarlar ve yedek</h2>
-  <h3>Cihazlar arası eşitleme</h3><p class="mut" style="margin:4px 0">Tablet ve telefon aynı verileri görsün diye verilerin GitHub'daki <b>gizli</b> deponda saklanır. Her cihazda bir kez kur.</p>
+  <h3>Profiller</h3><div id="profbox"></div>
+<h3 style="margin-top:14px">Cihazlar arası eşitleme</h3><p class="mut" style="margin:4px 0">Tablet ve telefon aynı verileri görsün diye verilerin GitHub'daki <b>gizli</b> deponda saklanır. Her cihazda bir kez kur.</p>
   <div id="syncbox"></div>
 <h3 style="margin-top:14px">Yedekle</h3><p class="mut" style="margin:4px 0">Bu kodu kopyalayıp bir yere (ör. kendine WhatsApp mesajı) kaydet. Telefon değişirse ya da tarayıcı temizlenirse geri yükle.</p>
   <textarea id="bkout" rows="3" readonly></textarea><div class="inl" style="margin-top:6px"><button class="pri" id="bkcopy">Kodu kopyala</button><span class="mut" id="bklen"></span><span class="mut" id="bkmsg"></span></div><div id="bkparts" style="margin-top:8px"></div>
@@ -580,7 +581,7 @@ table.g td.c.half{background:color-mix(in srgb,var(--cc,var(--g)) 30%,var(--card
 .appbar .ring .av{position:absolute;inset:5px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));overflow:hidden;display:grid;place-items:center}
 .appbar .ring .av svg{width:30px;height:35px;margin-top:6px}
 .appbar .ring b{position:absolute;right:-4px;bottom:-3px;background:var(--gold);color:#3d2a00;font:800 11px Outfit,sans-serif;border-radius:99px;padding:1px 6px;border:2px solid var(--bg)}
-.appbar .who{flex:1;min-width:0;line-height:1.2}.appbar .who b{display:block;font:800 17px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appbar .who span{font-size:12px;color:var(--mut)}
+.appbar .who{flex:1;min-width:0;line-height:1.2;cursor:pointer}.appbar .ring{cursor:pointer}.appbar .who b::after{content:' ▾';font-size:12px;color:var(--mut)}.appbar .who b{display:block;font:800 17px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appbar .who span{font-size:12px;color:var(--mut)}
 .appbar .pill{display:inline-flex;align-items:center;gap:4px;font:800 14px Outfit,sans-serif;padding:5px 10px;border-radius:99px;background:var(--card);border:2px solid var(--line);white-space:nowrap}
 .appbar .pill.f{color:#f2621f}.appbar .pill.c{color:#b07a00}
 .appbar .gear{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none}
@@ -622,6 +623,11 @@ body{padding-bottom:104px}
 </style>
 <script type="application/json" id="caldata">[]</script>
 <script>
+(function(){var P;try{P=localStorage.getItem('hayat-oyun-active')||'p1'}catch(e){P='p1'}window.__PID=P;if(P==='p1')return;var SP=Storage.prototype,g=SP.getItem,st=SP.setItem,r=SP.removeItem;
+ var map=function(k){return(typeof k==='string'&&k.indexOf('hayat-oyun-')===0&&k!=='hayat-oyun-active'&&k!=='hayat-oyun-profiles')?k+'@'+P:k};
+ SP.getItem=function(k){return g.call(this,map(k))};SP.setItem=function(k,v){return st.call(this,map(k),v)};SP.removeItem=function(k){return r.call(this,map(k))}})();
+</script>
+<script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -632,15 +638,15 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const GN=['Pz','Pt','Sa','Ça','Pe','Cu','Ct'],GT=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const now=new Date(),TK=key(now),TODAY=pk(TK);
-const TYT=new Date(2027,5,19,10,15);
+let TYT=new Date(2027,5,19,10,15);
 const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m};
 
 /* ---------- data ---------- */
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='3.2';
-let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
+const APPV='3.3';
+let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
 function parseICS(txt){const lines=txt.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n');const out=[],evsR=[];let cur=null;
@@ -714,6 +720,7 @@ const TESB=[['Sübhanallah',33],['Elhamdülillah',33],['Allahu Ekber',33]];
 let S={cal:{},bonus:[],spent:[],chestN:0,chestLoot:[],claimed:[],msrw:{},shop:[['Sevdiğin bir tatlı',50],['1 saat gönlünce edit',40],['Bir saat telefonsuz uzanmak',30],['Sevdiğin bir video / dizi bölümü',40],['Pazar sabahı alarmsız uyku',80],['Sevdiğin yemeği sen seç',100],['Bir akşam ders yok',120]],items:[],eq:{},skin:'orman',title:'',topics:{},q:{},exams:[],wrong:[],mood:{},sleep:{},water:{},screen:{},yt:{},ytGoal:5,ytNotes:'',j:{},wheel:{},goalH:15,timer:null,tab:'ana',quests:{},tgt:{name:'',net:''},rev:{},swh:[],fc:{ok:0,seen:0},kuran:{},zikir:{},kaza:{borc:{},kil:{}},sport:{},money:[],sv:{n:'',g:'',h:''},pen:{on:false,since:''},night:false,login:[],loginC:0,sound:true,sim:null,simN:0,tesb:{},bad:[],wg:{},friends:{},name:'',mini:{},sw2:{run:false,st:0,acc:0,d:'Matematik'},study:[],wq:[],wg2:{},jtagsel:'',miss:{},nt:{ev:true,before:5,nmz:true,mOn:true,m:'07:30',eOn:true,e:'21:30',st:true}};
 const K='hayat-oyun-v3';
 try{const r=localStorage.getItem(K);if(r){const p=JSON.parse(r);if(p&&p.cal)S=Object.assign(S,p)}else{for(const o of['hayat-oyun-v2','hayat-oyun-v1']){const v=JSON.parse(localStorage.getItem(o)||'null');if(v&&v.cal){S.cal=v.cal;break}}}}catch(e){}
+if(S.examDate){const[a,b,c]=S.examDate.split('-').map(Number);if(a)TYT=new Date(a,b-1,c,10,15)}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{syncSoon()}catch(e){}};
 if(!S.rwV2){const OLD=['1 saat oyun','Film gecesi','Dışarıda yemek','Yarım gün tatil'];S.shop=[['Sevdiğin bir tatlı',50],['1 saat gönlünce edit',40],['Bir saat telefonsuz uzanmak',30],['Sevdiğin bir video / dizi bölümü',40],['Pazar sabahı alarmsız uyku',80],['Sevdiğin yemeği sen seç',100],['Bir akşam ders yok',120]].concat((S.shop||[]).filter(x=>!OLD.includes(x[0])));S.msrw={};S.rwV2=1;save()}
 const evs=(dk,c)=>(BY[dk]||[]).filter(e=>!c||e.c===c);
@@ -799,7 +806,7 @@ function render(){
   $('coins').textContent=coins+' altın';$('coins2').textContent=coins+' altın';$('shields').textContent=st.left+' kalkan';
   $('streak').textContent=st.n;$('todayp').textContent=Math.round((pct(TK)??0)*100)+'%';
   const days=Math.max(0,Math.ceil((pk(key(TYT))-TODAY)/864e5));$('tytd').textContent=days;$('tytbig').textContent=days;
-  avatar();renderExtra();renderAna();try{renderSync()}catch(e){};try{renderBar();renderTodayPlan();renderBalance()}catch(e){};renderX3();renderMiss();renderNT();schedNotifs();renderSW();renderStudy();renderPlan();renderChains();renderWG();bkSched();renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
+  avatar();renderExtra();renderAna();try{renderProf();$('tytdate').textContent=TYT.getDate()+' '+AY[TYT.getMonth()]+' '+TYT.getFullYear()+' '+GT[TYT.getDay()]+', 10:15'}catch(e){};try{renderSync()}catch(e){};try{renderBar();renderTodayPlan();renderBalance()}catch(e){};renderX3();renderMiss();renderNT();schedNotifs();renderSW();renderStudy();renderPlan();renderChains();renderWG();bkSched();renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
 }
 
 function renderAna(){
@@ -1551,6 +1558,40 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(t.id==='syncoff'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Emin misin?';return}SC={};saveSC();syncMsg='';renderSync();toast('Eşitleme kapatıldı. Verilerin bu cihazda duruyor.');return}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SC.repo&&SC.token){clearTimeout(syncT);doSync(false)}else if(!document.hidden)doSync(false)});
 window.addEventListener('appresume',()=>doSync(false));
+
+/* ---------- PROFILES ---------- */
+const PK='hayat-oyun-profiles';
+const raw=Storage.prototype;
+let PROFS=[];try{PROFS=JSON.parse(localStorage.getItem(PK)||'null')||[]}catch(e){PROFS=[]}
+if(!PROFS.length){PROFS=[{id:'p1',name:(window.__PID==='p1'&&S.name)||'Ben'}];try{localStorage.setItem(PK,JSON.stringify(PROFS))}catch(e){}}
+const saveP=()=>{try{localStorage.setItem(PK,JSON.stringify(PROFS))}catch(e){}};
+const ME=PROFS.find(p=>p.id===window.__PID)||PROFS[0];
+if(!S.name&&ME&&ME.name&&ME.id!=='p1'){S.name=ME.name;save()}
+const phash=t=>{let h=5381;for(const c of String(t))h=((h<<5)+h+c.charCodeAt(0))|0;return 'h'+(h>>>0).toString(36)};
+function switchTo(id){try{localStorage.setItem('hayat-oyun-active',id)}catch(e){}location.reload()}
+function profSheet(){const cur=window.__PID;
+  modal(`<h2>Profiller</h2><div style="text-align:left">${PROFS.map(p=>`<button data-psw="${esc(p.id)}" style="display:flex;width:100%;align-items:center;gap:10px;margin:6px 0;min-height:56px;${p.id===cur?'border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--card))':''}"><span style="width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font:800 16px Outfit,sans-serif">${esc((p.name||'?').trim().charAt(0).toLocaleUpperCase('tr'))}</span><span style="flex:1;text-align:left"><b>${esc(p.name)}</b>${p.id===cur?'<br><span class="mut" style="font-size:12px">şu an açık</span>':''}</span>${p.pin?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':''}</button>`).join('')}</div>
+  <div style="text-align:left;border-top:2px dashed var(--line);margin-top:10px;padding-top:10px"><b>Yeni profil</b><input id="npname" placeholder="İsim (ör. kardeşinin adı)" maxlength="20" style="width:100%;margin-top:6px"><input id="nppin" placeholder="PIN (isteğe bağlı, 4 rakam)" inputmode="numeric" maxlength="6" style="width:100%;margin-top:6px"></div>`,
+  [['Profil ekle',()=>{const n=($('npname')&&$('npname').value||'').trim();if(!n){toast('İsim yaz');setTimeout(profSheet,300);return}const id='p'+Date.now().toString(36);const pin=($('nppin').value||'').trim();
+     PROFS.push({id,name:n.slice(0,20),pin:pin?phash(pin):''});saveP();toast(n+' profili eklendi');setTimeout(()=>askSwitch(id),400)}],['Kapat',null]])}
+function askSwitch(id){if(id===window.__PID)return;const p=PROFS.find(x=>x.id===id);if(!p)return;
+  if(!p.pin){switchTo(id);return}
+  modal(`<h2>${esc(p.name)}</h2><p class="mut">Bu profilin PIN'ini gir</p><input id="pinin" type="password" inputmode="numeric" maxlength="6" style="width:160px;text-align:center;font-size:24px;letter-spacing:.3em">`,[['Gir',()=>{if(phash(($('pinin')&&$('pinin').value)||'')===p.pin)switchTo(id);else{toast('PIN yanlış');setTimeout(()=>askSwitch(id),300)}}],['Vazgeç',null]]);setTimeout(()=>{try{$('pinin').focus()}catch(e){}},300)}
+function renderProf(){const b=$('profbox');if(!b||b.contains(document.activeElement))return;const me=ME;
+  b.innerHTML=`<div class="rv" style="border:0;padding:4px 0"><span>Açık profil: <b>${esc(me.name)}</b>${me.pin?' · PIN var':''}<br><span class="mut" style="font-size:13px">${PROFS.length} profil · üstteki isme dokunarak değiştirebilirsin</span></span></div>
+  <div class="inl"><button class="pri" id="profopen">Profil değiştir / ekle</button><button id="profpin">${me.pin?'PIN değiştir':'PIN koy'}</button><button id="profren">Adını değiştir</button>${me.id!=='p1'?'':''}</div>
+  ${PROFS.filter(p=>p.id!==me.id&&p.id!=='p1').map(p=>`<div class="rv"><span>${esc(p.name)}</span><button class="x" data-pdel="${esc(p.id)}">Profili sil</button></div>`).join('')}`;
+}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,.appbar .ring,.appbar .who');if(!t)return;
+  if(t.matches('.appbar .ring,.appbar .who')){profSheet();return}
+  if(t.dataset.psw){const id=t.dataset.psw;if(id===window.__PID)return;mq.shift();$('modal').classList.remove('on');setTimeout(()=>askSwitch(id),200);return}
+  if(t.id==='profopen'){profSheet();return}
+  if(t.id==='profpin'){modal(`<h2>PIN</h2><p class="mut">4–6 rakam. Boş bırakırsan PIN kaldırılır.</p><input id="pinnew" type="password" inputmode="numeric" maxlength="6" style="width:160px;text-align:center;font-size:24px;letter-spacing:.3em">`,[['Kaydet',()=>{const v=($('pinnew').value||'').trim();if(v&&!/^\d{4,6}$/.test(v)){toast('PIN 4-6 rakam olmalı');return}ME.pin=v?phash(v):'';saveP();renderProf();toast(v?'PIN kaydedildi':'PIN kaldırıldı')}],['Vazgeç',null]]);return}
+  if(t.id==='profren'){modal(`<h2>Profil adı</h2><input id="pren" value="${esc(ME.name)}" maxlength="20" style="width:100%">`,[['Kaydet',()=>{const v=($('pren').value||'').trim();if(!v)return;ME.name=v;S.name=v;saveP();save();render();renderProf()}],['Vazgeç',null]]);return}
+  if(t.dataset.pdel){const id=t.dataset.pdel,p=PROFS.find(x=>x.id===id);if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tüm verileri silinsin mi?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Profili sil'}},3000);return}
+    try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.endsWith('@'+id))ks.push(k)}ks.forEach(k=>raw.removeItem.call(localStorage,k))}catch(e){}
+    PROFS=PROFS.filter(x=>x.id!==id);saveP();renderProf();toast((p?p.name:'Profil')+' silindi');return}});
+if(window.__PID!=='p1'&&!S.welcomed){S.welcomed=1;save();setTimeout(()=>modal(`<h2>Hoş geldin, ${esc(ME.name)}!</h2><p>Bu senin profilin. XP'n, günlüğün ve ayarların sadece sana ait.</p><p class="mut" style="text-align:left">Google Takvim kullanıyorsan ⚙️ Ayarlar'dan <b>takvim bağlantını</b> ekleyebilirsin.<br>Profil değiştirmek için en üstteki adına dokun.</p>`,[['Başlayalım',null]]),600)}
 function showTab(){try{bkSched()}catch(e){}if(!$('t-'+S.tab))S.tab='ana';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);applySubs();drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
 organize();if(!$('t-'+S.tab))S.tab='ana';setTimeout(()=>doSync(false),1500);
 (function(){const u=localStorage.getItem('hayat-oyun-icsurl')||'';$('icsurl').value=u?u.slice(0,48)+'…':'';$('icsurl').dataset.has=u?1:'';
