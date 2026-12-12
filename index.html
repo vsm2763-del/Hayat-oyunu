@@ -639,7 +639,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='3.1';
+const APPV='3.2';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1522,7 +1522,7 @@ async function doSync(manual){if(!SC.repo||!SC.token||syncing)return;syncing=tru
   try{for(let attempt=0;attempt<3;attempt++){
     let remote=null,sha=null;const g=await gh('GET');
     if(g.status===200){const d=await g.json();sha=d.sha;try{remote=JSON.parse(b2u(d.content))}catch(e){remote=null}}
-    else if(g.status===404){const t=await g.text();if(!/Not Found/i.test(t)||!(await repoOk()))throw new Error(g.status===404?'Depo bulunamadı ya da anahtarın bu depoya izni yok.':'')}
+    else if(g.status===404){const t=await g.text();if(!/Not Found/i.test(t)||!(await repoOk()))throw new Error('Depo bulunamadı ya da anahtarın bu depoya izni yok. ('+SC.repo+' · '+repoSt+')')}
     else if(g.status===401)throw new Error('Anahtar (token) geçersiz ya da süresi dolmuş.');
     else if(g.status===403)throw new Error('Anahtarın bu depoya yazma izni yok (Contents: Read and write olmalı).');
     else throw new Error('GitHub hatası: '+g.status);
@@ -1539,14 +1539,14 @@ async function doSync(manual){if(!SC.repo||!SC.token||syncing)return;syncing=tru
     SC.base=payload;SC.last=Date.now();saveSC();syncMsg='';if(changedLocal){render()}if(manual)toast(changedLocal?'Eşitlendi, diğer cihazdaki değişiklikler geldi':'Eşitlendi');break}}
   catch(e){syncMsg=(e&&e.message)||'İnternet bağlantısı yok';if(!SC.last&&/Anahtar|Depo|izni/.test(syncMsg)){SC={};saveSC()}if(manual)toast(syncMsg)}
   syncing=false;renderSync()}
-async function repoOk(){try{const r=await fetch(`https://api.github.com/repos/${SC.repo}`,{headers:{'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json'}});return r.status===200}catch(e){return false}}
+let repoSt='';async function repoOk(){try{const r=await fetch(`https://api.github.com/repos/${SC.repo}`,{headers:{'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json'}});repoSt=r.status;return r.status===200}catch(e){repoSt='ağ: '+e.message;return false}}
 function syncSoon(){if(!SC.repo||!SC.token)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(false),15000)}
 function renderSync(){const box=$('syncbox');if(!box)return;const ae=document.activeElement;if(ae&&box.contains(ae)&&ae.tagName==='INPUT')return;const on=SC.repo&&SC.token;
   box.innerHTML=on?`<div class="rv" style="border:0;padding:4px 0"><span><b>Bağlı:</b> ${esc(SC.repo)}<br><span class="mut" style="font-size:13px">${syncing?'Eşitleniyor…':syncMsg?'<span style="color:var(--acc)">'+esc(syncMsg)+'</span>':SC.last?'Son eşitleme: '+new Date(SC.last).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Henüz eşitlenmedi'}</span></span></div><div class="inl"><button class="pri" id="syncnow">Şimdi eşitle</button><button id="syncoff">Bağlantıyı kaldır</button></div><p class="mut" style="margin:6px 0 0;font-size:13px">Uygulama açılınca, kapanırken ve değişiklikten 15 saniye sonra kendiliğinden eşitlenir. Soru fotoğrafları eşitlenmez.</p>`
-  :`<label class="mut" style="display:block">Depo<input id="syrepo" value="${esc(SC.repo||'vsm2763-del/hayat-veri')}" style="width:100%" autocomplete="off"></label><label class="mut" style="display:block;margin-top:6px">Erişim anahtarı (github_pat_…)<input id="sytok" type="password" style="width:100%" autocomplete="off" placeholder="github_pat_…"></label><div class="inl" style="margin-top:6px"><button class="pri" id="syncon">Bağlan ve eşitle</button></div>${syncMsg?`<p style="color:var(--acc);margin:6px 0 0">${esc(syncMsg)}</p>`:''}`}
+  :`<label class="mut" style="display:block">Depo<input id="syrepo" value="${esc(SC.repo||localStorage.getItem('hayat-oyun-syrepo')||'vsm2763-del/Hayati-veri')}" style="width:100%" autocomplete="off"></label><label class="mut" style="display:block;margin-top:6px">Erişim anahtarı (github_pat_…)<input id="sytok" type="password" style="width:100%" autocomplete="off" placeholder="github_pat_…"></label><div class="inl" style="margin-top:6px"><button class="pri" id="syncon">Bağlan ve eşitle</button></div>${syncMsg?`<p style="color:var(--acc);margin:6px 0 0">${esc(syncMsg)}</p>`:''}`}
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.id==='syncon'){const repo=$('syrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('sytok').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Depo "kullanıcı/depo" biçiminde olmalı');return}if(tok.length<20){toast('Erişim anahtarını yapıştır');return}
-    SC={repo,token:tok};saveSC();syncMsg='';doSync(true);return}
+    try{localStorage.setItem('hayat-oyun-syrepo',repo)}catch(e){}SC={repo,token:tok};saveSC();syncMsg='';doSync(true);return}
   if(t.id==='syncnow'){doSync(true);return}
   if(t.id==='syncoff'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Emin misin?';return}SC={};saveSC();syncMsg='';renderSync();toast('Eşitleme kapatıldı. Verilerin bu cihazda duruyor.');return}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SC.repo&&SC.token){clearTimeout(syncT);doSync(false)}else if(!document.hidden)doSync(false)});
