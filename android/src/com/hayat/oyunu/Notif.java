@@ -66,10 +66,11 @@ public class Notif {
         try { nm.notify(id, b.build()); } catch (Exception e) { }
     }
 
-    static PendingIntent pi(Context c, int req, String title, String text, int nid, String k) {
+    static PendingIntent pi(Context c, int req, String title, String text, int nid, String k) { return pi(c, req, title, text, nid, k, 0L); }
+    static PendingIntent pi(Context c, int req, String title, String text, int nid, String k, long at) {
         Intent i = new Intent(c, NotifReceiver.class);
         i.setAction("com.hayat.oyunu.NOTIF." + req);
-        i.putExtra("t", title); i.putExtra("b", text); i.putExtra("id", nid); i.putExtra("k", k);
+        i.putExtra("t", title); i.putExtra("b", text); i.putExtra("id", nid); i.putExtra("k", k); i.putExtra("at", at);
         return PendingIntent.getBroadcast(c, req, i, flags());
     }
 
@@ -83,11 +84,16 @@ public class Notif {
             JSONArray a = new JSONArray(json);
             long now = System.currentTimeMillis();
             boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+            boolean strong = sp.getBoolean("strong", true);
             for (int i = 0; i < a.length() && n < 400; i++) {
                 JSONObject o = a.getJSONObject(i);
                 long at = o.getLong("at");
                 if (at <= now) continue;
-                PendingIntent p = pi(c, 1000 + n, o.optString("t"), o.optString("b"), 5000 + n, o.optString("ch", "ders"));
+                PendingIntent p = pi(c, 1000 + n, o.optString("t"), o.optString("b"), 5000 + n, o.optString("ch", "ders"), at);
+                if (strong && exact && Build.VERSION.SDK_INT >= 21) {
+                    /* alarm-clock alarms are delivered even when the phone's battery manager stops the app */
+                    try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openPi(c)), p); n++; continue; } catch (Exception e) { }
+                }
                 if (Build.VERSION.SDK_INT >= 23) {
                     if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
                     else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
@@ -97,6 +103,12 @@ public class Notif {
         } catch (Exception e) { }
         sp.edit().putInt("n", n).putString("json", json).apply();
         return n;
+    }
+
+    static PendingIntent openPi(Context c) {
+        Intent open = new Intent(c, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 1, open, flags());
     }
 
     static void restore(Context c) {

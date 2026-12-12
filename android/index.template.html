@@ -794,7 +794,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='6.0';
+const APPV='6.1';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1279,6 +1279,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(['svn','svg','svh'].includes(t.id)){S.sv={n:$('svn').value.trim(),g:$('svg').value,h:$('svh').value};save();render();return}
   if(t.id==='pen'){change(()=>{S.pen={on:t.checked,since:t.checked?TK:''}},t.checked?'Ceza sistemi açıldı':'Ceza sistemi kapatıldı');return}
   if(t.id==='night'){S.night=t.checked;save();render();return}
+  if(t.id==='ntstrong'){try{AndroidApp.setStrong(t.checked)}catch(e){}toast(t.checked?'Güçlü hatırlatma açık':'Güçlü hatırlatma kapalı');return}
   if(t.id==='simple'){S.simple=t.checked;save();applySimple();render();return}
   if(t.id==='umode'){S.umode=t.checked;save();render();return}
 });
@@ -1554,8 +1555,12 @@ function renderNT(){const box=$('ntbox');if(!box)return;if(box.contains(document
   if(!window.AndroidApp){box.innerHTML='<p class="mut" style="margin:4px 0">Bildirimler sadece telefona kurulan uygulamada çalışır.</p>';return}
   if(!NA()){box.innerHTML='<p class="mut" style="margin:4px 0">Bildirimler için uygulamayı bir kez güncellemen gerekiyor (sürüm 1.4). Bana yazman yeterli.</p>';return}
   let ok=true;try{ok=AndroidApp.notifAllowed()}catch(e){}
+  const bg=AndroidApp.openBg?(()=>{let free=false,st=true;try{free=AndroidApp.batteryFree();st=AndroidApp.strong()}catch(e){}return `<div class="card" style="margin:6px 0 10px;padding:12px"><b>Uygulama kapalıyken de bildirim gelsin</b><p class="mut" style="margin:4px 0 8px;font-size:13px">Huawei telefonlar pil tasarrufu için kapalı uygulamaların bildirimlerini durdurur. Bir kez şu iki ayarı yap:</p>
+   <div style="font-size:14px;margin-bottom:6px">1. Pil kısıtlamasını kaldır ${free?'<b style="color:var(--g)">✓ yapıldı</b>':''}</div>${free?'':'<button class="pri" data-bg="battery" style="margin-bottom:8px">Pil ayarını aç</button>'}
+   <div style="font-size:14px">2. Uygulama başlatma: HAYAT'ı bul, "Otomatik yönet"i kapat; açılan pencerede <b>Otomatik başlatma</b>, <b>İkincil başlatma</b> ve <b>Arka planda çalıştırma</b>nın üçünü de aç.</div><button data-bg="launch" style="margin-top:6px">Uygulama başlatma ayarını aç</button>
+   <label class="inl" style="min-height:44px;margin-top:6px"><input type="checkbox" id="ntstrong"${st?' checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Güçlü hatırlatma (alarm gibi kurulur; durum çubuğunda saat simgesi görünebilir)</label></div>`})():'<div class="card" style="margin:6px 0 10px;padding:12px"><b>Kapalıyken bildirim gelmiyor mu?</b><p class="mut" style="margin:4px 0 0;font-size:13px">Bunu düzeltmek için uygulamanın yeni sürümünü (HAYAT 3.1) kur.</p></div>';
   const tg=(k,l)=>`<label class="inl" style="min-height:44px"><input type="checkbox" data-ntk="${k}"${N[k]?' checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> ${l}</label>`;
-  box.innerHTML=(ok?'':'<div class="card" style="background:color-mix(in srgb,var(--acc) 12%,var(--card));margin:6px 0"><b>Bildirim izni kapalı.</b> <button class="pri" id="ntask" style="margin-left:6px">İzni aç</button></div>')+
+  box.innerHTML=bg+(ok?'':'<div class="card" style="background:color-mix(in srgb,var(--acc) 12%,var(--card));margin:6px 0"><b>Bildirim izni kapalı.</b> <button class="pri" id="ntask" style="margin-left:6px">İzni aç</button></div>')+
    tg('ev','Ders ve görevlerden önce hatırlat')+`<div class="inl" style="margin:0 0 6px 30px"><label class="mut">Kaç dakika önce <select id="ntbefore">${[0,5,10,15,30].map(v=>`<option value="${v}"${N.before===v?' selected':''}>${v?v+' dk':'Tam vaktinde'}</option>`).join('')}</select></label></div>`+
    tg('nmz','Namaz vakitlerinde hatırlat')+
    tg('mOn','Sabah günün sözü')+`<div class="inl" style="margin:0 0 6px 30px"><label class="mut">Saat <input type="time" id="ntm" value="${esc(N.m)}"></label></div>`+
@@ -1805,8 +1810,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
     let o=null;try{o=JSON.parse(x.d)}catch(e){}if(o&&applyData(o,'Kopyaya dönmeden önce')){toast('Kopya geri yüklendi');setTimeout(()=>location.reload(),700)}else toast('Bu kopya okunamadı');return}
   if(t.id==='jsonsave'){const js=JSON.stringify(Object.assign({},S,{timer:null,__app:'Hayat Oyunu',__v:APPV,__dv:S.dv,__t:new Date().toISOString()}),null,1),nm='hayat-yedek-'+TK+'.json';
     if(window.AndroidApp&&AndroidApp.saveFile){let r='';try{r=AndroidApp.saveFile(nm,js)}catch(e){}$('jsonmsg').textContent=r?'Kaydedildi: '+r:'Bu telefonda dosyaya kaydedilemedi; “JSON olarak kopyala” ile kopyalayıp bir nota yapıştırabilirsin.';return}
-    if(window.AndroidApp){$('jsonmsg').textContent='Dosyaya kaydetmek için uygulamanın yeni sürümünü (HAYAT 3.0) kurman gerekiyor. Şimdilik “JSON olarak kopyala”yı kullan.';return}
-    let fr=false;try{fr=window.top!==window}catch(e){fr=true}if(fr){$('jsonmsg').textContent='Bu görünümde dosya indirilemiyor. Uygulamada (HAYAT 3.0) bu düğme dosyayı İndirilenler klasörüne kaydeder; burada “JSON olarak kopyala”yı kullan.';return}
+    if(window.AndroidApp){$('jsonmsg').textContent='Dosyaya kaydetmek için uygulamanın yeni sürümünü (HAYAT 3.1) kurman gerekiyor. Şimdilik “JSON olarak kopyala”yı kullan.';return}
+    let fr=false;try{fr=window.top!==window}catch(e){fr=true}if(fr){$('jsonmsg').textContent='Bu görünümde dosya indirilemiyor. Uygulamada (HAYAT 3.1) bu düğme dosyayı İndirilenler klasörüne kaydeder; burada “JSON olarak kopyala”yı kullan.';return}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([js],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('jsonmsg').textContent=nm+' indirildi.'}catch(e){$('jsonmsg').textContent='İndirilemedi.'}return}
   if(t.id==='jsoncopy'){const js=JSON.stringify(Object.assign({},S,{timer:null,__app:'Hayat Oyunu',__v:APPV,__dv:S.dv,__t:new Date().toISOString()}),null,1);const ok=()=>{$('jsonmsg').textContent='JSON kopyalandı ('+Math.round(js.length/1024)+' KB). Bir nota ya da e-postaya yapıştırıp sakla.'};try{navigator.clipboard.writeText(js).then(ok,()=>{$('jsonmsg').textContent='Kopyalanamadı.'})}catch(e){$('jsonmsg').textContent='Kopyalanamadı.'}return}});
 $('jsonfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(String(r.result))}catch(x){}e.target.value='';
@@ -2237,6 +2242,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-hsu],[da
   if(d.hsh){S.homeHide=S.homeHide||[];const i=S.homeHide.indexOf(d.hsh);if(i>=0)S.homeHide.splice(i,1);else S.homeHide.push(d.hsh)}
   save();applyHome();renderHomeSet()});
 /* data wipe */
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-bg]');if(b){try{AndroidApp.openBg(b.dataset.bg)}catch(e){}setTimeout(()=>{const x=$('ntbox');if(x){x.innerHTML='';renderNT()}},4000)}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('#wipebtn');if(!t)return;if(($('wipein').value||'').trim().toLocaleUpperCase('tr')!=='SİL'){toast('Onay için kutuya SİL yaz');return}
   try{takeSnap('Verileri silmeden önce')}catch(e){}const keep={snap:localStorage.getItem('hayat-oyun-snap')};S=JSON.parse(JSON.stringify(DEF));S.dv=DV;S.profSeed=1;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}toast('Veriler silindi. Güvenlik kopyasından geri dönebilirsin.');setTimeout(()=>location.reload(),900)});
 /* XP areas */

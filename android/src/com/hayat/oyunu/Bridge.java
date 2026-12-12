@@ -9,6 +9,16 @@ public class Bridge {
     private final MainActivity a;
     public Bridge(MainActivity a) { this.a = a; }
     @JavascriptInterface
+    public void openBg(String w) { a.runOnUiThread(new BgTask(a, w)); }
+    @JavascriptInterface
+    public boolean batteryFree() {
+        try { if (android.os.Build.VERSION.SDK_INT < 23) return true; android.os.PowerManager pm = (android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE); return pm.isIgnoringBatteryOptimizations(a.getPackageName()); } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface
+    public void setStrong(boolean on) { a.getSharedPreferences(Notif.PREF, Context.MODE_PRIVATE).edit().putBoolean("strong", on).apply(); Notif.restore(a); }
+    @JavascriptInterface
+    public boolean strong() { return a.getSharedPreferences(Notif.PREF, Context.MODE_PRIVATE).getBoolean("strong", true); }
+    @JavascriptInterface
     public void ready() { a.ready = true; }
     @JavascriptInterface
     public String saveFile(String name, String text) { return SaveTask.save(a, name, text); }
@@ -17,7 +27,7 @@ public class Bridge {
     @JavascriptInterface
     public void fetchIcs(String url) { new Thread(new IcsTask(a, url)).start(); }
     @JavascriptInterface
-    public String version() { return "3.0"; }
+    public String version() { return "3.1"; }
     @JavascriptInterface
     public int setNotifs(String json) { return Notif.schedule(a, json); }
     @JavascriptInterface
