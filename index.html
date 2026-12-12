@@ -234,7 +234,10 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
     <div class="form"><label>Ders<select id="wqd"></select></label><label style="grid-column:span 2">Konu<input id="wqk" maxlength="50" placeholder="ör. Mol kavramı"></label><label style="grid-column:1/-1">Kaynak<input id="wqs" maxlength="60" placeholder="ör. 3D TYT Kimya, s.45, soru 7"></label></div>
     <div class="mut" style="margin-top:8px">Neden yanlış yaptın?</div><div class="types" id="wqt"></div>
     <label class="mut" style="display:block">Doğru çözüm / not<textarea id="wqn" rows="2" placeholder="Doğrusu neydi, bir dahakine neye dikkat edeceksin?"></textarea></label>
-    <label class="mut" style="display:block;margin-top:8px">Sorunun fotoğrafı (isteğe bağlı) <input type="file" id="wqi" accept="image/*" style="padding:8px"></label>
+    <div class="mut" style="margin-top:8px">Sorunun fotoğrafı (isteğe bağlı)</div>
+    <div class="inl" style="margin-top:4px"><label class="pri" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--g) 65%,#000)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotoğraf çek<input type="file" id="wqcam" accept="image/*" capture="environment" style="display:none"></label>
+    <label style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);font-weight:600;cursor:pointer;box-shadow:0 3px 0 var(--line)">Galeriden seç<input type="file" id="wqi" accept="image/*" style="display:none"></label></div>
+    <div id="wqprev" style="margin-top:8px"></div>
     <div class="inl" style="margin-top:10px"><button class="pri" id="wqsave">Deftere ekle</button><button id="wqcancel">Vazgeç</button></div>
   </div>
   <div id="wqstat" style="margin-top:10px"></div>
@@ -571,7 +574,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='1.5';
+const APPV='1.6';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1104,6 +1107,7 @@ const JTAGS=['Okul','Ders','Aile','Namaz','Arkadaş','Spor','Sağlık','Motivasy
 const MOODS=[[1,'Çok kötü','#d93a3a','M10 22q8-6 16 0'],[2,'Kötü','#ff7a1a','M11 21q7-3 14 0'],[3,'Normal','#e8a317','M11 20h14'],[4,'İyi','#6aab2e','M11 19q7 4 14 0'],[5,'Harika','#2f9b3a','M10 18q8 7 16 0']];
 const jtext=j=>['a','b','c','t','q','best'].map(f=>j[f]||'').join('');
 const wkKey=d=>key(weekStart(d));
+let wqFile=null;
 let wgW=weekStart(TODAY),plW=weekStart(TODAY),stMode='hafta',stRef=new Date(TODAY),wqF='acik',wqType='',jhM=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),jflt='';
 /* images */
 const IK='hayat-oyun-img';let IMG={};try{IMG=JSON.parse(localStorage.getItem(IK)||'{}')}catch(e){}
@@ -1231,10 +1235,10 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-j
   if(d.stm){stMode=d.stm;stRef=new Date(TODAY);renderStudy();return}
   if(t.id==='stprev'||t.id==='stnext'){const k=t.id==='stprev'?-1:1;stRef=stMode==='hafta'?addD(stRef,7*k):new Date(stRef.getFullYear(),stRef.getMonth()+k,1);renderStudy();return}
   if(t.id==='wqopen'){$('wqform').classList.add('on');t.style.display='none';return}
-  if(t.id==='wqcancel'){$('wqform').classList.remove('on');$('wqopen').style.display='';return}
+  if(t.id==='wqcancel'){wqFile=null;$('wqprev').innerHTML='';$('wqform').classList.remove('on');$('wqopen').style.display='';return}
   if(d.wqt){wqType=wqType===d.wqt?'':d.wqt;renderWQ();return}
-  if(t.id==='wqsave'){const k=$('wqk').value.trim();if(!k){toast('Konuyu yaz');return}const id='w'+Date.now(),f=$('wqi').files&&$('wqi').files[0];
-    const finish=img=>{if(img){IMG[id]=img;if(!saveImg()){delete IMG[id];toast('Telefonda yer kalmadı, fotoğraf eklenemedi')}}change(()=>{S.wq.push({id,d:$('wqd').value,k,src:$('wqs').value.trim(),type:wqType,note:$('wqn').value.trim(),st:'acik',t:TK})},'Yanlış defterine eklendi');['wqk','wqs','wqn'].forEach(x=>$(x).value='');$('wqi').value='';wqType='';wqF='acik';$('wqform').classList.remove('on');$('wqopen').style.display='';renderWQ()};
+  if(t.id==='wqsave'){const k=$('wqk').value.trim();if(!k){toast('Konuyu yaz');return}const id='w'+Date.now(),f=wqFile;
+    const finish=img=>{if(img){IMG[id]=img;if(!saveImg()){delete IMG[id];toast('Telefonda yer kalmadı, fotoğraf eklenemedi')}}change(()=>{S.wq.push({id,d:$('wqd').value,k,src:$('wqs').value.trim(),type:wqType,note:$('wqn').value.trim(),st:'acik',t:TK})},'Yanlış defterine eklendi');['wqk','wqs','wqn'].forEach(x=>$(x).value='');$('wqi').value='';$('wqcam').value='';wqFile=null;$('wqprev').innerHTML='';wqType='';wqF='acik';$('wqform').classList.remove('on');$('wqopen').style.display='';renderWQ()};
     if(f)resizeImg(f,finish);else finish(null);return}
   if(d.wqf){wqF=d.wqf;renderWQ();return}
   if(d.wqok){change(()=>{const w=S.wq.find(x=>x.id===d.wqok);w.st='cozuldu';w.sol=TK},'Harika, artık bu soruyu biliyorsun');return}
@@ -1250,6 +1254,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-j
 });
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='swd'){S.sw2.d=t.value;save()}});
 $('jsearch').addEventListener('input',()=>renderJ());
+['wqcam','wqi'].forEach(id=>$(id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;wqFile=f;try{const u=URL.createObjectURL(f);$('wqprev').innerHTML=`<img src="${u}" alt="Seçilen fotoğraf" style="max-width:100%;max-height:200px;border-radius:12px;border:2px solid var(--line)"><div class="mut" style="font-size:13px">Fotoğraf hazır. Değiştirmek için tekrar çek ya da seç.</div>`}catch(x){$('wqprev').textContent='Fotoğraf seçildi.'}}));
 
 /* ---------- NOTIFICATIONS ---------- */
 const NCH=[['namaz','Namaz vakitleri'],['ders','Dersler ve görevler'],['sabah','Günün sözü'],['aksam','Akşam hatırlatması'],['seri','Seri uyarısı']];
