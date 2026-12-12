@@ -1,0 +1,37 @@
+package com.hayat.oyunu;
+
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.webkit.JavascriptInterface;
+
+public class Bridge {
+    private final MainActivity a;
+    public Bridge(MainActivity a) { this.a = a; }
+    @JavascriptInterface
+    public void copy(String text) { a.runOnUiThread(new CopyTask(a, text)); }
+    @JavascriptInterface
+    public void fetchIcs(String url) { new Thread(new IcsTask(a, url)).start(); }
+    @JavascriptInterface
+    public String version() { return "1.6"; }
+    @JavascriptInterface
+    public int setNotifs(String json) { return Notif.schedule(a, json); }
+    @JavascriptInterface
+    public void testNotif(String t, String b) { Notif.show(a, 4242, t, b, "ders"); }
+    @JavascriptInterface
+    public void testCh(String k, String t, String b) { Notif.show(a, 4243, t, b, k); }
+    @JavascriptInterface
+    public void openCh(String k) { a.runOnUiThread(new ChTask(a, k)); }
+    @JavascriptInterface
+    public int channels() { return 2; }
+    @JavascriptInterface
+    public boolean camera() { return true; }
+    @JavascriptInterface
+    public boolean notifAllowed() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+        android.app.NotificationManager nm = (android.app.NotificationManager) a.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+        return nm.areNotificationsEnabled();
+    }
+    @JavascriptInterface
+    public void askNotif() { a.runOnUiThread(new AskTask(a)); }
+}
