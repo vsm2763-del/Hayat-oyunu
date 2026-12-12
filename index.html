@@ -428,7 +428,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
 </section>
 <section class="card" id="ayarlar"><h2 style="margin-bottom:10px">Ayarlar ve yedek</h2>
   <h3>Yedekle</h3><p class="mut" style="margin:4px 0">Bu kodu kopyalayıp bir yere (ör. kendine WhatsApp mesajı) kaydet. Telefon değişirse ya da tarayıcı temizlenirse geri yükle.</p>
-  <textarea id="bkout" rows="3" readonly></textarea><div class="inl" style="margin-top:6px"><button class="pri" id="bkcopy">Kodu kopyala</button><span class="mut" id="bklen"></span><span class="mut" id="bkmsg"></span></div>
+  <textarea id="bkout" rows="3" readonly></textarea><div class="inl" style="margin-top:6px"><button class="pri" id="bkcopy">Kodu kopyala</button><span class="mut" id="bklen"></span><span class="mut" id="bkmsg"></span></div><div id="bkparts" style="margin-top:8px"></div>
   <h3 style="margin-top:14px">Geri yükle</h3><textarea id="bkin" rows="3" placeholder="Yedek kodunu buraya yapıştır"></textarea><p class="mut" id="bkstat" style="margin:4px 0 0"></p><div style="margin-top:6px"><button id="bkload">Geri yükle</button></div>
   <h3 style="margin-top:14px">Ceza sistemi</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="pen" style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> Kaçırdığım etkinlikler XP düşürsün (−3, namaz −5)</label><p class="mut" id="pent" style="margin:2px 0 0"></p>
   <h3 style="margin-top:14px">Otomatik gece modu</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="night" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Akşam namazından sonra koyu temaya geç</label>
@@ -587,7 +587,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='2.0';
+const APPV='2.1';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1025,7 +1025,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,#gear')
   if(d.kzk){change(()=>{S.kaza.kil[d.kzk]=(S.kaza.kil[d.kzk]||0)+1},d.kzk+' kazası kılındı');return}
   if(d.spt){const st=+d.st;change(()=>{const o=S.sport[TK]=S.sport[TK]||{};o[d.spt]=Math.max(0,Math.round(((o[d.spt]||0)+st)*10)/10)},st>0?'Spor kaydedildi':'');return}
   if(d.mndel){change(()=>{S.money=S.money.filter(x=>x.id!==d.mndel)});return}
-  if(t.id==='bkcopy'){const fail=()=>{$('bkout').select();$('bkmsg').textContent='Kod seçildi, uzun basıp kopyala'};packBackup().then(v=>{$('bkout').value=v;$('bklen').textContent=v.length.toLocaleString('tr-TR')+' karakter';try{navigator.clipboard.writeText(v).then(()=>$('bkmsg').textContent='Kopyalandı',fail)}catch(e){fail()}});return}
+  if(t.dataset.bkp!==undefined){const v=bkPartsArr[+t.dataset.bkp];const done=()=>{t.textContent='✓ '+t.textContent.replace(/^✓ /,'')};try{navigator.clipboard.writeText(v).then(done,()=>{$('bkout').value=v;$('bkout').select()})}catch(e){$('bkout').value=v;$('bkout').select()}return}
+  if(t.id==='bkcopy'){const fail=()=>{$('bkout').select();$('bkmsg').textContent='Kod seçildi, uzun basıp kopyala'};packBackup().then(v=>{$('bkout').value=v;setParts(v);$('bklen').textContent=v.length.toLocaleString('tr-TR')+' karakter';try{navigator.clipboard.writeText(v).then(()=>$('bkmsg').textContent='Kopyalandı',fail)}catch(e){fail()}});return}
   if(t.id==='bkload'){if(!bkParsed){toast('Kod okunamadı. Kodun tamamını yapıştırdığından emin ol.');return}const p=JSON.parse(JSON.stringify(bkParsed));
     if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Emin misin? Şimdiki ilerleme değişecek';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Geri yükle'}},3000);return}
     const ics=p.__ics;delete p.__ics;S=Object.assign(S,p);save();bkParsed=null;let rl=false;if(ics){try{if(ics.u){localStorage.setItem('hayat-oyun-icsurl',ics.u);rl=true}if(ics.ev&&ics.ev.ev&&ics.ev.ev.length){localStorage.setItem('hayat-oyun-icsev',JSON.stringify(ics.ev));rl=true}}catch(x){}}if(!rl&&!CAL.length){}if(rl){toast('Yedek ve takvim geri yüklendi');setTimeout(()=>location.reload(),900);return}render();$('bkin').value='';t.textContent='Geri yükle';delete t.dataset.sure;toast('Yedek geri yüklendi');return}
@@ -1347,13 +1348,18 @@ async function packBackup(){const o=Object.assign({},S,{timer:null,__ics:{u:loca
   if(window.pako){try{return 'H1'+b64(pako.gzip(js))}catch(e){}}
   if(window.CompressionStream){try{const st=new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(st).arrayBuffer());return 'H1'+b64(buf)}catch(e){}}
   return btoa(unescape(encodeURIComponent(js)))}
-async function unpackBackup(raw){const t=(raw||'').replace(/[^A-Za-z0-9+\/=]/g,'');if(!t)return null;
+function joinParts(raw){const re=/HO(\d+)of(\d+):([A-Za-z0-9+\/=\s]+?)(?=HO\d+of\d+:|$)/g;let m,tot=0;const got={};while((m=re.exec(raw))){tot=+m[2];got[+m[1]]=m[3].replace(/\s+/g,'')}
+  if(!tot)return null;const miss=[];for(let i=1;i<=tot;i++)if(!got[i])miss.push(i);return{tot,miss,code:miss.length?'':Array.from({length:tot},(_,i)=>got[i+1]).join('')}}
+async function unpackBackup(raw){const jp=joinParts(raw||'');if(jp){if(jp.miss.length){const er=new Error('parts');er.parts=jp;throw er}raw=jp.code}const t=(raw||'').replace(/[^A-Za-z0-9+\/=]/g,'');if(!t)return null;
   if(t.startsWith('H1')){const raw=unb64(t.slice(2));if(window.pako)return JSON.parse(pako.ungzip(raw,{to:'string'}));const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
   return JSON.parse(decodeURIComponent(escape(atob(t))))}
-function bkSched(){clearTimeout(bkT);bkT=setTimeout(async()=>{try{const c=await packBackup();$('bkout').value=c;const m=$('bklen');if(m)m.textContent=c.length.toLocaleString('tr-TR')+' karakter'}catch(e){}},800)}
+const PART=900;let bkPartsArr=[];
+function setParts(c){const n=Math.ceil(c.length/PART);bkPartsArr=[];for(let i=0;i<n;i++)bkPartsArr.push('HO'+(i+1)+'of'+n+':'+c.slice(i*PART,(i+1)*PART));
+  $('bkparts').innerHTML=n>1?`<div class="mut" style="font-size:13px;margin-bottom:4px">Instagram gibi kısa mesaj sınırı olan yerlerden göndereceksen kodu ${n} parça halinde gönder. Her parçayı ayrı mesaj olarak at:</div><div class="inl">${bkPartsArr.map((_,i)=>`<button data-bkp="${i}">Parça ${i+1}/${n} kopyala</button>`).join('')}</div>`:''}
+function bkSched(){clearTimeout(bkT);bkT=setTimeout(async()=>{try{const c=await packBackup();$('bkout').value=c;setParts(c);const m=$('bklen');if(m)m.textContent=c.length.toLocaleString('tr-TR')+' karakter'}catch(e){}},800)}
 $('bkin').addEventListener('input',async()=>{bkParsed=null;const v=$('bkin').value;const m=$('bkstat');if(!v.trim()){m.textContent='';return}
   try{const p=await unpackBackup(v);if(p&&p.cal){bkParsed=p;m.innerHTML='<b style="color:var(--g)">Kod geçerli.</b> "Geri yükle"ye bas.'}else m.textContent='Bu bir yedek kodu değil.'}
-  catch(e){const c=v.replace(/[^A-Za-z0-9+\/=]/g,'');m.innerHTML=c.startsWith('H1')?'<b style="color:var(--acc)">Kod eksik ya da bozuk.</b> Kodun başı ya da sonu kesilmiş olabilir; tamamını kopyalayıp tekrar yapıştır. ('+c.length+' karakter geldi)':'<b style="color:var(--acc)">Bu kod eski sürümden geliyor ve eksik.</b> Kodu aldığın cihazda uygulamayı kapatıp açarak sürüm '+APPV+'\'a güncelle, sonra kodu yeniden kopyala. ('+c.length+' karakter geldi)'}});
+  catch(e){if(e.parts){m.innerHTML=`<b style="color:var(--acc)">${e.parts.tot} parçadan ${e.parts.tot-e.parts.miss.length} tanesi geldi.</b> Eksik: ${e.parts.miss.map(x=>'Parça '+x).join(', ')}. Onu da bu kutuya, öncekinin altına yapıştır.`;return}const c=v.replace(/[^A-Za-z0-9+\/=]/g,'');m.innerHTML=c.startsWith('H1')?'<b style="color:var(--acc)">Kod eksik ya da bozuk.</b> Kodun başı ya da sonu kesilmiş olabilir; tamamını kopyalayıp tekrar yapıştır. ('+c.length+' karakter geldi)':'<b style="color:var(--acc)">Bu kod eski sürümden geliyor ve eksik.</b> Kodu aldığın cihazda uygulamayı kapatıp açarak sürüm '+APPV+'\'a güncelle, sonra kodu yeniden kopyala. ('+c.length+' karakter geldi)'}});
 function showTab(){try{bkSched()}catch(e){}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
 if(!$('t-'+S.tab))S.tab='ana';
 (function(){const u=localStorage.getItem('hayat-oyun-icsurl')||'';$('icsurl').value=u?u.slice(0,48)+'…':'';$('icsurl').dataset.has=u?1:'';
