@@ -17,7 +17,7 @@ public class Bridge {
     @JavascriptInterface
     public void fetchIcs(String url) { new Thread(new IcsTask(a, url)).start(); }
     @JavascriptInterface
-    public String version() { return "2.0"; }
+    public String version() { return "3.0"; }
     @JavascriptInterface
     public int setNotifs(String json) { return Notif.schedule(a, json); }
     @JavascriptInterface

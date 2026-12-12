@@ -19,12 +19,12 @@ public class SaveTask {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                 v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
-                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/HayatRPG");
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/HAYAT");
                 Uri u = a.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (u == null) return "";
                 OutputStream o = a.getContentResolver().openOutputStream(u);
                 o.write(data); o.close();
-                return "İndirilenler/HayatRPG/" + name;
+                return "İndirilenler/HAYAT/" + name;
             }
             File d = a.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
             if (d == null) return "";
