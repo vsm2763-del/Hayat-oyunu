@@ -428,8 +428,8 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
 </section>
 <section class="card" id="ayarlar"><h2 style="margin-bottom:10px">Ayarlar ve yedek</h2>
   <h3>Yedekle</h3><p class="mut" style="margin:4px 0">Bu kodu kopyalayıp bir yere (ör. kendine WhatsApp mesajı) kaydet. Telefon değişirse ya da tarayıcı temizlenirse geri yükle.</p>
-  <textarea id="bkout" rows="3" readonly></textarea><div class="inl" style="margin-top:6px"><button class="pri" id="bkcopy">Kodu kopyala</button><span class="mut" id="bkmsg"></span></div>
-  <h3 style="margin-top:14px">Geri yükle</h3><textarea id="bkin" rows="3" placeholder="Yedek kodunu buraya yapıştır"></textarea><div style="margin-top:6px"><button id="bkload">Geri yükle</button></div>
+  <textarea id="bkout" rows="3" readonly></textarea><div class="inl" style="margin-top:6px"><button class="pri" id="bkcopy">Kodu kopyala</button><span class="mut" id="bklen"></span><span class="mut" id="bkmsg"></span></div>
+  <h3 style="margin-top:14px">Geri yükle</h3><textarea id="bkin" rows="3" placeholder="Yedek kodunu buraya yapıştır"></textarea><p class="mut" id="bkstat" style="margin:4px 0 0"></p><div style="margin-top:6px"><button id="bkload">Geri yükle</button></div>
   <h3 style="margin-top:14px">Ceza sistemi</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="pen" style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> Kaçırdığım etkinlikler XP düşürsün (−3, namaz −5)</label><p class="mut" id="pent" style="margin:2px 0 0"></p>
   <h3 style="margin-top:14px">Otomatik gece modu</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="night" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Akşam namazından sonra koyu temaya geç</label>
   <h3>Google Takvim bağlantısı</h3><p class="mut" style="margin:4px 0">Google Takvim → Ayarlar → takvimin → "Takvimi entegre et" → "iCal biçiminde gizli adres"i buraya yapıştır. Uygulama her açılışta takvimini kendisi çeker.</p>
@@ -584,7 +584,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='1.8';
+const APPV='1.9';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -744,7 +744,7 @@ function render(){
   $('coins').textContent=coins+' altın';$('coins2').textContent=coins+' altın';$('shields').textContent=st.left+' kalkan';
   $('streak').textContent=st.n;$('todayp').textContent=Math.round((pct(TK)??0)*100)+'%';
   const days=Math.max(0,Math.ceil((pk(key(TYT))-TODAY)/864e5));$('tytd').textContent=days;$('tytbig').textContent=days;
-  avatar();renderExtra();renderAna();renderX3();renderMiss();renderNT();schedNotifs();renderSW();renderStudy();renderPlan();renderChains();renderWG();try{let ic=null;try{ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null')}catch(x){}$('bkout').value=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{timer:null,__ics:{u:localStorage.getItem('hayat-oyun-icsurl')||'',ev:ic,bak:CAL.length?null:null}})))))}catch(e){}renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
+  avatar();renderExtra();renderAna();renderX3();renderMiss();renderNT();schedNotifs();renderSW();renderStudy();renderPlan();renderChains();renderWG();bkSched();renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
 }
 
 function renderAna(){
@@ -930,7 +930,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.msr){S.msrw[t.dataset.msr]=t.value.trim();save();toast('Ödül güncellendi');return}
 });
 let jt=null;
-['a','b','c','t','q','best'].forEach(f=>$('j'+f).addEventListener('input',()=>{clearTimeout(jt);jt=setTimeout(()=>{const dk=key(jday);const j=S.j[dk]=S.j[dk]||{};j[f]=$('j'+f).value;const before=xp();save();const a=xp();if(a>before)change(()=>{},'Günlük sayfası yazıldı');else{renderJ()}},700)}));
+['a','b','c','t','q','best'].forEach(f=>$('j'+f).addEventListener('input',()=>{clearTimeout(jt);jt=setTimeout(()=>{const dk=key(jday);const before=xp();const j=S.j[dk]=S.j[dk]||{};j[f]=$('j'+f).value;save();bkSched();const a=xp();if(a>before)change(()=>{},'Günlük sayfası yazıldı');else{renderJ()}},700)}));
 
 $('exf').addEventListener('submit',e=>{e.preventDefault();const n=[1,2,3,4].map(i=>Math.max(0,+$('ex'+i).value||0));if(!n.some(v=>v>0)){toast('Netlerini gir');return}change(()=>{S.exams.push({id:'e'+Date.now(),d:$('exd').value||TK,n})},'Deneme kaydedildi');[1,2,3,4].forEach(i=>$('ex'+i).value='')});
 
@@ -1022,10 +1022,10 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,#gear')
   if(d.kzk){change(()=>{S.kaza.kil[d.kzk]=(S.kaza.kil[d.kzk]||0)+1},d.kzk+' kazası kılındı');return}
   if(d.spt){const st=+d.st;change(()=>{const o=S.sport[TK]=S.sport[TK]||{};o[d.spt]=Math.max(0,Math.round(((o[d.spt]||0)+st)*10)/10)},st>0?'Spor kaydedildi':'');return}
   if(d.mndel){change(()=>{S.money=S.money.filter(x=>x.id!==d.mndel)});return}
-  if(t.id==='bkcopy'){const v=$('bkout').value;try{navigator.clipboard.writeText(v).then(()=>$('bkmsg').textContent='Kopyalandı',()=>{$('bkout').select();$('bkmsg').textContent='Kod seçildi, uzun basıp kopyala'})}catch(e){$('bkout').select();$('bkmsg').textContent='Kod seçildi, uzun basıp kopyala'}return}
-  if(t.id==='bkload'){let p;try{p=JSON.parse(decodeURIComponent(escape(atob($('bkin').value.trim()))))}catch(e){toast('Kod okunamadı, tamamını yapıştırdığından emin ol');return}if(!p||!p.cal){toast('Bu geçerli bir yedek değil');return}
+  if(t.id==='bkcopy'){const fail=()=>{$('bkout').select();$('bkmsg').textContent='Kod seçildi, uzun basıp kopyala'};packBackup().then(v=>{$('bkout').value=v;$('bklen').textContent=v.length.toLocaleString('tr-TR')+' karakter';try{navigator.clipboard.writeText(v).then(()=>$('bkmsg').textContent='Kopyalandı',fail)}catch(e){fail()}});return}
+  if(t.id==='bkload'){if(!bkParsed){toast('Kod okunamadı. Kodun tamamını yapıştırdığından emin ol.');return}const p=JSON.parse(JSON.stringify(bkParsed));
     if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Emin misin? Şimdiki ilerleme değişecek';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Geri yükle'}},3000);return}
-    const ics=p.__ics;delete p.__ics;S=Object.assign(S,p);save();let rl=false;if(ics){try{if(ics.u){localStorage.setItem('hayat-oyun-icsurl',ics.u);rl=true}if(ics.ev&&ics.ev.ev&&ics.ev.ev.length){localStorage.setItem('hayat-oyun-icsev',JSON.stringify(ics.ev));rl=true}}catch(x){}}if(!rl&&!CAL.length){}if(rl){toast('Yedek ve takvim geri yüklendi');setTimeout(()=>location.reload(),900);return}render();$('bkin').value='';t.textContent='Geri yükle';delete t.dataset.sure;toast('Yedek geri yüklendi');return}
+    const ics=p.__ics;delete p.__ics;S=Object.assign(S,p);save();bkParsed=null;let rl=false;if(ics){try{if(ics.u){localStorage.setItem('hayat-oyun-icsurl',ics.u);rl=true}if(ics.ev&&ics.ev.ev&&ics.ev.ev.length){localStorage.setItem('hayat-oyun-icsev',JSON.stringify(ics.ev));rl=true}}catch(x){}}if(!rl&&!CAL.length){}if(rl){toast('Yedek ve takvim geri yüklendi');setTimeout(()=>location.reload(),900);return}render();$('bkin').value='';t.textContent='Geri yükle';delete t.dataset.sure;toast('Yedek geri yüklendi');return}
 });
 document.getElementById('gear').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
 document.addEventListener('change',ev=>{const t=ev.target;
@@ -1335,7 +1335,22 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(d.msm){msMode=d.msm;msRef=new Date(TODAY);renderMiss();return}
   if(t.id==='msprev'||t.id==='msnext'){const k=t.id==='msprev'?-1:1;msRef=msMode==='hafta'?addD(msRef,7*k):new Date(msRef.getFullYear(),msRef.getMonth()+k,1);renderMiss();return}
 });
-function showTab(){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
+
+/* ---------- compact backup ---------- */
+let bkT=null,bkParsed=null;
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+const unb64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function packBackup(){const o=Object.assign({},S,{timer:null,__ics:{u:localStorage.getItem('hayat-oyun-icsurl')||''}});const js=JSON.stringify(o);
+  if(window.CompressionStream){try{const st=new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(st).arrayBuffer());return 'H1'+b64(buf)}catch(e){}}
+  return btoa(unescape(encodeURIComponent(js)))}
+async function unpackBackup(raw){const t=(raw||'').replace(/[^A-Za-z0-9+\/=]/g,'');if(!t)return null;
+  if(t.startsWith('H1')){const st=new Blob([unb64(t.slice(2))]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
+  return JSON.parse(decodeURIComponent(escape(atob(t))))}
+function bkSched(){clearTimeout(bkT);bkT=setTimeout(async()=>{try{const c=await packBackup();$('bkout').value=c;const m=$('bklen');if(m)m.textContent=c.length.toLocaleString('tr-TR')+' karakter'}catch(e){}},800)}
+$('bkin').addEventListener('input',async()=>{bkParsed=null;const v=$('bkin').value;const m=$('bkstat');if(!v.trim()){m.textContent='';return}
+  try{const p=await unpackBackup(v);if(p&&p.cal){bkParsed=p;m.innerHTML='<b style="color:var(--g)">Kod geçerli.</b> "Geri yükle"ye bas.'}else m.textContent='Bu bir yedek kodu değil.'}
+  catch(e){m.innerHTML='<b style="color:var(--acc)">Kod eksik ya da bozuk.</b> Kodun başı ya da sonu kesilmiş olabilir; tamamını kopyalayıp tekrar yapıştır.'}});
+function showTab(){try{bkSched()}catch(e){}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
 if(!$('t-'+S.tab))S.tab='ana';
 (function(){const u=localStorage.getItem('hayat-oyun-icsurl')||'';$('icsurl').value=u?u.slice(0,48)+'…':'';$('icsurl').dataset.has=u?1:'';
   const ic=(()=>{try{return JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null')}catch(e){return null}})();
