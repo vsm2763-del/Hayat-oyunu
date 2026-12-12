@@ -430,6 +430,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
   <h3>Google Takvim bağlantısı</h3><p class="mut" style="margin:4px 0">Google Takvim → Ayarlar → takvimin → "Takvimi entegre et" → "iCal biçiminde gizli adres"i buraya yapıştır. Uygulama her açılışta takvimini kendisi çeker.</p>
   <input id="icsurl" type="url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" style="width:100%" autocomplete="off"><div class="inl" style="margin-top:6px"><button class="pri" id="icssave">Kaydet ve eşitle</button><button id="icsclear">Bağlantıyı kaldır</button></div><p class="mut" id="icsstat" style="margin:4px 0 0"></p>
   <p class="mut" id="appver" style="margin:8px 0 0"></p>
+<h3 style="margin-top:14px">Bildirimler</h3><div id="ntbox"></div>
 <h3 style="margin-top:14px">Ses ve titreşim</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="snd" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Etkinlik işaretleyince ve seviye atlayınca ses çal</label>
 <h3 style="margin-top:14px">Ana ekrana ekle</h3><p class="mut" style="margin:4px 0 0">Huawei Tarayıcı'da sayfa açıkken sağ alttaki menüye (☰ veya ⋮) dokun, "Ana ekrana ekle" ya da "Kısayol ekle"yi seç. Uygulama ana ekranında bir simge olarak durur.</p>
 </section>
@@ -570,7 +571,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='1.3';
+const APPV='1.4';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -642,7 +643,7 @@ const SPORT=[['sinav','Şınav',10],['mekik','Mekik',10],['squat','Squat',10],['
 const MNC=['Yemek','Ulaşım','Eğlence','Kırtasiye','Kitap','Diğer'];
 const VK5=['Sabah','Öğle','İkindi','Akşam','Yatsı'];
 const TESB=[['Sübhanallah',33],['Elhamdülillah',33],['Allahu Ekber',33]];
-let S={cal:{},bonus:[],spent:[],chestN:0,chestLoot:[],claimed:[],msrw:{},shop:[['Sevdiğin bir tatlı',50],['1 saat gönlünce edit',40],['Bir saat telefonsuz uzanmak',30],['Sevdiğin bir video / dizi bölümü',40],['Pazar sabahı alarmsız uyku',80],['Sevdiğin yemeği sen seç',100],['Bir akşam ders yok',120]],items:[],eq:{},skin:'orman',title:'',topics:{},q:{},exams:[],wrong:[],mood:{},sleep:{},water:{},screen:{},yt:{},ytGoal:5,ytNotes:'',j:{},wheel:{},goalH:15,timer:null,tab:'ana',quests:{},tgt:{name:'',net:''},rev:{},swh:[],fc:{ok:0,seen:0},kuran:{},zikir:{},kaza:{borc:{},kil:{}},sport:{},money:[],sv:{n:'',g:'',h:''},pen:{on:false,since:''},night:false,login:[],loginC:0,sound:true,sim:null,simN:0,tesb:{},bad:[],wg:{},friends:{},name:'',mini:{},sw2:{run:false,st:0,acc:0,d:'Matematik'},study:[],wq:[],wg2:{},jtagsel:''};
+let S={cal:{},bonus:[],spent:[],chestN:0,chestLoot:[],claimed:[],msrw:{},shop:[['Sevdiğin bir tatlı',50],['1 saat gönlünce edit',40],['Bir saat telefonsuz uzanmak',30],['Sevdiğin bir video / dizi bölümü',40],['Pazar sabahı alarmsız uyku',80],['Sevdiğin yemeği sen seç',100],['Bir akşam ders yok',120]],items:[],eq:{},skin:'orman',title:'',topics:{},q:{},exams:[],wrong:[],mood:{},sleep:{},water:{},screen:{},yt:{},ytGoal:5,ytNotes:'',j:{},wheel:{},goalH:15,timer:null,tab:'ana',quests:{},tgt:{name:'',net:''},rev:{},swh:[],fc:{ok:0,seen:0},kuran:{},zikir:{},kaza:{borc:{},kil:{}},sport:{},money:[],sv:{n:'',g:'',h:''},pen:{on:false,since:''},night:false,login:[],loginC:0,sound:true,sim:null,simN:0,tesb:{},bad:[],wg:{},friends:{},name:'',mini:{},sw2:{run:false,st:0,acc:0,d:'Matematik'},study:[],wq:[],wg2:{},jtagsel:'',nt:{ev:true,before:5,nmz:true,mOn:true,m:'07:30',eOn:true,e:'21:30',st:true}};
 const K='hayat-oyun-v3';
 try{const r=localStorage.getItem(K);if(r){const p=JSON.parse(r);if(p&&p.cal)S=Object.assign(S,p)}else{for(const o of['hayat-oyun-v2','hayat-oyun-v1']){const v=JSON.parse(localStorage.getItem(o)||'null');if(v&&v.cal){S.cal=v.cal;break}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -730,7 +731,7 @@ function render(){
   $('coins').textContent=coins+' altın';$('coins2').textContent=coins+' altın';$('shields').textContent=st.left+' kalkan';
   $('streak').textContent=st.n;$('todayp').textContent=Math.round((pct(TK)??0)*100)+'%';
   const days=Math.max(0,Math.ceil((pk(key(TYT))-TODAY)/864e5));$('tytd').textContent=days;$('tytbig').textContent=days;
-  avatar();renderExtra();renderAna();renderX3();renderSW();renderStudy();renderPlan();renderChains();renderWG();try{$('bkout').value=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{timer:null})))))}catch(e){}renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
+  avatar();renderExtra();renderAna();renderX3();renderNT();schedNotifs();renderSW();renderStudy();renderPlan();renderChains();renderWG();try{$('bkout').value=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{timer:null})))))}catch(e){}renderDers(days);renderHayat();renderJ();renderOdul(X,L,coins);renderAnaliz();
 }
 
 function renderAna(){
@@ -1249,6 +1250,42 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-j
 });
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='swd'){S.sw2.d=t.value;save()}});
 $('jsearch').addEventListener('input',()=>renderJ());
+
+/* ---------- NOTIFICATIONS ---------- */
+const NA=()=>window.AndroidApp&&typeof AndroidApp.setNotifs==='function';
+let ntLast='',ntT=null,ntCount=null;
+const atMs=(dk,hm)=>{const[y,m,d]=dk.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+function buildNotifs(){const N=S.nt,out=[],nowMs=Date.now();
+  for(let i=0;i<5;i++){const d=addD(TODAY,i),dk=key(d),l=evs(dk);
+    l.forEach(e=>{if(!e[1]||done(e)||e.c==='Mola')return;const isN=e.c==='Namaz';if(isN?!N.nmz:!N.ev)return;
+      const at=atMs(dk,e[1])-(isN?0:N.before)*60000;out.push({at,t:e[3],b:(isN?'Vakit girdi':(N.before?N.before+' dk sonra başlıyor':'Şimdi başlıyor'))+' · '+e[1]+(e[2]?'–'+e[2]:'')+' · +'+evXP(e)+' XP'})});
+    if(N.mOn&&N.m){const qi=(Math.floor(d.getTime()/864e5)%QUOTES.length+QUOTES.length)%QUOTES.length,q=QUOTES[qi];const n=l.filter(e=>e.c!=='Mola').length;
+      out.push({at:atMs(dk,N.m),t:'Günaydın! Bugün '+n+' etkinliğin var',b:q[0]+(q[1]?' ('+q[1]+')':'')})}
+    if(N.eOn&&N.e){const p=i===0?pct(TK):null;out.push({at:atMs(dk,N.e),t:'Günü kapatma zamanı',b:(p!==null?'Bugün şu ana kadar %'+Math.round(p*100)+'. ':'')+'Takvimini işaretle, günlüğünü yaz.'})}
+    if(i===0&&N.st){const st=streakInfo().n,p=pct(TK)??0;if(st>0&&p<.5)out.push({at:atMs(TK,'21:00'),t:'Serin tehlikede!',b:st+' günlük serini korumak için bugünkü etkinliklerin en az yarısını tamamla.'})}}
+  return out.filter(o=>o.at>nowMs+30000).sort((a,b)=>a.at-b.at)}
+function schedNotifs(){if(!NA())return;clearTimeout(ntT);ntT=setTimeout(()=>{try{const j=JSON.stringify(buildNotifs());if(j===ntLast)return;ntLast=j;ntCount=AndroidApp.setNotifs(j);renderNT()}catch(e){}},1200)}
+function renderNT(){const box=$('ntbox');if(!box)return;if(box.contains(document.activeElement))return;const N=S.nt;
+  if(!window.AndroidApp){box.innerHTML='<p class="mut" style="margin:4px 0">Bildirimler sadece telefona kurulan uygulamada çalışır.</p>';return}
+  if(!NA()){box.innerHTML='<p class="mut" style="margin:4px 0">Bildirimler için uygulamayı bir kez güncellemen gerekiyor (sürüm 1.4). Bana yazman yeterli.</p>';return}
+  let ok=true;try{ok=AndroidApp.notifAllowed()}catch(e){}
+  const tg=(k,l)=>`<label class="inl" style="min-height:44px"><input type="checkbox" data-ntk="${k}"${N[k]?' checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> ${l}</label>`;
+  box.innerHTML=(ok?'':'<div class="card" style="background:color-mix(in srgb,var(--acc) 12%,var(--card));margin:6px 0"><b>Bildirim izni kapalı.</b> <button class="pri" id="ntask" style="margin-left:6px">İzni aç</button></div>')+
+   tg('ev','Ders ve görevlerden önce hatırlat')+`<div class="inl" style="margin:0 0 6px 30px"><label class="mut">Kaç dakika önce <select id="ntbefore">${[0,5,10,15,30].map(v=>`<option value="${v}"${N.before===v?' selected':''}>${v?v+' dk':'Tam vaktinde'}</option>`).join('')}</select></label></div>`+
+   tg('nmz','Namaz vakitlerinde hatırlat')+
+   tg('mOn','Sabah günün sözü')+`<div class="inl" style="margin:0 0 6px 30px"><label class="mut">Saat <input type="time" id="ntm" value="${esc(N.m)}"></label></div>`+
+   tg('eOn','Akşam "günü kapat" hatırlatması')+`<div class="inl" style="margin:0 0 6px 30px"><label class="mut">Saat <input type="time" id="nte" value="${esc(N.e)}"></label></div>`+
+   tg('st',"Serim tehlikedeyse 21:00'de uyar")+
+   `<div class="inl" style="margin-top:6px"><button id="nttest">Deneme bildirimi gönder</button><span class="mut">${ntCount!==null?'Önümüzdeki günler için '+ntCount+' bildirim kurulu.':''}</span></div>
+   <p class="mut" style="margin:6px 0 0;font-size:13px">Bildirimler gecikirse: Ayarlar → Pil → Uygulama başlatma → Hayat Oyunu → "Otomatik yönet"i kapatıp hepsini aç.</p>`}
+document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset.ntk){S.nt[t.dataset.ntk]=t.checked;save();ntLast='';renderNT();schedNotifs();return}
+  if(t.id==='ntbefore'){S.nt.before=+t.value;save();ntLast='';schedNotifs();return}
+  if(t.id==='ntm'||t.id==='nte'){if(t.value){S.nt[t.id==='ntm'?'m':'e']=t.value;save();ntLast='';schedNotifs()}return}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
+  if(t.id==='ntask'){try{AndroidApp.askNotif()}catch(e){}return}
+  if(t.id==='nttest'){try{AndroidApp.testNotif('Hayat Oyunu','Bildirimler çalışıyor! Sıradaki etkinliğinden önce seni uyaracağım.');toast('Deneme bildirimi gönderildi')}catch(e){}return}});
+window.addEventListener('appresume',()=>{ntLast='';renderNT();schedNotifs()});
 function showTab(){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
 if(!$('t-'+S.tab))S.tab='ana';
 (function(){const u=localStorage.getItem('hayat-oyun-icsurl')||'';$('icsurl').value=u?u.slice(0,48)+'…':'';$('icsurl').dataset.has=u?1:'';
