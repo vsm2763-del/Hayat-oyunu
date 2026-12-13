@@ -387,7 +387,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
 <section class="card"><div class="row"><h2>Ders saatlerim</h2><div class="opts" style="margin:0" id="stmode"></div></div>
   <div class="row" style="margin-bottom:4px"><div class="nav"><button id="stprev" aria-label="Önceki">‹</button><b id="stname"></b><button id="stnext" aria-label="Sonraki">›</button></div><b id="sttot" style="font:800 20px Outfit,sans-serif"></b></div>
   <div class="sbars" id="sbars"></div><div class="slab" id="slab"></div>
-  <div class="leg"><span><i style="background:#2f6fde"></i>Takvimdeki dersler</span><span><i style="background:#ff7a1a"></i>Kronometre</span></div>
+  <p class="mut" style="font-size:12px;margin:6px 0 0">Sadece kronometreyle kaydettiğin süreler sayılır.</p>
   <div id="stcat" style="margin-top:10px"></div></section>
 </div>
 
@@ -609,7 +609,7 @@ table.g td.pc{text-align:right;padding-left:8px;font-weight:600;white-space:nowr
 .wr li{padding:8px 0;border-top:1px solid var(--line);list-style:none;font-size:14px}.wr{padding:0;margin:0}.wr b{font-weight:700}
 </style>
 <section class="card" id="weekrep"><div class="row"><h2>Haftalık rapor</h2><div class="nav"><button id="wrprev" aria-label="Önceki hafta">‹</button><b id="wrname"></b><button id="wrnext" aria-label="Sonraki hafta">›</button></div></div><div id="wrbody"></div></section>
-<section class="card" id="anc"><div class="row"><h2>Analiz merkezi</h2></div><div class="seg" id="anseg"></div><div id="anbody"></div><p class="mut" style="font-size:12px;margin:10px 0 0">Bütün grafikler senin kayıtlarından hesaplanır: takvimde işaretlediğin ders etkinlikleri, kronometre, soru sayacı, konu kayıtları ve denemeler.</p></section>
+<section class="card" id="anc"><div class="row"><h2>Analiz merkezi</h2></div><div class="seg" id="anseg"></div><div id="anbody"></div><p class="mut" style="font-size:12px;margin:10px 0 0">Bütün grafikler senin kayıtlarından hesaplanır. Çalışma süresi sadece kronometreden gelir; soru sayıları soru sayacı ve konu kayıtlarından, soru sayacı, konu kayıtları ve denemeler.</p></section>
 <section class="card"><div class="row"><h2>Haftalık karne</h2><div class="nav"><button id="prev" aria-label="Önceki ay">‹</button><b id="mname"></b><button id="next" aria-label="Sonraki ay">›</button></div></div><div id="karne"></div></section>
 <style>.sumg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.sumg div{border-radius:16px;padding:12px;background:var(--bg);border:2px solid var(--line)}.sumg b{display:block;font:800 26px Outfit,sans-serif;color:var(--cc,var(--g))}.sumg span{font-size:13px;color:var(--mut)}</style>
 <style>.mbars{display:flex;align-items:flex-end;gap:5px;height:170px;padding-top:18px;border-bottom:2px solid var(--line)}.mbars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}.mbars .col .v{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#d93a3a}.mbars .col.td .v{text-decoration:underline}.mbars span{display:block}.mbars .y{background:var(--g)}.mbars .n{background:#d93a3a}.mbars .u{background:var(--line)}.mbars .col span:first-of-type{border-radius:6px 6px 0 0}</style>
@@ -794,7 +794,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='6.2';
+const APPV='6.3';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1398,7 +1398,7 @@ function renderPlan(){const ws=plW,we=addD(ws,6);$('plname').textContent=ws.getD
 
 /* weekly goals */
 function goalProg(g,ws){let v=0;for(let i=0;i<7;i++){const dk=key(addD(ws,i));
-  if(g.type==='ders')v+=(studyMin(dk)+swMin(dk))/60;else if(g.type==='soru'){const o=S.q[dk]||{};for(const k in o)v+=o[k]}else if(g.type==='namaz')v+=evs(dk,'Namaz').filter(done).length;
+  if(g.type==='ders')v+=swMin(dk)/60;else if(g.type==='soru'){const o=S.q[dk]||{};for(const k in o)v+=o[k]}else if(g.type==='namaz')v+=evs(dk,'Namaz').filter(done).length;
   else if(g.type==='konu')v+=Object.values(S.topics).filter(d=>d===dk).length;else if(g.type==='kuran')v+=S.kuran[dk]||0;else if(g.type==='etkinlik')v+=evs(dk).filter(done).length}
   if(g.type==='ozel')v=g.man||0;return Math.round(v*10)/10}
 function wg2XP(){let x=0;for(const w in S.wg2)S.wg2[w].forEach(g=>{if(g.target>0&&goalProg(g,pk(w))>=g.target)x+=50});return x}
@@ -1430,15 +1430,15 @@ function renderSW(){if(!$('swd').options.length)$('swd').innerHTML=QD.filter(d=>
 function renderStudy(){$('stmode').innerHTML=[['hafta','Haftalık'],['ay','Aylık']].map(([k,n])=>`<button data-stm="${k}" class="${stMode===k?'sel':''}">${n}</button>`).join('');
   let cols=[];
   if(stMode==='hafta'){const ws=weekStart(stRef),we=addD(ws,6);$('stname').textContent=ws.getDate()+' '+AY[ws.getMonth()].slice(0,3)+' – '+we.getDate()+' '+AY[we.getMonth()].slice(0,3);
-    for(let i=0;i<7;i++){const d=addD(ws,i),dk=key(d);cols.push({l:GN[d.getDay()],a:studyMin(dk),b:swMin(dk),td:dk===TK,days:[dk]})}}
+    for(let i=0;i<7;i++){const d=addD(ws,i),dk=key(d);cols.push({l:GN[d.getDay()],a:0,b:swMin(dk),td:dk===TK,days:[dk]})}}
   else{const y=stRef.getFullYear(),m=stRef.getMonth(),dim=new Date(y,m+1,0).getDate();$('stname').textContent=AY[m]+' '+y;
-    let ws=weekStart(new Date(y,m,1)),n=1;while(ws<=new Date(y,m,dim)){const days=[];for(let i=0;i<7;i++){const d=addD(ws,i);if(d.getMonth()===m)days.push(key(d))}cols.push({l:n+'. hf',a:days.reduce((s,k)=>s+studyMin(k),0),b:days.reduce((s,k)=>s+swMin(k),0),td:days.includes(TK),days});ws=addD(ws,7);n++}}
+    let ws=weekStart(new Date(y,m,1)),n=1;while(ws<=new Date(y,m,dim)){const days=[];for(let i=0;i<7;i++){const d=addD(ws,i);if(d.getMonth()===m)days.push(key(d))}cols.push({l:n+'. hf',a:0,b:days.reduce((s,k)=>s+swMin(k),0),td:days.includes(TK),days});ws=addD(ws,7);n++}}
   const mx=Math.max(60,...cols.map(c=>c.a+c.b)),tot=cols.reduce((s,c)=>s+c.a+c.b,0);
   const h=m=>{const v=m/60;return v>=10?Math.round(v)+'':v.toFixed(1).replace('.0','')};
   $('sttot').textContent=h(tot)+' saat';
   $('sbars').innerHTML=cols.map(c=>`<div class="col${c.td?' td':''}"><span class="v">${c.a+c.b?h(c.a+c.b):''}</span><span class="b" style="height:${c.b/mx*100}%;${c.a?'':'border-radius:6px 6px 0 0'}"></span><span class="a" style="height:${c.a/mx*100}%;order:-1"></span></div>`).join('');
   $('slab').innerHTML=cols.map(c=>`<span>${c.l}</span>`).join('');
-  const per={};cols.forEach(c=>c.days.forEach(dk=>{evs(dk).forEach(e=>{if(STUDY.includes(e.c)&&done(e))per[e.c]=(per[e.c]||0)+e.min});S.study.filter(x=>x.dk===dk).forEach(x=>{const k=['Fizik','Kimya','Biyoloji'].includes(x.ders)?'Fen':x.ders==='Geometri'?'Matematik':x.ders;per[k]=(per[k]||0)+x.sec/60})}));
+  const per={};cols.forEach(c=>c.days.forEach(dk=>{S.study.filter(x=>x.dk===dk).forEach(x=>{const k=['Fizik','Kimya','Biyoloji'].includes(x.ders)?'Fen':x.ders==='Geometri'?'Matematik':x.ders;per[k]=(per[k]||0)+x.sec/60})}));
   const pm=Math.max(1,...Object.values(per));$('stcat').innerHTML=Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([c,m])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><i style="width:${m/pm*100}%;background:${CC[c]||'#ff7a1a'}"></i></div><b>${h(m)} sa</b></div>`).join('')}
 
 /* wrong notebook */
@@ -1473,7 +1473,7 @@ function jStreak(){let n=0,d=new Date(TODAY);if(!(S.j[key(d)]&&jtext(S.j[key(d)]
 function renderJ(){const dk=key(jday),j=S.j[dk]||{},md=(S.mood[dk]||{}).m;
   $('jname').textContent=dk===TK?'Bugün':jday.getDate()+' '+AY[jday.getMonth()];$('jday').textContent=GT[jday.getDay()]+', '+jday.getDate()+' '+AY[jday.getMonth()]+' '+jday.getFullYear();
   $('jfav').textContent=j.fav?'★':'☆';$('jfav').classList.toggle('on',!!j.fav);
-  const p=pct(dk),nm=evs(dk,'Namaz'),stm=studyMin(dk)+swMin(dk);
+  const p=pct(dk),nm=evs(dk,'Namaz'),stm=swMin(dk);
   $('jhead').innerHTML=(p!==null?`<span>Takvim %${Math.round(p*100)}</span>`:'')+(nm.length?`<span>Namaz ${nm.filter(done).length}/${nm.length}</span>`:'')+(stm?`<span>${(stm/60).toFixed(1).replace('.0','')} sa ders</span>`:'')+((S.kuran[dk]||0)?`<span>${S.kuran[dk]} sayfa Kur'an</span>`:'');
   $('jmood').innerHTML=MOODS.map(([v,n,c,path])=>`<button data-jm="${v}" class="${md===v?'sel':''}" style="--mc:${c}" aria-label="${n}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="${c}"/><circle cx="13" cy="15" r="2.2" fill="#fff"/><circle cx="23" cy="15" r="2.2" fill="#fff"/><path d="${path}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>${n}</button>`).join('');
   const qi=Math.floor(pk(dk).getTime()/864e5)%JQ.length;$('jqq').textContent='Günün sorusu: '+JQ[(qi+JQ.length)%JQ.length];
@@ -1943,7 +1943,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,.lvl');
 
 /* ===================== FAZ 4: ANALİZ MERKEZİ ===================== */
 let anMode='30',wrW=weekStart(TODAY);
-const dayMin=dk=>studyMin(dk)+swMin(dk);
+const dayMin=dk=>swMin(dk);
 const dayQ=dk=>Object.values(S.q[dk]||{}).reduce((a,b)=>a+b,0);
 function anBuckets(mode){const B=[];
   if(mode==='7'||mode==='30'){const n=+mode;for(let i=n-1;i>=0;i--){const d=addD(TODAY,-i);B.push({l:n===7?(i===0?'Bugün':GN[d.getDay()]):(i%5===0?d.getDate()+'':''),days:[key(d)],td:i===0})}}
@@ -1952,7 +1952,7 @@ function anBuckets(mode){const B=[];
   return B}
 function anBars(vals,B,fmt,col){const mx=Math.max(1,...vals);return `<div class="ach">${vals.map((v,i)=>`<div class="c${B[i].td?' td':''}" title="${esc(B[i].l)}: ${fmt(v)}"><small>${v?fmt(v):''}</small><i style="height:${v/mx*100}%;--ac:${col}"></i></div>`).join('')}</div><div class="alab">${B.map(b=>`<span>${esc(b.l)}</span>`).join('')}</div>`}
 const hFmt=m=>{const v=m/60;return v>=10?Math.round(v)+' sa':v>=1?v.toFixed(1).replace('.0','').replace('.',',')+' sa':Math.round(m)+' dk'};
-function dersMin(days){const per={},set=new Set(days);days.forEach(dk=>{evs(dk).forEach(e=>{if(STUDY.includes(e.c)&&done(e))per[e.c]=(per[e.c]||0)+e.min})});
+function dersMin(days){const per={},set=new Set(days);
   S.study.forEach(x=>{if(set.has(x.dk))per[x.ders]=(per[x.ders]||0)+x.sec/60});return per}
 function qsIn(days){const set=new Set(days);return (S.qs||[]).filter(x=>set.has(x.dk))}
 function renderAnc(){const seg=$('anseg');if(!seg)return;seg.innerHTML=[['7','7 gün'],['30','30 gün'],['90','90 gün'],['180','180 gün'],['all','Tümü']].map(([k,n])=>`<button data-anm="${k}" class="${anMode===k?'on':''}">${n}</button>`).join('');
