@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HAYAT</title>
 <meta name="app-id" content="Hayatım bir oyun · Hayat RPG">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111315"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#2f7d2b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2293,6 +2294,7 @@ function showTab(){try{bkSched()}catch(e){}if(!$('t-'+S.tab))S.tab='ana';documen
 if(RECOVERED)setTimeout(()=>modal('<h2>Verilerin kurtarıldı</h2><p>Kayıtlı veriler okunamadı. '+new Date(RECOVERED).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+' tarihli otomatik kopyadan geri yüklendi.</p>',[['Tamam',null]]),800);
 organize();try{applySimple();applyHome()}catch(e){console.error(e)}if(!$('t-'+S.tab))S.tab='ana';setTimeout(()=>doSync(false),1500);
 setTimeout(()=>{try{if(window.AndroidApp&&AndroidApp.ready)AndroidApp.ready()}catch(e){}},300);
+try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 /* ===== aşağı çekip yenileme ===== */
 (function(){const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>';
   const st=document.createElement('style');st.textContent='#ptr{position:fixed;left:50%;top:0;z-index:60;width:42px;height:42px;margin-left:-21px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--g);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translateY(-60px);opacity:0;pointer-events:none}#ptr.go svg{animation:ptrs .8s linear infinite}@keyframes ptrs{to{transform:rotate(360deg)}}';
