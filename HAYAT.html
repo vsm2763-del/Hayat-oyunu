@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAYAT</title>
+<style>body{margin:0;background:#111315;color:#eceeef;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}</style></head>
+<body><div id="m">HAYAT açılıyor…</div>
+<script>
+/* HAYAT bilgisayar başlatıcısı: her açılışta en yeni sürümü GitHub'dan alır, internet yoksa son kaydedilen sürümü açar. */
+(async function(){
+  var SRC='https://raw.githubusercontent.com/vsm2763-del/Hayat-oyunu/main/index.html', h=null;
+  try{var r=await fetch(SRC+'?t='+Date.now(),{cache:'no-store'});if(r.ok){var t=await r.text();if(t.length>20000&&t.indexOf('</html>')>0){h=t;try{localStorage.setItem('hayat-pc-cache',t)}catch(e){}}}}catch(e){}
+  if(!h){try{h=localStorage.getItem('hayat-pc-cache')}catch(e){}}
+  if(!h){document.getElementById('m').innerHTML='İlk açılış için internet gerekiyor.<br>İnternete bağlanıp sayfayı yenile (F5).';return}
+  document.open();document.write(h);document.close();
+})();
+</script></body></html>

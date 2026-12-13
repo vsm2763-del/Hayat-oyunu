@@ -794,7 +794,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='6.1';
+const APPV='6.2';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1753,7 +1753,15 @@ async function doSync(manual){if(!SC.repo||!SC.token||syncing)return;syncing=tru
       if(p.status===409||p.status===422){continue}if(!(p.status===200||p.status===201)){if(p.status===403||p.status===404)throw new Error('Anahtarın bu depoya yazma izni yok (Contents: Read and write olmalı).');throw new Error('Yazılamadı: '+p.status)}}
     SC.base=payload;SC.last=Date.now();saveSC();syncMsg='';if(changedLocal){render()}if(manual)toast(changedLocal?'Eşitlendi, diğer cihazdaki değişiklikler geldi':'Eşitlendi');break}}
   catch(e){syncMsg=(e&&e.message)||'İnternet bağlantısı yok';if(!SC.last&&/Anahtar|Depo|izni/.test(syncMsg)){SC={};saveSC()}if(manual)toast(syncMsg)}
-  syncing=false;renderSync()}
+  syncing=false;renderSync();if(SC.repo&&SC.token&&!syncMsg)calShare()}
+/* calendar sharing between devices: the phone (which can read Google Calendar) shares its events, the computer reads them */
+async function calShare(){try{const url=`https://api.github.com/repos/${SC.repo}/contents/takvim.json`,H={'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');
+  if(window.AndroidApp&&AndroidApp.fetchIcs){if(!ic||!ic.ev||!ic.ev.length||ic.t<=(SC.calPushed||0))return;
+    const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});let sha;if(g.status===200)sha=(await g.json()).sha;
+    const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'Takvim '+new Date().toISOString(),content:u2b(JSON.stringify({ev:ic.ev,t:ic.t})),sha})});if(p.status===200||p.status===201){SC.calPushed=ic.t;saveSC()}}
+  else{const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});if(g.status!==200)return;const d=JSON.parse(b2u((await g.json()).content));
+    if(d&&d.ev&&d.ev.length&&(!ic||d.t>ic.t)){localStorage.setItem('hayat-oyun-icsev',JSON.stringify(d));CAL=d.ev;CALSRC='ics';render()}}}catch(e){}}
 let repoSt='';async function repoOk(){try{const r=await fetch(`https://api.github.com/repos/${SC.repo}`,{headers:{'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json'}});repoSt=r.status;return r.status===200}catch(e){repoSt='ağ: '+e.message;return false}}
 function syncSoon(){if(!SC.repo||!SC.token)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(false),15000)}
 function renderSync(){const box=$('syncbox');if(!box)return;const ae=document.activeElement;if(ae&&box.contains(ae)&&ae.tagName==='INPUT')return;const on=SC.repo&&SC.token;
