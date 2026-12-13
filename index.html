@@ -795,7 +795,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='6.3';
+const APPV='6.4';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -2313,7 +2313,8 @@ try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)&&'ser
   const ic=(()=>{try{return JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null')}catch(e){return null}})();
   $('icsstat').textContent=!window.AndroidApp?'Otomatik takvim eşitleme sadece telefona kurulan uygulamada çalışır.':u?(ic?'Son eşitleme: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Eşitleniyor…'):'Henüz bağlanmadı.';
   $('appver').textContent='Uygulama sürümü '+APPV+(window.AndroidApp?' · güncellemeler internetten kendiliğinden gelir':'');
-  if(CALSRC==='ics'&&ic)$('calsrc').textContent='Google Takvim\'inden otomatik eşitleniyor (son: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+').';
+  if(!CAL.length)$('calsrc').innerHTML=window.AndroidApp?'Takvimin henüz gelmedi. Ayarlar → Google Takvim kısmından iCal adresini bağla.':'<b>Bu cihazda takvim yok.</b> Ayarlar (⚙) → Eşitleme\'yi bağla; telefonundaki uygulama Google Takvim\'ini buraya gönderir (telefonda uygulamayı bir kez açman yeterli).';
+  else if(CALSRC==='ics'&&ic)$('calsrc').textContent='Google Takvim\'inden otomatik eşitleniyor (son: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+').';
   $('icsurl').addEventListener('focus',()=>{if($('icsurl').dataset.has){$('icsurl').value=''}});
   $('icssave').addEventListener('click',()=>{let v=$('icsurl').value.trim();if(!v&&$('icsurl').dataset.has){icsSync()&&($('icsstat').textContent='Eşitleniyor…');return}if(!/^https:\/\/.+\.ics(\?.*)?$/i.test(v)&&!/calendar\.google\.com/i.test(v)){toast('Bu bir iCal adresi gibi görünmüyor');return}localStorage.setItem('hayat-oyun-icsurl',v);$('icsurl').dataset.has=1;$('icsurl').value=v.slice(0,48)+'…';if(icsSync())$('icsstat').textContent='Eşitleniyor…';else $('icsstat').textContent='Kaydedildi. Eşitleme uygulamada çalışır.'});
   $('icsclear').addEventListener('click',()=>{localStorage.removeItem('hayat-oyun-icsurl');localStorage.removeItem('hayat-oyun-icsev');$('icsurl').value='';$('icsurl').dataset.has='';toast('Takvim bağlantısı kaldırıldı');setTimeout(()=>location.reload(),600)});
