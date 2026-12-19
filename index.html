@@ -572,6 +572,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
   <h3 style="margin-top:14px">Otomatik gece modu</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="night" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Akşam namazından sonra koyu temaya geç</label>
   <h3>Google Takvim bağlantısı</h3><p class="mut" style="margin:4px 0">Google Takvim → Ayarlar → takvimin → "Takvimi entegre et" → "iCal biçiminde gizli adres"i buraya yapıştır. Uygulama her açılışta takvimini kendisi çeker.</p>
   <input id="icsurl" type="url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" style="width:100%" autocomplete="off"><div class="inl" style="margin-top:6px"><button class="pri" id="icssave">Kaydet ve eşitle</button><button id="icsclear">Bağlantıyı kaldır</button></div><p class="mut" id="icsstat" style="margin:4px 0 0"></p>
+  <p class="mut" style="margin:10px 0 4px">Google Takvim yerine takvim dosyan (.ics) varsa buradan da yükleyebilirsin. Dosya bu cihazdaki takvimin yerine geçer.</p><label style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);font-weight:600;cursor:pointer">Takvim dosyası yükle (.ics)<input id="icsfile" type="file" accept=".ics,text/calendar" style="display:none"></label><p class="mut" id="icsfstat" style="margin:4px 0 0"></p>
   <p class="mut" id="appver" style="margin:8px 0 0"></p>
 <h3 style="margin-top:14px">Bildirimler</h3><div id="ntbox"></div>
 <h3 style="margin-top:14px">Ses ve titreşim</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="snd" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Etkinlik işaretleyince ve seviye atlayınca ses çal</label>
@@ -797,7 +798,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='6.6';
+const APPV='6.7';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -2336,10 +2337,15 @@ try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)&&'ser
   $('icsstat').textContent=!window.AndroidApp?'Otomatik takvim eşitleme sadece telefona kurulan uygulamada çalışır.':u?(ic?'Son eşitleme: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Eşitleniyor…'):'Henüz bağlanmadı.';
   $('appver').textContent='Uygulama sürümü '+APPV+(window.AndroidApp?' · güncellemeler internetten kendiliğinden gelir':'');
   if(!CAL.length)$('calsrc').innerHTML=window.AndroidApp?'Takvimin henüz gelmedi. Ayarlar → Google Takvim kısmından iCal adresini bağla.':'<b>Bu cihazda takvim yok.</b> Ayarlar (⚙) → Eşitleme\'yi bağla; telefonundaki uygulama Google Takvim\'ini buraya gönderir (telefonda uygulamayı bir kez açman yeterli).';
-  else if(CALSRC==='ics'&&ic)$('calsrc').textContent='Google Takvim\'inden otomatik eşitleniyor (son: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+').';
+  else if(CALSRC==='ics'&&ic&&ic.file)$('calsrc').textContent='Takvim dosyandan yüklendi.';else if(CALSRC==='ics'&&ic)$('calsrc').textContent='Google Takvim\'inden otomatik eşitleniyor (son: '+new Date(ic.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+').';
   $('icsurl').addEventListener('focus',()=>{if($('icsurl').dataset.has){$('icsurl').value=''}});
   $('icssave').addEventListener('click',()=>{let v=$('icsurl').value.trim();if(!v&&$('icsurl').dataset.has){icsSync()&&($('icsstat').textContent='Eşitleniyor…');return}if(!/^https:\/\/.+\.ics(\?.*)?$/i.test(v)&&!/calendar\.google\.com/i.test(v)){toast('Bu bir iCal adresi gibi görünmüyor');return}localStorage.setItem('hayat-oyun-icsurl',v);$('icsurl').dataset.has=1;$('icsurl').value=v.slice(0,48)+'…';if(icsSync())$('icsstat').textContent='Eşitleniyor…';else $('icsstat').textContent='Kaydedildi. Eşitleme uygulamada çalışır.'});
-  $('icsclear').addEventListener('click',()=>{localStorage.removeItem('hayat-oyun-icsurl');localStorage.removeItem('hayat-oyun-icsev');$('icsurl').value='';$('icsurl').dataset.has='';toast('Takvim bağlantısı kaldırıldı');setTimeout(()=>location.reload(),600)});
+  $('icsclear').addEventListener('click',()=>{localStorage.removeItem('hayat-oyun-icsurl');localStorage.removeItem('hayat-oyun-icsev');localStorage.removeItem('hayat-oyun-icsraw');$('icsurl').value='';$('icsurl').dataset.has='';toast('Takvim bağlantısı kaldırıldı');setTimeout(()=>location.reload(),600)});
+  $('icsfile').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const txt=String(rd.result||'');let e2=[];try{e2=parseICS(txt)}catch(er){}
+    if(!/BEGIN:VCALENDAR/.test(txt)||!e2.length){$('icsfstat').textContent='Bu dosyada takvim etkinliği bulunamadı. .ics dosyası mı?';return}
+    try{localStorage.setItem('hayat-oyun-icsraw',txt);localStorage.setItem('hayat-oyun-icsev',JSON.stringify({ev:e2,t:Date.now(),file:1}));localStorage.removeItem('hayat-oyun-icsurl')}catch(er){$('icsfstat').textContent='Dosya kaydedilemedi (çok büyük olabilir).';return}
+    $('icsfstat').textContent=e2.length+' etkinlik yüklendi, yenileniyor…';setTimeout(()=>location.reload(),800)};rd.readAsText(f)});
+  try{const raw=localStorage.getItem('hayat-oyun-icsraw'),ic2=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(raw&&ic2&&ic2.file){if(Date.now()-ic2.t>3*864e5){const e3=parseICS(raw);if(e3.length)localStorage.setItem('hayat-oyun-icsev',JSON.stringify({ev:e3,t:Date.now(),file:1}))}$('icsfstat').textContent='Takvim dosyandan '+ic2.ev.length+' etkinlik kullanılıyor.'}}catch(er){}
   setTimeout(icsSync,800);
 })();
 const reNew=()=>{if(key(new Date())!==TK)location.reload()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)reNew()});window.addEventListener('appresume',reNew);
