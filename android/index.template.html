@@ -564,6 +564,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
   <textarea id="bkout" rows="3" readonly></textarea><div class="inl" style="margin-top:6px"><button class="pri" id="bkcopy">Kodu kopyala</button><span class="mut" id="bklen"></span><span class="mut" id="bkmsg"></span></div><div id="bkparts" style="margin-top:8px"></div>
   <h3 style="margin-top:14px">Geri yükle</h3><textarea id="bkin" rows="3" placeholder="Yedek kodunu buraya yapıştır"></textarea><p class="mut" id="bkstat" style="margin:4px 0 0"></p><div style="margin-top:6px"><button id="bkload">Geri yükle</button></div>
   <h3 style="margin-top:14px">Ceza sistemi</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="pen" style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> Kaçırdığım etkinlikler XP düşürsün (−3, namaz −5)</label><p class="mut" id="pent" style="margin:2px 0 0"></p>
+  <h3 style="margin-top:14px">İşaretlenmeyen etkinlikler</h3><p class="mut" style="margin:0 0 6px;font-size:13px">İşaretlemediğin etkinlik kendiliğinden "yapılmadı" olur. Sonradan ✓'ye basarsan düzelir.</p><div class="opts" style="margin:0" id="amopts"></div>
   <h3 style="margin-top:14px">Görünüm</h3><div class="inl"><button data-skinq="hayat">Koyu</button><button data-skinq="hayatacik">Açık</button></div>
   <label class="inl" style="min-height:44px;margin-top:6px"><input type="checkbox" id="simple" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Sade görünüm (sandık, çark, boss gibi oyun bölümlerini gizle)</label>
   <label class="inl" style="min-height:44px"><input type="checkbox" id="umode" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Üniversite modu (ön sürüm, Hedefler bölümünde görünür)</label>
@@ -796,7 +797,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='6.5';
+const APPV='6.6';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -886,7 +887,8 @@ function validS(o){if(!o||typeof o!=='object'||Array.isArray(o)||!o.cal||typeof 
      if(RECOVERED){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}}}
  else{try{for(const o of['hayat-oyun-v2','hayat-oyun-v1']){const v=JSON.parse(localStorage.getItem(o)||'null');if(v&&v.cal){S.cal=v.cal;break}}}catch(e){}}}
 /* data version + migrations (each runs once, after a safety copy) */
-const DV=5,MIGS=[];
+const DV=6,MIGS=[];
+MIGS[5]=function(o){const d=new Date();o.amFrom=o.amFrom||d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!o.amMode)o.amMode='gun';o.amNo=o.amNo||{};o.miss=o.miss||{};};
 MIGS[4]=function(o){const ren={'Konuyu bilmiyorum':'Bilgi eksikliği','Soruyu yanlış anladım':'Soruyu yanlış anlama','Süre yetmedi':'Zaman yönetimi','Bilgiyi unuttum':'Unutma'};(o.wq||[]).forEach(w=>{if(ren[w.type])w.type=ren[w.type]});
   if(o.simple===undefined)o.simple=true;if(o.skin==='rpg')o.skin='hayat';};
 MIGS[3]=function(o){const d=new Date();o.capFrom=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');o.ch2=o.ch2||{w:[],r:0,e:0};o.season=o.season||{};};
@@ -980,7 +982,15 @@ checkMS.q=[];
 
 /* ---------- RENDER ---------- */
 let cday=new Date(TODAY),view=new Date(now.getFullYear(),now.getMonth(),1),jday=new Date(TODAY);
+function autoMiss(){S.miss=S.miss||{};S.amNo=S.amNo||{};if(!S.amFrom)S.amFrom=TK;let ch=0;
+  for(const k in S.miss){const m=S.miss[k];if(m&&m.a&&S.cal[k]){delete S.miss[k];ch=1}}
+  const mode=S.amMode||'gun';if(mode==='kapali')return ch;const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+  for(const dk in BY){if(dk<S.amFrom||dk>TK)continue;BY[dk].forEach(e=>{if(e.c==='Mola'||!e[1]||S.cal[e.k]||S.miss[e.k]||S.amNo[e.k])return;
+    if(dk<TK||(mode==='bitis'&&e[2]&&e[2]<=hm)){S.miss[e.k]={t:Date.now(),r:'',a:1};ch=1}})}
+  return ch}
+setInterval(()=>{try{if(autoMiss()){save();render()}}catch(e){}},60000);
 function render(){
+  try{if(autoMiss())save()}catch(e){}
   const X=xp(),L=lvlOf(X),st=streakInfo(),coins=coinsOf(X);
   if(!S.rpgSet||S.skin==='rpg'&&!S.hayatSet){S.rpgSet=1;S.hayatSet=1;if(!S.skin||S.skin==='orman'||S.skin==='rpg')S.skin='hayat';try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
   document.documentElement.dataset.skin=S.skin==='orman'?'':S.skin;
@@ -1004,7 +1014,7 @@ function renderAna(){
   $('combotxt').textContent=r?`Şu anki kombon: arka arkaya ${r} etkinlik (${mul}). Bugün kombodan +${comboXP(dk)} XP.`:'Arka arkaya etkinlik tamamlayarak kombo yap.';
   const l=evs(dk);
   $('evs').innerHTML=l.length?l.map(e=>{const ms=!!(S.miss&&S.miss[e.k]),on=done(e),isT=dk===TK,nw=isT&&e[1]<=hm&&hm<e[2],past=dk<TK||(isT&&e[2]<=hm),run=S.timer&&S.timer.k===e.k;
-    return `<div style="--cc:${CC[e.c]}" class="ev${on?' on':''}${ms?' missed':''}${nw?' now':''}${past?' past':''}${bb&&bb.k===e.k?' isboss':''}"><span class="tm">${esc(e[1]||'Tüm gün')}<small>${esc(e[2]?'– '+e[2]:'')}</small></span><span class="nm">${esc(e[3])}<small style="display:block;font-size:12px;color:var(--mut);text-decoration:none">+${evXP(e)} XP</small></span>${on||ms?'':`<button class="play" data-play="${esc(e.k)}" aria-label="Odak sayacını başlat">${run?'■':'▶'}</button>`}<button class="mx${ms?' on':''}" data-miss="${esc(e.k)}" aria-label="Yapamadım" aria-pressed="${ms}">✕</button><button class="box" data-ev="${esc(e.k)}" aria-label="Tamamlandı" aria-pressed="${on}">${on?'✓':''}</button></div>`}).join(''):(CAL.length?'<p class="mut">Bu gün için takviminde etkinlik yok.</p>':'<div class="card" style="background:color-mix(in srgb,var(--acc) 12%,var(--card));margin:0"><b>Bu cihazda takvim yok.</b><p style="margin:6px 0 10px">Diğer cihazındaki <b>Ödüller → Ayarlar ve yedek</b> bölümünden yedek kodunu kopyalayıp burada <b>Geri yükle</b>, ya da Google Takvim gizli adresini buraya yapıştır.</p><button class="pri" id="gotoset">Ayarlara git</button></div>');
+    return `<div style="--cc:${CC[e.c]}" class="ev${on?' on':''}${ms?' missed':''}${nw?' now':''}${past?' past':''}${bb&&bb.k===e.k?' isboss':''}"><span class="tm">${esc(e[1]||'Tüm gün')}<small>${esc(e[2]?'– '+e[2]:'')}</small></span><span class="nm">${esc(e[3])}<small style="display:block;font-size:12px;color:var(--mut);text-decoration:none">+${evXP(e)} XP${ms&&S.miss[e.k].a?' · işaretlenmedi':''}</small></span>${on||ms?'':`<button class="play" data-play="${esc(e.k)}" aria-label="Odak sayacını başlat">${run?'■':'▶'}</button>`}<button class="mx${ms?' on':''}" data-miss="${esc(e.k)}" aria-label="Yapamadım" aria-pressed="${ms}">✕</button><button class="box" data-ev="${esc(e.k)}" aria-label="Tamamlandı" aria-pressed="${on}">${on?'✓':''}</button></div>`}).join(''):(CAL.length?'<p class="mut">Bu gün için takviminde etkinlik yok.</p>':'<div class="card" style="background:color-mix(in srgb,var(--acc) 12%,var(--card));margin:0"><b>Bu cihazda takvim yok.</b><p style="margin:6px 0 10px">Diğer cihazındaki <b>Ödüller → Ayarlar ve yedek</b> bölümünden yedek kodunu kopyalayıp burada <b>Geri yükle</b>, ya da Google Takvim gizli adresini buraya yapıştır.</p><button class="pri" id="gotoset">Ayarlara git</button></div>');
   // wheel
   const w=S.wheel[TK];let sv='';const n=WHEEL.length;
   for(let i=0;i<n;i++){const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2,am=(a0+a1)/2;sv+=`<path d="M0 0L${55*Math.cos(a0)} ${55*Math.sin(a0)}A55 55 0 0 1 ${55*Math.cos(a1)} ${55*Math.sin(a1)}Z" fill="${WCOL[i]}"/><text x="${36*Math.cos(am)}" y="${36*Math.sin(am)+5}" text-anchor="middle" fill="#fff" font-weight="700" font-size="14" font-family="Outfit,sans-serif">${i+1}</text>`}
@@ -1244,12 +1254,12 @@ function renderExtra(){
   // story
   const L=lvlOf(xp()).l;$('story').innerHTML=STORY.map(([lv,n,t],i)=>{const open=L>=lv,nx=!open&&(i===0||L>=STORY[i-1][0]);if(!open&&!nx)return '';return `<div class="ch${open?'':' lk'}"><b>${open?'':'Kilitli · '}${i+1}. bölüm: ${esc(n)}</b><div style="font-size:15px;margin-top:2px">${open?esc(t):`${lv}. seviyede açılır.`}</div></div>`}).join('');
   // settings
-  $('pen').checked=!!S.pen.on;$('night').checked=!!S.night;if($('simple'))$('simple').checked=!!S.simple;if($('umode'))$('umode').checked=!!S.umode;
+  $('pen').checked=!!S.pen.on;$('night').checked=!!S.night;if($('simple'))$('simple').checked=!!S.simple;if($('amopts'))$('amopts').innerHTML=[['gun','Gün bitince'],['bitis','Etkinlik bitince'],['kapali','Kapalı']].map(([k,n])=>`<button data-amm="${k}" class="${(S.amMode||'gun')===k?'sel':''}">${n}</button>`).join('');if($('umode'))$('umode').checked=!!S.umode;
   $('pent').textContent=S.pen.on?`${S.pen.since} tarihinden beri açık. Şu ana kadar −${penalty()} XP.`:'Kapalı. Açarsan sadece açtığın günden sonraki kaçırmalar sayılır.';
 }
 
 function nextFC(){const pool=FC.map((c,i)=>i).filter(i=>fcD==='Hepsi'||FC[i][0]===fcD);let n=fcI;if(pool.length>1)while(n===fcI)n=pool[Math.floor(Math.random()*pool.length)];else n=pool[0];fcI=n;fcFlip=false}
-document.addEventListener('click',ev=>{const t=ev.target.closest('button,#gear');if(!t)return;const d=t.dataset;
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,#gear');if(!t)return;const d=t.dataset;if(d.amm){S.amMode=d.amm;autoMiss();save();render();toast(d.amm==='kapali'?'Otomatik işaretleme kapalı':'Otomatik işaretleme açık');return}
   if(t.id==='gear'){S.tab='ayar';save();showTab();setTimeout(()=>$('ayarlar').scrollIntoView({behavior:'smooth'}),50);return}
   if(d.qst){const qq=QUESTS.find(x=>x.id===d.qst);change(()=>{S.quests[qq.id]=(S.quests[qq.id]||0)+1},(S.quests[qq.id]||0)+1>=qq.s.length?'Zincir tamamlandı!':'Adım tamamlandı');if((S.quests[qq.id]||0)>=qq.s.length)confetti();return}
   if(d.qback){change(()=>{S.quests[d.qback]=Math.max(0,(S.quests[d.qback]||0)-1)});return}
@@ -1605,13 +1615,13 @@ function renderMiss(){$('msmode').innerHTML=[['hafta','Haftalık'],['ay','Aylık
   $('mstot').innerHTML=T?`<span style="font:800 22px Outfit,sans-serif;color:var(--g)">%${Math.round(Y/T*100)}</span> <span class="mut">yaptın</span> · <span style="font:800 22px Outfit,sans-serif;color:#d93a3a">%${Math.round(Nn/T*100)}</span> <span class="mut">yapamadın</span>${U?` · <span class="mut">${U} işaretlenmemiş</span>`:''}`:'<span class="mut">Bu dönemde henüz işaretlenmiş etkinlik yok. Mola etkinlikleri sayılmaz.</span>';
   $('mbars').innerHTML=cols.map(c=>`<div class="col${c.td?' td':''}"><span class="v">${c.n||''}</span>${c.u?`<span class="u" style="height:${c.u/mx*100}%"></span>`:''}${c.n?`<span class="n" style="height:${c.n/mx*100}%"></span>`:''}${c.y?`<span class="y" style="height:${c.y/mx*100}%"></span>`:''}</div>`).join('');
   $('mslab').innerHTML=cols.map(c=>`<span>${c.l}</span>`).join('');
-  const cm={},ct={},rs={};cols.forEach(c=>c.days.forEach(dk=>evs(dk).forEach(e=>{if(e.c==='Mola')return;if(done(e)||isMiss(e)){ct[e.c]=(ct[e.c]||0)+1;if(isMiss(e)){cm[e.c]=(cm[e.c]||0)+1;const r=S.miss[e.k].r||'Belirtilmedi';rs[r]=(rs[r]||0)+1}}})));
+  const cm={},ct={},rs={};cols.forEach(c=>c.days.forEach(dk=>evs(dk).forEach(e=>{if(e.c==='Mola')return;if(done(e)||isMiss(e)){ct[e.c]=(ct[e.c]||0)+1;if(isMiss(e)){cm[e.c]=(cm[e.c]||0)+1;const r=S.miss[e.k].r||(S.miss[e.k].a?'İşaretlenmedi':'Belirtilmedi');rs[r]=(rs[r]||0)+1}}})));
   const ce=Object.entries(cm).sort((a,b)=>b[1]-a[1]);
   $('mscat').innerHTML=ce.length?ce.map(([c,n])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><i style="width:${n/ct[c]*100}%;background:#d93a3a"></i></div><b>${n}/${ct[c]}</b></div>`).join('')+`<p class="mut" style="margin:4px 0 0">En çok <b>${esc(ce[0][0])}</b> etkinliklerini kaçırıyorsun.</p>`:'<p class="mut" style="margin:0">Bu dönemde "yapamadım" işaretlediğin etkinlik yok.</p>';
   const re=Object.entries(rs).sort((a,b)=>b[1]-a[1]),rm=Math.max(1,...Object.values(rs));
   $('msrsn').innerHTML=re.length?re.map(([r,n])=>`<div class="bar"><span>${esc(r)}</span><div class="t"><i style="width:${n/rm*100}%;background:var(--acc)"></i></div><b>${n}</b></div>`).join('')+(re[0][0]!=='Belirtilmedi'?`<p class="mut" style="margin:4px 0 0">En büyük sebep: <b>${esc(re[0][0].toLowerCase())}</b>.</p>`:''):'<p class="mut" style="margin:0">Henüz neden seçilmedi.</p>'}
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.miss){const k=d.miss;S.miss=S.miss||{};if(S.miss[k]){delete S.miss[k];save();render();return}
+  if(d.miss){const k=d.miss;S.miss=S.miss||{};if(S.miss[k]){delete S.miss[k];S.amNo=S.amNo||{};S.amNo[k]=1;save();render();return}
     change(()=>{delete S.cal[k];S.miss[k]={t:Date.now(),r:''}});
     const e=CAL.find(x=>x.k===k);modal(`<h2>Neden yapamadın?</h2><p class="mut" style="margin:0">${esc(e?e[3]:'')}</p><p class="mut" style="font-size:13px">Seçmek zorunda değilsin; ama sebepleri görmek neyi değiştireceğini gösterir.</p>`,RSN.map(r=>[r,()=>{if(S.miss[k]){S.miss[k].r=r;save();render()}}]).concat([['Geç',null]]));return}
   if(d.msm){msMode=d.msm;msRef=new Date(TODAY);renderMiss();return}
