@@ -798,7 +798,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#14a3a3','Türkçe':'#e5484d','Matematik':'#2f6fde','Fen':'#8e4ec6','Anneme yardım':'#e07b24','YouTube':'#d6336c','Yemek':'#c99a06','Mola':'#7a8a80','Diğer':'#6b7280'};
-const APPV='6.7';
+const APPV='6.8';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1813,9 +1813,12 @@ function profSheet(){const cur=window.__PID;
   <div style="text-align:left;border-top:2px dashed var(--line);margin-top:10px;padding-top:10px"><b>Yeni profil</b><input id="npname" placeholder="İsim (ör. kardeşinin adı)" maxlength="20" style="width:100%;margin-top:6px"><input id="nppin" placeholder="PIN (isteğe bağlı, 4 rakam)" inputmode="numeric" maxlength="6" style="width:100%;margin-top:6px"></div>`,
   [['Profil ekle',()=>{const n=($('npname')&&$('npname').value||'').trim();if(!n){toast('İsim yaz');setTimeout(profSheet,300);return}const id='p'+Date.now().toString(36);const pin=($('nppin').value||'').trim();
      PROFS.push({id,name:n.slice(0,20),pin:pin?phash(pin):''});saveP();toast(n+' profili eklendi');setTimeout(()=>askSwitch(id),400)}],['Kapat',null]])}
+function pinForgot(id){const p=PROFS.find(x=>x.id===id);if(!p)return;
+  modal(`<h2>PIN'i kaldır</h2><p class="mut"><b>${esc(p.name)}</b> profilinin PIN'i kaldırılacak. Verilerin silinmez. Sonra Ayarlar → Profil'den yeni PIN koyabilirsin.</p><p class="mut" style="font-size:13px">Onaylamak için kutuya <b>SIFIRLA</b> yaz.</p><input id="pinrs" autocomplete="off" style="width:180px;text-align:center">`,
+  [['PIN\'i kaldır',()=>{const v=(($('pinrs')&&$('pinrs').value)||'').trim().toLocaleUpperCase('tr-TR').replace(/İ/g,'I');if(v!=='SIFIRLA'){toast('SIFIRLA yazmalısın');setTimeout(()=>pinForgot(id),300);return}p.pin='';saveP();toast('PIN kaldırıldı');setTimeout(()=>switchTo(id),500)}],['Vazgeç',null]])}
 function askSwitch(id){if(id===window.__PID)return;const p=PROFS.find(x=>x.id===id);if(!p)return;
   if(!p.pin){switchTo(id);return}
-  modal(`<h2>${esc(p.name)}</h2><p class="mut">Bu profilin PIN'ini gir</p><input id="pinin" type="password" inputmode="numeric" maxlength="6" style="width:160px;text-align:center;font-size:24px;letter-spacing:.3em">`,[['Gir',()=>{if(phash(($('pinin')&&$('pinin').value)||'')===p.pin)switchTo(id);else{toast('PIN yanlış');setTimeout(()=>askSwitch(id),300)}}],['Vazgeç',null]]);setTimeout(()=>{try{$('pinin').focus()}catch(e){}},300)}
+  modal(`<h2>${esc(p.name)}</h2><p class="mut">Bu profilin PIN'ini gir</p><input id="pinin" type="password" inputmode="numeric" maxlength="6" style="width:160px;text-align:center;font-size:24px;letter-spacing:.3em">`,[['Gir',()=>{if(phash(($('pinin')&&$('pinin').value)||'')===p.pin)switchTo(id);else{toast('PIN yanlış');setTimeout(()=>askSwitch(id),300)}}],['PIN\'imi unuttum',()=>setTimeout(()=>pinForgot(id),250)],['Vazgeç',null]]);setTimeout(()=>{try{$('pinin').focus()}catch(e){}},300)}
 function renderProf(){const b=$('profbox');if(!b||b.contains(document.activeElement))return;const me=ME;
   b.innerHTML=`<div class="rv" style="border:0;padding:4px 0"><span>Açık profil: <b>${esc(me.name)}</b>${me.pin?' · PIN var':''}<br><span class="mut" style="font-size:13px">${PROFS.length} profil · üstteki isme dokunarak değiştirebilirsin</span></span></div>
   <div class="inl"><button class="pri" id="profopen">Profil değiştir / ekle</button><button id="profpin">${me.pin?'PIN değiştir':'PIN koy'}</button><button id="profren">Adını değiştir</button>${me.id!=='p1'?'':''}</div>
