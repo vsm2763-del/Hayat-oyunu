@@ -389,6 +389,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
   <div class="stg"><div class="trh"><b>Ders saatlerim</b><span class="bn" id="sttot"></span></div>
   <div class="row" style="margin:6px 0 4px"><div class="nav"><button id="stprev" aria-label="Önceki">‹</button><b id="stname"></b><button id="stnext" aria-label="Sonraki">›</button></div><div class="opts" style="margin:0" id="stmode"></div></div>
   <div class="fig stf"><svg id="stchart" role="img"></svg></div>
+  <p class="stt" id="sbt"></p><div class="sbars" id="sbars"></div><div class="slab" id="slab"></div>
   <p class="mut" style="font-size:12px;margin:6px 0 0">Sadece kronometreyle kaydettiğin süreler sayılır.</p>
   <div id="stcat" style="margin-top:10px"></div></div>
   <ul class="lst" id="swh"></ul></section>
@@ -925,7 +926,7 @@ details.tp .tl label:has(:checked)::before{background:var(--lc2)}
 details.tp .tl input{appearance:none;-webkit-appearance:none;position:relative;z-index:1;flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0;border-radius:50%;border:4px solid var(--lc2);background:var(--card)}
 details.tp .tl input:checked{background:var(--lc2);box-shadow:inset 0 0 0 3px var(--card)}
 #topics details.tp summary .t i{background:var(--lc2)!important}
-.stg{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;--lc:var(--m1)}.fig.stf{min-height:230px}
+.stg{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;--lc:var(--m1)}.fig.stf{min-height:230px}.stt{margin:16px 0 4px;font-size:14px;font-weight:700}
 .trh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 2px}.trh b{font:700 18px var(--fd)}.trh .bn{white-space:nowrap;margin-left:auto;font:700 34px/1 var(--fd);color:var(--lc)}.trh .bn small{font:600 16px var(--fb);color:var(--ink)}.trh .bn em{font:600 14px var(--fb);color:var(--mut);margin-right:10px}
 .fig.trf{min-height:250px;margin-bottom:14px}@media(min-width:1000px){#t-ders .mwide .fig.trf{min-height:330px}}
 @media(min-width:1000px){:root[data-skin^=hayat] #topics{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}#topics details[open]{grid-column:1/-1}}
@@ -998,7 +999,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='7.2';
+const APPV='7.3';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1660,6 +1661,10 @@ function renderStudy(){$('stmode').innerHTML=[['hafta','Haftalık'],['ay','Aylı
   const cols=[...Array(nd)].map((_,i)=>{const d=addD(a0,i),dk=key(d);return{l:wk?GN[d.getDay()]:d.getDate(),n:d.getDate()+' '+AY[d.getMonth()],b:swMin(dk),td:dk===TK,fu:dk>TK,days:[dk]}}),tot=cols.reduce((s,c)=>s+c.b,0);
   const h=m=>{const v=m/60;return (v>=10?Math.round(v)+'':v.toFixed(1).replace('.0','')).replace('.',',')};
   $('sttot').innerHTML=h(tot)+' <small>saat</small>';stCols=cols;stDraw();
+  let bc=cols;if(!wk){bc=[];for(let ws=weekStart(a0),n=1;ws<=a1;ws=addD(ws,7),n++){const w=cols.filter(c=>c.days[0]>=key(ws)&&c.days[0]<=key(addD(ws,6)));bc.push({l:n+'. hf',b:w.reduce((s,c)=>s+c.b,0),td:w.some(c=>c.td)})}}
+  const bm=Math.max(60,...bc.map(c=>c.b));$('sbt').textContent=wk?'Gün gün':'Hafta hafta';
+  $('sbars').innerHTML=bc.map(c=>`<div class="col${c.td?' td':''}"><span class="v">${c.b?h(c.b):''}</span><span class="b" style="height:${c.b/bm*100}%;border-radius:6px 6px 0 0"></span></div>`).join('');
+  $('slab').innerHTML=bc.map(c=>`<span>${c.l}</span>`).join('');
   const per={};cols.forEach(c=>c.days.forEach(dk=>{S.study.filter(x=>x.dk===dk).forEach(x=>{const k=['Fizik','Kimya','Biyoloji'].includes(x.ders)?'Fen':x.ders==='Geometri'?'Matematik':x.ders;per[k]=(per[k]||0)+x.sec/60})}));
   const pm=Math.max(1,...Object.values(per));$('stcat').innerHTML=Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([c,m])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><i style="width:${m/pm*100}%;background:${CC[c]||'#ff7a1a'}"></i></div><b>${h(m)} sa</b></div>`).join('')}
 
