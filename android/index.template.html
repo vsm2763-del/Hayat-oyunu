@@ -826,6 +826,7 @@ body{padding-bottom:104px}
 .dvs{display:flex;justify-content:center;margin:12px auto 0;width:max-content;background:var(--soft);border-radius:999px;padding:4px}
 .dvs button{display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:999px;min-height:44px;padding:0 16px;font:700 16px var(--fb);color:var(--ink);box-shadow:none}
 .dvs button.on{background:var(--g);color:var(--on)}.dvs svg{width:20px;height:20px}.dvs small{font:400 13px var(--fb)}
+#dial .no,#dial .dk{paint-order:stroke;stroke:var(--card);stroke-width:7px;stroke-linejoin:round}
 #dial .dk{font-weight:700;fill:var(--g)}
 #dial .no{font-family:var(--fd);font-weight:600;fill:var(--ink)}
 #dial .bg{font-family:var(--fd);font-weight:700;fill:var(--ink)}
@@ -1007,7 +1008,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='7.9';
+const APPV='8.0';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -2544,7 +2545,7 @@ let dialV=null,dialP=null,dialT=0;
 function dialSVG(){
   const n=new Date(),m=n.getHours()*60+n.getMinutes(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),big=innerWidth>=1000;
   const np=m>=360&&m<1080?0:1;if(dialP!==np||Date.now()-dialT>12e4){dialP=np;dialV=null}const V=dialV??np;
-  const DT=720,R=268,r=160,P=(a,q)=>{const t=a/DT*2*Math.PI;return[(q*Math.sin(t)).toFixed(1),(-q*Math.cos(t)).toFixed(1)]};
+  const DT=720,R=236,r=116,P=(a,q)=>{const t=a/DT*2*Math.PI;return[(q*Math.sin(t)).toFixed(1),(-q*Math.cos(t)).toFixed(1)]};
   const arc=(a,b,f,R,r)=>{if(b-a>=DT)return `<circle r="${(R+r)/2}" fill="none" stroke="${f}" stroke-width="${R-r}"/>`;const L=b-a>DT/2?1:0,[x0,y0]=P(a,R),[x1,y1]=P(b,R),[x2,y2]=P(b,r),[x3,y3]=P(a,r);return `<path d="M${x0} ${y0}A${R} ${R} 0 ${L} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${L} 0 ${x3} ${y3}Z" fill="${f}" stroke="var(--card)" stroke-width="2.500"/>`};
   let g=`<circle r="326" fill="var(--card)" stroke="var(--ink)" stroke-width="9"/><circle r="${(R+r)/2}" fill="none" stroke="var(--dn)" stroke-width="${R-r}"/>`,lb='';
   const items=[],sl=S.sleep[TK];if(sl&&sl.b&&sl.w){let a=toMin(sl.b),b=toMin(sl.w);if(a>b)a-=1440;items.push({a,b,n:'Uyku',s:sl.b+' – '+sl.w,c:'Uyku'})}
@@ -2556,8 +2557,8 @@ function dialSVG(){
   const lst=[],win=V?[[-360,360],[1080,1800]]:[[360,1080]];
   items.flatMap(o=>win.map(([p,q])=>({...o,cu:o.c!=='Uyku'&&o.a<=m&&m<o.b,a:Math.max(o.a,p),b:Math.min(o.b,q)}))).filter(o=>o.b>o.a).sort((p,q)=>(p.c!=='Uyku')-(q.c!=='Uyku')).forEach(o=>{const st=STUDY.includes(o.c);let f=o.cu?'var(--g)':o.c==='Uyku'||o.c==='Namaz'?'var(--dt)':o.c==='Anneme yardım'?'var(--dg)':o.c==='Yemek'||o.c==='Mola'?'var(--d3)':st?(si++%2?'var(--d2)':'var(--d1)'):'var(--d2)';
     const tx=o.cu?'var(--on)':o.c==='Uyku'||o.c==='Namaz'||o.c==='Anneme yardım'?'#fff':'var(--dl)';const kn=o.kn||1,e=(R-r)/kn,Q=R-(o.k||0)*e,q0=Q-e;g+=arc(o.a,o.b,f,Q,q0);lst.push({...o,f,tx,z:V&&o.a<360&&o.a>=0?o.a+1440:(o.a+1440)%1440});
-    const la=o.a,lz=o.b,mid=(la+lz)/2,qm=(Q+q0)/2,t=mid/DT*2*Math.PI,A=(lz-la)/DT*2*Math.PI*qm,D=Q-q0,[x,y]=P(mid,qm).map(Number);
-    const sn=Math.abs(Math.sin(t)),cs=Math.abs(Math.cos(t)),fit=(w,h)=>w*cs+h*sn<=A*1.04&&w*sn+h*cs<=D*.94;
+    const ym=n.getMinutes()*12,yz=[ym-720,ym,ym+720,ym+1440].find(z=>z>o.a&&z<o.b),[la,lz]=yz===undefined?[o.a,o.b]:[[o.a,yz-9],[yz+9,o.b],[o.a,o.b]].filter((c,i)=>i===2||c[1]-c[0]>=45).sort((p,q)=>(p[0]===o.a&&p[1]===o.b)-(q[0]===o.a&&q[1]===o.b)||q[1]-q[0]-p[1]+p[0])[0],mid=(la+lz)/2,qm=(Q+q0)/2,t=mid/DT*2*Math.PI,A=(lz-la)/DT*2*Math.PI*qm,D=Q-q0,[x,y]=P(mid,qm).map(Number);
+    const sn=Math.abs(Math.sin(t)),cs=Math.abs(Math.cos(t)),fit=(w,h)=>w*cs+h*sn<=A*.97&&w*sn+h*cs<=D*.94;
     const mn=big?15.5:19,mx=big?20:25,ls=o.d&&o.d.length<15?[o.n,o.d]:[o.n];
     const ic=(cy,s)=>`<svg x="${x-s/2}" y="${cy-s/2}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${tx}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DP[DIC[o.c]]||DP.star}</svg>`;
     let ok=false;
@@ -2572,14 +2573,13 @@ function dialSVG(){
       for(let fs=mx;fs>=(big?13:16)&&!ok;fs-=.5){if(fs>A*.76)continue;const cap=Math.floor(W/(fs*.54));if(nm.length>cap&&fs-.5>=(big?13:16)||cap<4)continue;ok=true;
         lb+=`<text transform="translate(${X} ${Y}) rotate(${rot.toFixed(1)})" y="${(fs*.35).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tx}">${esc(nm.length>cap?nm.slice(0,cap-1).trim()+'…':nm)}</text>`}}
     if(!ok&&fit(24,24))lb+=ic(y,24);
-    if(o.ok){const[cx,cy]=P(mid,q0+4);lb+=`<g transform="translate(${cx} ${cy})"><circle r="10" fill="var(--ok)" stroke="var(--bg)" stroke-width="2"/><path d="M-4 0l3 3.5L4.5-3.5" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`}});
-  for(let i=0;i<60;i++){const h=i%5===0;g+=`<path d="M0 -150V${h?-138:-145}" transform="rotate(${i*6})" stroke="var(--ink)" stroke-width="${h?3.5:1.5}" stroke-linecap="round" opacity="${h?.9:.45}"/>`}
-  /* dakika sayıları: yelkovanın ucu bunları gösterir */
-  for(let i=0;i<12;i++){const[x,y]=P(i*60,121);g+=`<text class="dk" x="${x}" y="${(+y+7.5).toFixed(1)}" text-anchor="middle" font-size="21">${pad(i*5)}</text>`}
-  for(let h=1;h<=12;h++){const[x,y]=P(h*60,295);g+=`<text class="no" x="${x}" y="${+y+13}" text-anchor="middle" font-size="38">${h}</text>`}
-  const[ah,am,as]=dialAng(n),bos=q=>[ah,am].every(z=>Math.abs((z-q+540)%360-180)>=45),yer=[180,0,90,270].find(bos)??180;
-  const ce=`${V===np?`<path d="M0 ${-r-15}L-11 ${-r+5}H11Z" transform="rotate(${m/DT*360})" fill="var(--ink)" stroke="var(--card)" stroke-width="2.500"/>`:''}<text class="bg" x="${yer===90?62:yer===270?-62:0}" y="${yer===180?80:yer?11:-54}" text-anchor="middle" font-size="34">${hm}</text><g stroke-linecap="round"><path id="dh" d="M0 18V-66" stroke="var(--ink)" stroke-width="13" transform="rotate(${ah})"/><path id="dm" d="M0 22V-105" stroke="var(--ink)" stroke-width="8" transform="rotate(${am})"/><path id="ds" d="M0 28V-107" stroke="var(--g)" stroke-width="3" transform="rotate(${as})"/></g><circle r="11" fill="var(--g)" stroke="var(--card)" stroke-width="3"/>`;
-  return `<svg id="dial" viewBox="-334 -334 668 668" role="img" aria-label="Bugünün planı, ${V?'gece':'gündüz'} görünümü, saat ${hm}. ${items.map(o=>o.n+' '+o.s).map(esc).join(', ')}">${g}${lb}${ce}</svg><div class="dvs" role="group" aria-label="Saatte gösterilen plan">${[['Gündüz','06–18','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>'],['Gece','18–06',DP.moon]].map(([t,k,i],j)=>`<button data-dv="${j}" class="${V===j?'on':''}" aria-pressed="${V===j}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${i}</svg>${t}<small>${k}</small></button>`).join('')}</div>${lst.length?`<ul class="dls" aria-label="${V?'Gece':'Gündüz'} etkinlikleri">${lst.sort((p,q)=>p.z-q.z).map(o=>`<li${o.cu?' class="cu"':''}><i style="background:${o.f};color:${o.tx}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DP[DIC[o.c]]||DP.star}</svg></i><div><b>${esc(o.n+(o.d?': '+o.d:''))}</b><span>${o.s}${o.cu?' · şimdi':o.ok?' · yapıldı':''}</span></div></li>`).join('')}</ul>`:`<p class="dls0">${V?'Gece':'Gündüz'} için etkinlik yok.</p>`}`}
+    if(o.ok){const[cx,cy]=P((o.a+o.b)/2,q0-6);lb+=`<g transform="translate(${cx} ${cy})"><circle r="10" fill="var(--ok)" stroke="var(--bg)" stroke-width="2"/><path d="M-4 0l3 3.5L4.5-3.5" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`}});
+  /* kenar: dakika çizgileri, dakika sayıları ve yanlarında saatler */
+  for(let i=0;i<60;i++){const h=i%5===0;g+=`<path d="M0 -319V${h?-307:-312}" transform="rotate(${i*6})" stroke="var(--ink)" stroke-width="${h?4:1.8}" opacity="${h?1:.55}"/>`}
+  let ra='';for(let h=1;h<=12;h++){const[x,y]=P(h*60,261),[u,v]=P(h*60,293);ra+=`<text class="no" x="${x}" y="${+y+12}" text-anchor="middle" font-size="35">${h}</text><text class="dk" x="${u}" y="${(+v+7).toFixed(1)}" text-anchor="middle" font-size="20">${pad(h%12*5)}</text>`}
+  const[ah,am,as]=dialAng(n);
+  const ce=`${V===np?`<path d="M0 ${-r+1}L-9 ${-r+17}H9Z" transform="rotate(${m/DT*360})" fill="var(--ink)" stroke="var(--card)" stroke-width="2.500"/>`:''}<g stroke-linecap="round"><path id="dh" d="M0 18V-82" stroke="var(--ink)" stroke-width="13" transform="rotate(${ah})"/><g id="dm" transform="rotate(${am})"><path d="M0 -112V-306" stroke="var(--card)" stroke-width="9"/><path d="M0 -112V-306" stroke="var(--ink)" stroke-width="4.500"/><path d="M0 22V-112" stroke="var(--ink)" stroke-width="8"/></g><!--ra--><path id="ds" d="M0 28V-112" stroke="var(--g)" stroke-width="3" transform="rotate(${as})"/></g><circle r="11" fill="var(--g)" stroke="var(--card)" stroke-width="3"/>`;
+  return `<svg id="dial" viewBox="-334 -334 668 668" role="img" aria-label="Bugünün planı, ${V?'gece':'gündüz'} görünümü, saat ${hm}. ${items.map(o=>o.n+' '+o.s).map(esc).join(', ')}">${g}${lb}${ce.replace("<!--ra-->",ra)}</svg><div class="dvs" role="group" aria-label="Saatte gösterilen plan">${[['Gündüz','06–18','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>'],['Gece','18–06',DP.moon]].map(([t,k,i],j)=>`<button data-dv="${j}" class="${V===j?'on':''}" aria-pressed="${V===j}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${i}</svg>${t}<small>${k}</small></button>`).join('')}</div>${lst.length?`<ul class="dls" aria-label="${V?'Gece':'Gündüz'} etkinlikleri">${lst.sort((p,q)=>p.z-q.z).map(o=>`<li${o.cu?' class="cu"':''}><i style="background:${o.f};color:${o.tx}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DP[DIC[o.c]]||DP.star}</svg></i><div><b>${esc(o.n+(o.d?': '+o.d:''))}</b><span>${o.s}${o.cu?' · şimdi':o.ok?' · yapıldı':''}</span></div></li>`).join('')}</ul>`:`<p class="dls0">${V?'Gece':'Gündüz'} için etkinlik yok.</p>`}`}
 function renderNew(){
   const mq=matchMedia('(min-width:1000px)').matches&&isHY(),nav=$('tabs');let y=$('yan');
   if(!y){y=document.createElement('aside');y.id='yan';y.innerHTML=`<div class="lg">${LOGO}Hayat</div><div id="yanb"></div><svg class="dag" viewBox="0 0 272 118" aria-hidden="true"><circle cx="178" cy="32" r="29" fill="var(--gun)" opacity=".85"/><path d="M0 52Q40 34 78 50T150 44T272 38V118H0z" fill="var(--dag1)"/><path d="M0 74 60 44 106 20 150 62 196 52 236 36 272 54V118H0z" fill="var(--dag2)"/><path d="M0 98Q52 74 104 82 150 100 190 76 228 58 272 82V118H0z" fill="var(--dag3)"/></svg>`;document.body.prepend(y)}
