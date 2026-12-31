@@ -1013,7 +1013,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='8.4';
+const APPV='8.5';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1036,7 +1036,7 @@ function parseICS(txt){const lines=txt.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g
     let n=0,d=new Date(a.d),guard=0;
     const emit=dt=>{n++;if(un&&dt>un)return false;if(cnt&&n>cnt)return false;if(!ex.has(dt.getTime())&&!over.has(e.uid+'@'+dt.getTime()))push(dt,new Date(dt.getTime()+durMs),a.all,e.sum,e.ac);return true};
     if(R.FREQ==='WEEKLY'&&BD){let ws=new Date(a.d);ws.setDate(ws.getDate()-ws.getDay());let go=true;while(go&&guard++<1500){for(let k=0;k<7;k++){const dt=new Date(ws);dt.setDate(ws.getDate()+k);if(dt<a.d||!BD.includes(dt.getDay()))continue;if(dt>hi){go=false;break}if(!emit(dt)){go=false;break}}ws.setDate(ws.getDate()+7*iv)}}
-    else{while(guard++<3000){if(d>hi)break;if(!emit(new Date(d)))break;if(R.FREQ==='DAILY')d.setDate(d.getDate()+iv);else if(R.FREQ==='WEEKLY')d.setDate(d.getDate()+7*iv);else if(R.FREQ==='MONTHLY')d.setMonth(d.getMonth()+iv);else if(R.FREQ==='YEARLY')d.setFullYear(d.getFullYear()+iv);else break}}}
+    else{while(guard++<3000){if(d>hi)break;if(!emit(new Date(d)))break;if(R.FREQ==='DAILY')d.setDate(d.getDate()+iv);else if(R.FREQ==='WEEKLY')d.setDate(d.getDate()+7*iv);else if(R.FREQ==='MONTHLY'){const g=a.d.getDate();do{d.setDate(1);d.setMonth(d.getMonth()+iv)}while(guard++<3000&&new Date(d.getFullYear(),d.getMonth()+1,0).getDate()<g);d.setDate(g)}else if(R.FREQ==='YEARLY')d.setFullYear(d.getFullYear()+iv);else break}}}
   out.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:x[1]<y[1]?-1:1);return out}
 window.__icsDone=function(ok,txt){const st=document.getElementById('icsstat');if(!ok){if(st)st.textContent='Takvim alınamadı: '+txt+' (internetini ve adresi kontrol et).';return}
   let ev;try{ev=parseICS(txt)}catch(e){if(st)st.textContent='Takvim okunamadı.';return}if(!ev.length){if(st)st.textContent='Takvimde etkinlik bulunamadı. Adresin doğru mu?';return}
