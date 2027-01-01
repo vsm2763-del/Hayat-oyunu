@@ -1150,7 +1150,9 @@ MIGS[2]=function(o){const ren={'Bilgi eksikliği':'Konuyu bilmiyorum','Soruyu ya
 MIGS[1]=function(o){o.tp=o.tp||{};o.qs=o.qs||[];o.opt=o.opt||[];const CHm=[1,3,7,14,30],map={0:0,1:2,2:4,3:5};
   for(const k in (o.topics||{})){const r=o.tp[k]||(o.tp[k]={s:0,c:0,w:0,b:0,min:0,last:'',h:[],rv:null});if(r.rv)continue;const old=(o.rev||{})[k]||0,st=map[Math.min(3,old)];
     if(st>=5)r.rv={st:5,due:'',ok:old,fail:0,hist:[]};else{const base=new Date(o.topics[k]);base.setDate(base.getDate()+CHm[st]);const dk=base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(base.getDate()).padStart(2,'0');r.rv={st,due:dk,ok:old,fail:0,hist:[]}}}};
-function takeSnap(why){const a=snaps();a.push({t:Date.now(),v:typeof APPV!=='undefined'?APPV:'',w:why,d:JSON.stringify(S)});while(a.length>6)a.shift();const o=koy(SNAPK,JSON.stringify(a))||(a.length>3&&koy(SNAPK,JSON.stringify(a.slice(-3))));if(o)DHATA.delete(SNAPK);else DHATA.add(SNAPK);depoUyar();return o}
+/* eşitleme kopyaları (es) ayrı sayılır: günün ilki ve en yenisi kalır, altı olağan kopyayı itmez */
+function takeSnap(why,es){const a=snaps();a.push(Object.assign({t:Date.now(),v:typeof APPV!=='undefined'?APPV:'',w:why,d:JSON.stringify(S)},es?{es:1}:{}));
+  const E=a.filter(x=>x.es);if(E.length>2)a.splice(a.indexOf(key(new Date(E[0].t))===key(new Date())?E[1]:E[0]),1);while(a.filter(x=>!x.es).length>6)a.splice(a.findIndex(x=>!x.es),1);const o=koy(SNAPK,JSON.stringify(a))||(a.length>3&&koy(SNAPK,JSON.stringify(a.slice(-3))));if(o)DHATA.delete(SNAPK);else DHATA.add(SNAPK);depoUyar();return o}
 if((S.dv||0)<DV){takeSnap('Veri sürümü '+(S.dv||0)+' → '+DV+' öncesi');for(let i=(S.dv||0);i<DV;i++){try{MIGS[i]&&MIGS[i](S)}catch(e){}}S.dv=DV;kaydetS();}
 if(S.examDate){const[a,b,c]=S.examDate.split('-').map(Number);if(a)TYT=new Date(a,b-1,c,10,15)}
 const save=()=>{const o=kaydetS();try{if(o&&scBekle)saveSC()}catch(e){}try{syncSoon()}catch(e){}return o};
@@ -2020,35 +2022,78 @@ const LOCALK=['tab','sub','timer','sw2','jtagsel'];
 const syncable=()=>{const o={};for(const k in S)if(!LOCALK.includes(k))o[k]=S[k];o.__icsu=localStorage.getItem('hayat-oyun-icsurl')||'';return o};
 const J=x=>x===undefined?'§u':JSON.stringify(x);
 const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
-function merge3(b,l,r){if(J(l)===J(r))return l;if(J(l)===J(b))return r;if(J(r)===J(b))return l;
-  if(isObj(l)&&isObj(r)){const out={},bb=isObj(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=merge3(bb[k],l[k],r[k]);if(v!==undefined)out[k]=v}return out}
+/* koru: silmeleri uygulamaz, iki taraftaki kayıtları da tutar */
+const kimlikli=x=>Array.isArray(x)&&x.every(y=>isObj(y)&&y.id!==undefined);
+function merge3(b,l,r,koru){if(J(l)===J(r))return l;if(koru&&(l===undefined||r===undefined))return l===undefined?r:l;
+  if(!(koru&&(isObj(l)&&isObj(r)||kimlikli(l)&&kimlikli(r)))){if(J(l)===J(b))return r;if(J(r)===J(b))return l}
+  if(isObj(l)&&isObj(r)){const out={},bb=isObj(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=merge3(bb[k],l[k],r[k],koru);if(v!==undefined)out[k]=v}return out}
   if(Array.isArray(l)&&Array.isArray(r)){const idOf=x=>isObj(x)&&x.id!==undefined?'i:'+x.id:'j:'+JSON.stringify(x);const bm={};(Array.isArray(b)?b:[]).forEach(x=>bm[idOf(x)]=x);const lm={},rm={};l.forEach(x=>lm[idOf(x)]=x);r.forEach(x=>rm[idOf(x)]=x);
-    const keys=[...l.map(idOf),...r.map(idOf).filter(k=>!(k in lm))];const out=[];const seen=new Set();for(const k of keys){if(seen.has(k))continue;seen.add(k);const v=merge3(bm[k],lm[k],rm[k]);if(v!==undefined)out.push(v)}return out}
+    const keys=[...l.map(idOf),...r.map(idOf).filter(k=>!(k in lm))];const out=[];const seen=new Set();for(const k of keys){if(seen.has(k))continue;seen.add(k);const v=merge3(bm[k],lm[k],rm[k],koru);if(v!==undefined)out.push(v)}return out}
   return l}
 const u2b=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
-const b2u=b=>{const s=atob(b.replace(/\s/g,'')),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)};
-async function gh(method,body){const r=await fetch(`https://api.github.com/repos/${SC.repo}/contents/hayat-oyunu.json`+(method==='GET'?'?t='+Date.now():''),{method,headers:{'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined,cache:'no-store'});return r}
-let syncing=false,syncT=null,syncMsg='';
-async function doSync(manual){if(!SC.repo||!SC.token||syncing)return;syncing=true;syncMsg='Eşitleniyor…';renderSync();
-  try{for(let attempt=0;attempt<3;attempt++){
-    let remote=null,sha=null;const g=await gh('GET');
-    if(g.status===200){const d=await g.json();sha=d.sha;try{remote=JSON.parse(b2u(d.content))}catch(e){remote=null}}
-    else if(g.status===404){const t=await g.text();if(!/Not Found/i.test(t)||!(await repoOk()))throw new Error('Depo bulunamadı ya da anahtarın bu depoya izni yok. ('+SC.repo+' · '+repoSt+')')}
-    else if(g.status===401)throw new Error('Anahtar (token) geçersiz ya da süresi dolmuş.');
-    else if(g.status===403)throw new Error('Anahtarın bu depoya yazma izni yok (Contents: Read and write olmalı).');
-    else throw new Error('GitHub hatası: '+g.status);
-    const local=syncable(),base=SC.base?JSON.parse(SC.base):null;
-    const merged=remote?merge3(base,local,remote):local;
+const b2u=b=>{const s=atob(b.replace(/\s/g,'')),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder('utf-8',{fatal:true}).decode(u)};
+async function gh(method,body,tur){const r=await fetch(`https://api.github.com/repos/${SC.repo}/contents/hayat-oyunu.json`+(method==='GET'?'?t='+Date.now():''),{method,headers:{'Authorization':'Bearer '+SC.token,'Accept':tur||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined,cache:'no-store'});return r}
+/* ---- uzak veri denetimi: geçmeyen veri birleştirilmez ve üstüne kendiliğinden yazılmaz. Sorun yoksa '' döner. ---- */
+function uzakSorun(o){if(!isObj(o))return 'bozuk';const v=o.dv===undefined?0:o.dv;if(!Number.isInteger(v)||v<0)return 'bozuk';if(v>DV)return 'yeni';
+  /* qs, tp: veri sürümü 2 ile geldi */
+  for(const k of ['cal','q','exams','topics',...(v>=2?['qs','tp']:[])])if(!(k in o))return 'bozuk';
+  for(const k in DEF){if(!(k in o)||DEF[k]===null)continue;const a=DEF[k],b=o[k];if(b===null?typeof a==='object':Array.isArray(a)!==Array.isArray(b)||typeof a!==typeof b)return 'bozuk'}
+  for(const k of KAYITLAR)if((o[k]||[]).some(x=>!isObj(x)))return 'bozuk';
+  if((o.qs||[]).some(x=>[x.c,x.w,x.b].some(n=>typeof n!=='number')))return 'bozuk';
+  if(o.exams.some(x=>!Array.isArray(x.n))||Object.values(o.q).some(x=>!isObj(x)))return 'bozuk';return ''}
+const KAYITLAR=['qs','exams','ayt','opt','study','wq','goals','hab'];
+const KAYITAD={qs:'soru kaydı',exams:'deneme',ayt:'AYT denemesi',opt:'optik deneme',study:'çalışma kaydı',wq:'yanlış soru',goals:'hedef',hab:'alışkanlık',cal:'takvim işareti',topics:'biten konu',q:'günlük soru sayısı',j:'günlük sayfası',habl:'alışkanlık günü'};
+/* a'da olup m'de olmayan kayıtlar. Toplu kayıp: bir YKS listesi bütünüyle boşalırsa (en az 2 kayıt), bir grubun yarısı (en az 10) veya bütün YKS kayıtları (en az 3) giderse. Tek tek silmeler buna girmez. */
+function topluKayip(a,m){const K1=(o,k)=>KAYITLAR.includes(k)?(o[k]||[]).map(x=>x.id!==undefined?'i:'+x.id:JSON.stringify(x)):k==='q'?Object.entries(o.q||{}).flatMap(([g,x])=>Object.keys(x||{}).filter(y=>x[y]>0).map(y=>g+'|'+y)):Object.keys(o[k]||{});
+  const YKS=['qs','exams','ayt','opt','study','wq'];let sup=false,n0=0,k0=0;const l=[];
+  for(const k in KAYITAD){const e=K1(a,k),y=new Set(K1(m,k)),g=e.filter(x=>!y.has(x)).length,n=e.length;if(YKS.includes(k)){n0+=n;k0+=g}if(!g)continue;l.push(g+' '+KAYITAD[k]);if((YKS.includes(k)&&g===n&&n>=2)||(g>=10&&g>=n/2))sup=true}
+  return sup||(n0>=3&&k0===n0)?l.join(', '):''}
+let syncing=false,syncT=null,syncMsg='',bozukUyari=false,durUyari=false;
+const UZAK={bozuk:'Eşitleme durdu: GitHub’daki veri dosyası bozuk veya eksik, okunamadı. Bu cihazdaki kayıtların değişmedi.',yeni:'Eşitleme durdu: GitHub’daki veri daha yeni bir sürümden. Bu cihazda uygulamayı güncelle. Kayıtların değişmedi.'};
+class EsitDur extends Error{}
+function bozukSor(h,sha,manual){if(!manual&&bozukUyari)return;bozukUyari=true;
+  modal(`<h2>Eşitleme durdu</h2><p>${UZAK[h]}</p>`,[['Kapat',null]].concat(h==='bozuk'&&manual&&sha?[['Bu cihazdakini yükle',()=>modal('<h2>Emin misin?</h2><p>GitHub’daki bozuk dosyanın yerine bu cihazdaki kayıtlar yazılır. Diğer cihazında henüz eşitlenmemiş kayıt varsa önce ona bak.</p>',[['Vazgeç',null],['Evet, yükle',()=>doSync(true,{tur:'yukle',sha})]])]]:[]))}
+function durSor(){const u=SC.dur;if(!u)return;durUyari=true;
+  modal(`<h2>Eşitleme durdu</h2><p>Eşitleme ${u.yer==='uzak'?'diğer cihazlarındaki':'bu cihazdaki'} şu kayıtları silecekti: <b>${esc(u.l)}</b>.</p><p class="mut">Hiçbir şey silinmedi. Sen seçene kadar otomatik eşitleme kapalı.</p>`,[['Kayıtlarımı koru',()=>doSync(true,{tur:'koru',sha:u.sha})],['Silmeyi kabul et',()=>doSync(true,{tur:'sil',sha:u.sha})],['Şimdi değil',null]])}
+/* {remote,sha}: dosya yoksa remote null; okunamayan dosyada hata 'bozuk' veya 'yeni' */
+async function uzakOku(){const g=await gh('GET');
+  if(g.status===404){const t=await g.text();if(!/Not Found/i.test(t)||!(await repoOk()))throw new Error('Depo bulunamadı ya da anahtarın bu depoya izni yok. ('+SC.repo+' · '+repoSt+')');return {remote:null,sha:null}}
+  if(g.status===401)throw new Error('Anahtar (token) geçersiz ya da süresi dolmuş.');
+  if(g.status===403)throw new Error('Anahtarın bu depoya yazma izni yok (Contents: Read and write olmalı).');
+  if(g.status!==200)throw new Error('GitHub hatası: '+g.status);
+  let d=null;try{d=await g.json()}catch(e){}
+  if(!isObj(d)||typeof d.sha!=='string'||typeof d.content!=='string')throw new Error('GitHub beklenmeyen bir yanıt verdi. Kayıtların değişmedi.');
+  let m=null;
+  /* 1 MB üstünde GitHub içeriği boş döndürür, dosya ham istenir */
+  if(!d.content&&d.encoding==='none'){const h=await gh('GET',null,'application/vnd.github.raw+json');if(h.status!==200)throw new Error('GitHub hatası: '+h.status);m=await h.text()}
+  let remote;try{remote=JSON.parse(m===null?b2u(d.content):m)}catch(e){return {hata:'bozuk',sha:d.sha}}
+  const h=uzakSorun(remote);return h?{hata:h,sha:d.sha}:{remote,sha:d.sha}}
+async function doSync(manual,onay){if(!SC.repo||!SC.token)return;if(syncing){if(onay)setTimeout(()=>doSync(manual,onay),500);return}
+  if(SC.dur&&!manual){if(!durUyari)durSor();return}
+  syncing=true;syncMsg='Eşitleniyor…';renderSync();
+  try{let bitti=false;for(let attempt=0;attempt<3;attempt++){
+    const u=await uzakOku(),sha=u.sha,izin=onay&&onay.sha===sha?onay.tur:'';
+    if(u.hata&&!(u.hata==='bozuk'&&izin==='yukle')){bozukSor(u.hata,sha,manual);throw new EsitDur(UZAK[u.hata])}
+    const remote=u.hata?null:u.remote,local=syncable();let base=null;try{base=SC.base?JSON.parse(SC.base):null}catch(e){}
+    /* uygulama üst düzey alan silmez: uzakta bulunmayan alan "silindi" değil "bilinmiyor" sayılır */
+    if(remote)for(const k in local)if(!(k in remote))remote[k]=local[k];
+    const merged=remote?merge3(base,local,remote,izin==='koru'):local;if(remote)merged.dv=Math.max(local.dv||0,remote.dv||0);
+    if(remote&&izin!=='sil'){const a=topluKayip(local,merged),b=SC.silOnay?'':topluKayip(remote,merged);
+      if(a||b){SC.dur={l:a||b,yer:a?'yerel':'uzak',sha};saveSC();durSor();throw new EsitDur('Eşitleme durdu: toplu kayıt silinmesi algılandı. Hiçbir şey silinmedi.')}}
     // apply merged locally
-    const icsu=merged.__icsu;delete merged.__icsu;const before=JSON.stringify(syncable());
+    const before=JSON.stringify(local);
+    if(JSON.stringify(merged)!==before&&!takeSnap('Eşitleme öncesi',true))throw new Error('Güvenlik kopyası için yer kalmadı, eşitleme yapılmadı. Kayıtların değişmedi.');
+    const icsu=merged.__icsu;delete merged.__icsu;
     for(const k in merged)S[k]=merged[k];for(const k of Object.keys(S))if(!(k in merged)&&!LOCALK.includes(k))delete S[k];
-    if(icsu&&icsu!==localStorage.getItem('hayat-oyun-icsurl')){localStorage.setItem('hayat-oyun-icsurl',icsu);setTimeout(()=>{try{icsSync()}catch(e){}},500)}
+    if(icsu&&icsu!==localStorage.getItem('hayat-oyun-icsurl')&&koy('hayat-oyun-icsurl',icsu))setTimeout(()=>{try{icsSync()}catch(e){}},500);
     const yerel=kaydetS();const after=syncable();const changedLocal=JSON.stringify(after)!==before;
     const payload=JSON.stringify(after);
-    if(!remote||JSON.stringify(remote)!==payload){const p=await gh('PUT',{message:'Eşitleme '+new Date().toISOString(),content:u2b(payload),sha:sha||undefined});
+    if(!remote||JSON.stringify(remote)!==payload){if(uzakSorun(JSON.parse(payload)))throw new Error('Bu cihazdaki veri denetimden geçmedi, GitHub’a gönderilmedi.');
+      const p=await gh('PUT',{message:'Eşitleme '+new Date().toISOString(),content:u2b(payload),sha:sha||undefined});
       if(p.status===409||p.status===422){continue}if(!(p.status===200||p.status===201)){if(p.status===403||p.status===404)throw new Error('Anahtarın bu depoya yazma izni yok (Contents: Read and write olmalı).');throw new Error('Yazılamadı: '+p.status)}}
-    SC.base=payload;SC.last=Date.now();saveSC();syncMsg='';if(changedLocal){render()}if(!yerel)syncMsg='Değişiklikler geldi ama bu cihaza kaydedilemedi: depolama alanı dolu olabilir.';if(manual)toast(!yerel?syncMsg:changedLocal?'Eşitlendi, diğer cihazdaki değişiklikler geldi':'Eşitlendi');break}}
-  catch(e){syncMsg=(e&&e.message)||'İnternet bağlantısı yok';if(!SC.last&&/Anahtar|Depo|izni/.test(syncMsg)){SC={};saveSC()}if(manual)toast(syncMsg)}
+    SC.base=payload;SC.last=Date.now();delete SC.dur;delete SC.silOnay;durUyari=bozukUyari=false;saveSC();syncMsg='';bitti=true;if(changedLocal){render()}if(!yerel)syncMsg='Değişiklikler geldi ama bu cihaza kaydedilemedi: depolama alanı dolu olabilir.';if(manual)toast(!yerel?syncMsg:changedLocal?'Eşitlendi, diğer cihazdaki değişiklikler geldi':'Eşitlendi');break}
+    if(!bitti)throw new Error('Diğer cihaz aynı anda yazıyor, birazdan yeniden denenecek.')}
+  catch(e){syncMsg=(e&&e.message)||'İnternet bağlantısı yok';if(!SC.last&&!(e instanceof EsitDur)&&/Anahtar|Depo|izni/.test(syncMsg)){SC={};saveSC()}if(manual&&!(e instanceof EsitDur))toast(syncMsg)}
   syncing=false;renderSync();if(SC.repo&&SC.token&&!syncMsg)calShare()}
 /* calendar sharing between devices: the phone (which can read Google Calendar) shares its events, the computer reads them */
 async function calShare(){try{const url=`https://api.github.com/repos/${SC.repo}/contents/takvim.json`,H={'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
@@ -2061,7 +2106,7 @@ async function calShare(){try{const url=`https://api.github.com/repos/${SC.repo}
 let repoSt='';async function repoOk(){try{const r=await fetch(`https://api.github.com/repos/${SC.repo}`,{headers:{'Authorization':'Bearer '+SC.token,'Accept':'application/vnd.github+json'}});repoSt=r.status;return r.status===200}catch(e){repoSt='ağ: '+e.message;return false}}
 function syncSoon(){if(!SC.repo||!SC.token)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(false),15000)}
 function renderSync(){const box=$('syncbox');if(!box)return;const ae=document.activeElement;if(ae&&box.contains(ae)&&ae.tagName==='INPUT')return;const on=SC.repo&&SC.token;
-  box.innerHTML=on?`<div class="rv" style="border:0;padding:4px 0"><span><b>Bağlı:</b> ${esc(SC.repo)}<br><span class="mut" style="font-size:13px">${syncing?'Eşitleniyor…':syncMsg?'<span style="color:var(--acc)">'+esc(syncMsg)+'</span>':SC.last?'Son eşitleme: '+new Date(SC.last).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Henüz eşitlenmedi'}</span></span></div><div class="inl"><button class="pri" id="syncnow">Şimdi eşitle</button><button id="syncoff">Bağlantıyı kaldır</button></div><p class="mut" style="margin:6px 0 0;font-size:13px">Uygulama açılınca, kapanırken ve değişiklikten 15 saniye sonra kendiliğinden eşitlenir. Soru fotoğrafları eşitlenmez.</p>`
+  box.innerHTML=on?`<div class="rv" style="border:0;padding:4px 0"><span><b>Bağlı:</b> ${esc(SC.repo)}<br><span class="mut" style="font-size:13px">${syncing?'Eşitleniyor…':SC.dur&&!syncMsg?'<span style="color:var(--acc)">Eşitleme durdu: toplu kayıt silinmesi algılandı. “Şimdi eşitle”ye basıp seçim yap.</span>':syncMsg?'<span style="color:var(--acc)">'+esc(syncMsg)+'</span>':SC.last?'Son eşitleme: '+new Date(SC.last).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'Henüz eşitlenmedi'}</span></span></div><div class="inl"><button class="pri" id="syncnow">Şimdi eşitle</button><button id="syncoff">Bağlantıyı kaldır</button></div><p class="mut" style="margin:6px 0 0;font-size:13px">Uygulama açılınca, kapanırken ve değişiklikten 15 saniye sonra kendiliğinden eşitlenir. Soru fotoğrafları eşitlenmez.</p>`
   :`<label class="mut" style="display:block">Depo<input id="syrepo" value="${esc(SC.repo||localStorage.getItem('hayat-oyun-syrepo')||'vsm2763-del/Hayati-veri')}" style="width:100%" autocomplete="off"></label><label class="mut" style="display:block;margin-top:6px">Erişim anahtarı (github_pat_…)<input id="sytok" type="password" style="width:100%" autocomplete="off" placeholder="github_pat_…"></label><div class="inl" style="margin-top:6px"><button class="pri" id="syncon">Bağlan ve eşitle</button></div>${syncMsg?`<p style="color:var(--acc);margin:6px 0 0">${esc(syncMsg)}</p>`:''}`}
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.id==='syncon'){const repo=$('syrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('sytok').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Depo "kullanıcı/depo" biçiminde olmalı');return}if(tok.length<20){toast('Erişim anahtarını yapıştır');return}
@@ -2554,7 +2599,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-hsu],[da
 /* data wipe */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-bg]');if(b){try{AndroidApp.openBg(b.dataset.bg)}catch(e){}setTimeout(()=>{const x=$('ntbox');if(x){x.innerHTML='';renderNT()}},4000)}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('#wipebtn');if(!t)return;if(($('wipein').value||'').trim().toLocaleUpperCase('tr')!=='SİL'){toast('Onay için kutuya SİL yaz');return}
-  const sil=kopya=>{S=JSON.parse(JSON.stringify(DEF));S.dv=DV;S.profSeed=1;if(!kaydetS()){toast('');return}toast(kopya?'Veriler silindi. Güvenlik kopyasından geri dönebilirsin.':'Veriler silindi.');setTimeout(()=>location.reload(),900)};
+  const sil=kopya=>{if(SC.repo){SC.silOnay=1;saveSC()}S=JSON.parse(JSON.stringify(DEF));S.dv=DV;S.profSeed=1;if(!kaydetS()){toast('');return}toast(kopya?'Veriler silindi. Güvenlik kopyasından geri dönebilirsin.':'Veriler silindi.');setTimeout(()=>location.reload(),900)};
   if(takeSnap('Verileri silmeden önce'))sil(true);else modal('<h2>Güvenlik kopyası alınamadı</h2><p>Depolama alanı dolu. Şimdi silersen geri dönemezsin. Önce yukarıdan JSON dosyasını kaydet.</p>',[['Vazgeç',null],['Kopyasız sil',()=>sil(false)]])});
 /* XP areas */
 function xpAreas(){const p=xpParts();let cs=0,cn=0;CAL.forEach(e=>{if(!done(e))return;const x=evXP(e);if(STUDY.includes(e.c))cs+=x;else if(e.c==='Namaz')cn+=x});const co=Math.max(0,(p.cal||0)-cs-cn);
@@ -2755,7 +2800,7 @@ function trend(s,hd,name,ex,max,col){if(!s)return;const tot=e=>e.n.reduce((a,b)=
   s.innerHTML=g}
 const drawAyt=()=>trend($('aytchart'),$('ayth'),'AYT',[...(S.ayt||[])].sort((a,b)=>a.d<b.d?-1:1),80,'var(--m4)');
 function showTab(){setTimeout(()=>{try{renderNew()}catch(e){console.error(e)}});try{bkSched()}catch(e){}if(!$('t-'+S.tab))S.tab='ana';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);applySubs();drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
-{const a=snaps(),last=a[a.length-1],lv=(()=>{try{return localStorage.getItem('hayat-oyun-lastver')}catch(e){return null}})();
+{const a=snaps().filter(x=>!x.es),last=a[a.length-1],lv=(()=>{try{return localStorage.getItem('hayat-oyun-lastver')}catch(e){return null}})();
  if(lv!==APPV){takeSnap(lv?'Güncelleme öncesi ('+lv+' → '+APPV+')':'İlk kopya');try{localStorage.setItem('hayat-oyun-lastver',APPV)}catch(e){}}
  else if(!last||key(new Date(last.t))!==TK)takeSnap('Günlük kopya');}
 if(RECOVERED)setTimeout(()=>modal('<h2>Verilerin kurtarıldı</h2><p>Kayıtlı veriler okunamadı. '+new Date(RECOVERED).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+' tarihli otomatik kopyadan geri yüklendi.</p>',[['Tamam',null]]),800);

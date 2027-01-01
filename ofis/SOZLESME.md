@@ -47,4 +47,4 @@ Bugün kimlik doğrulama yok. Bu yüzden canlı bağlantı **salt okunurdur**: `
 
 - Kaynak `ofis/` klasöründedir. `index.html` ve `android/index.template.html` içindeki OFIS bölümleri elle değiştirilmez: `python3 ofis/derle.py`.
 - Yeni departman veya ajan: `kayit.js`. Yeni ekran: `ekran.js` içindeki `BOLUMLER`. Yeni veri: `veri.js` içindeki `OKUMA` / `YAZMA`.
-- Testler: `node --test ofis/test/veri.test.cjs`, `node ofis/test/ekran.test.cjs`, `node ofis/test/guvenlik.test.cjs` (`VERI` ile örnek veri ister; ortam değişkenleri `ortak.cjs` başında), `python3 ofis/derle.py --denetle`.
+- Testler: `node --test ofis/test/veri.test.cjs`, `node ofis/test/ekran.test.cjs`, `node ofis/test/guvenlik.test.cjs`, `node ofis/test/esitleme.test.cjs` (`VERI` ile örnek veri ister; ortam değişkenleri `ortak.cjs` başında), `python3 ofis/derle.py --denetle`.
