@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <style>
 /* Hayat sayfasının dış kabuğu: yalnız hangi alanın göründüğü ve Hayat tarafındaki alan seçici */
 html[data-alan=ofis] body{padding:0!important;background:#04070d}
-html[data-alan=ofis] body>*:not(#ofis):not(#ptr){display:none!important}
+html[data-alan=ofis] body>*:not(#ofis):not(#ptr):not(#baslangic){display:none!important}
 html:not([data-alan=ofis]) #ofis{display:none}
 html[data-alan=ofis] #ptr{--card:#122544;--g:#80b5ff;--line:#202d42;--gold:#68dad4}
 #logo,#yan .lg{cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
@@ -69,13 +69,121 @@ html[data-alan=ofis] #ptr{--card:#122544;--g:#80b5ff;--line:#202d42;--gold:#68da
 @media(max-width:359px){#logo b{display:block!important;font-size:19px}#logo>svg:first-child{display:none}}
 #alansec{position:fixed;z-index:19;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;width:min(290px,calc(100vw - 24px));box-shadow:0 18px 50px rgba(43,23,16,.28);animation:alangel .18s ease-out}
 #alansec[hidden]{display:none}#alansec button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;min-height:56px;font-weight:700}
-#alansec button small{display:block;font-weight:400;color:var(--mut);font-size:14px}#alansec button[aria-checked=true]{background:var(--soft,var(--gs));color:var(--g)}
+#alansec button small{display:block;font-weight:400;color:var(--mut);font-size:14px}#alansec [data-basla-ac]{border-top:1px solid var(--line);border-radius:0 0 12px 12px}#alansec button[aria-checked=true]{background:var(--soft,var(--gs));color:var(--g)}
 @keyframes alangel{from{opacity:0;transform:translateY(-6px)}}
 </style>
 <script>try{var _p=localStorage.getItem('hayat-oyun-active')||'p1';document.documentElement.dataset.alan=localStorage.getItem('ofis-alan'+(_p==='p1'?'':'@'+_p))==='ofis'?'ofis':'hayat'}catch(e){}</script>
 <!-- OFIS:KABUK:SON -->
+<!-- BASLANGIC:KABUK:BAS (baslangic/ klasöründen üretilir, burada düzenleme) -->
+<style>
+/* Başlangıç ekranının sayfadaki izi: açıkken arkadaki bölümler çizilmez, kapanınca ekrandan tamamen kalkar */
+#baslangic{display:none}
+html[data-basla] #baslangic,#baslangic.gidiyor{display:block;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;overflow:hidden auto;overscroll-behavior:none}
+#baslangic.gidiyor{pointer-events:none}
+html[data-basla],html[data-basla] body{background:#e7edf2!important}
+html[data-basla] body>*:not(#baslangic){display:none!important}
+</style>
+<script>
+/* Başlangıç ekranı gerekli mi? Sayfa çizilmeden önce karar verilir.
+   Yeni açılış: her zaman gösterilir. Aynı oturumda sayfa kendini yenilediyse (aşağı çekme, gün değişimi, profil geçişi, güncelleme)
+   ya da telefon uygulamayı arka planda kapattıysa kullanıcı kaldığı yerde kalır.
+   İz yalnız bu pencerede yaşar (sessionStorage, yedeği window.name); kayıtlara, yedeğe ve eşitlemeye girmez. k:1 sayfa kapandı, k:0 açık ya da arka planda. */
+(function(){var H=document.documentElement,d=null,g;
+try{d=JSON.parse(sessionStorage.getItem('hayat-oturum')||'null')}catch(e){}
+try{if(!d&&window.name.indexOf('hayat-oturum:')===0)d=JSON.parse(window.name.slice(13))}catch(e){}
+g=d?Date.now()-d.t:-1;
+if(!(g>=0&&g<(d.k?20e3:18e5)))H.setAttribute('data-basla','')})();
+</script>
+<!-- BASLANGIC:KABUK:SON -->
 </head>
 <body>
+<!-- BASLANGIC:GOVDE:BAS (baslangic/ klasöründen üretilir, burada düzenleme) -->
+<script>
+(function(){'use strict';
+const CSS_B=":host{all:initial;color:#16233b;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}\n*{box-sizing:border-box}\n#ic{--w:min(100vw - 40px,(100vh - 56px)/1.74,480px);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;background:radial-gradient(ellipse 90% 60% at 50% 60%,#dfe6ec,#e7edf2 75%);font:400 max(14px,calc(var(--w)*.038))/1.35 Inter,\"Segoe UI\",Roboto,\"Noto Sans\",system-ui,sans-serif;transition:opacity .28s ease-out}\n@supports(height:100dvh){#ic{--w:min(100vw - 40px,(100dvh - 56px)/1.74,480px)}}\nheader{text-align:center;display:flex;flex-direction:column;align-items:center}\n.logo{display:flex;align-items:center;gap:calc(var(--w)*.024);font:700 calc(var(--w)*.079)/1.1 \"Source Serif 4\",Georgia,\"Noto Serif\",serif;color:#16233b}\n.logo svg{width:calc(var(--w)*.117);height:auto;display:block}\n.sel{margin:calc(var(--w)*.066) 0 0;font-weight:600;letter-spacing:.04em;color:#38537a}\nh1{margin:calc(var(--w)*.026) 0 0;font-weight:600;font-size:calc(var(--w)*.0845);line-height:1.12;letter-spacing:-.045em}\nh1 span{display:block}\n#kart{width:var(--w);margin-top:calc(var(--w)*.076);border-radius:calc(var(--w)*.058);overflow:hidden;background:linear-gradient(#f79956 15%,#a95836 30%,#2b1826 42%,#271524 50%,#05122c 50%,#23426e 68%,#050b1f 82%);box-shadow:0 2px 6px rgba(28,45,70,.1),0 calc(var(--w)*.05) calc(var(--w)*.15) rgba(28,45,70,.2);flex:none}\nbutton{position:relative;display:block;width:100%;height:calc(var(--w)*.5285);margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}\nbutton+button{border-top:1px solid #6f7784;height:calc(var(--w)*.5285 + 1px)}\nbutton:focus{outline:none}\nbutton:focus-visible::after{content:\"\";position:absolute;top:4px;right:4px;bottom:4px;left:4px;border:3px solid #fff;border-radius:calc(var(--w)*.045);box-shadow:0 0 0 2px #16233b,inset 0 0 0 2px #16233b}\n.sahne{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .25s}\n.kat{position:absolute;top:0;left:0;width:100%;height:100%;display:block}\n.yaz{position:absolute;left:5.3%;bottom:calc(var(--w)*.037);display:block}\n.yaz b{display:block;font:700 calc(var(--w)*.0755)/1.15 \"Source Serif 4\",Georgia,\"Noto Serif\",serif;letter-spacing:-.025em;text-shadow:0 1px 10px rgba(10,8,20,.35)}\n.yaz small{display:block;margin-top:calc(var(--w)*.016);font-size:max(13.5px,calc(var(--w)*.037));color:rgba(255,255,255,.84)}\n.ok{position:absolute;right:5.2%;bottom:calc(var(--w)*.068);width:calc(var(--w)*.097);height:calc(var(--w)*.097);border-radius:50%;background:#fce2bf;color:#8a3f1e;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.2,.7,.2,1)}\nbutton+button .ok{background:#264a76;color:#cfe6ff}\n.ok svg{width:50%;height:50%;transition:transform .3s cubic-bezier(.2,.7,.2,1)}\n.tarih{margin:calc(var(--w)*.069) 0 0;color:#4d586b}\n.hata{margin:12px 0 0;max-width:var(--w);text-align:center;color:#8a2f1a;font-weight:600}.hata:empty{display:none}\n@media(hover:hover){button:hover .sahne{transform:scale(1.018)}button:hover .ok svg{transform:translateX(9%)}}\nbutton:active .sahne,button.sec .sahne{transform:scale(1.035);filter:brightness(1.08)}\nbutton:active .ok,button.sec .ok{transform:scale(1.1)}\nbutton.sec .ok svg{transform:translateX(14%)}\n#perde{position:fixed;top:0;left:0;right:0;bottom:0;opacity:0;visibility:hidden;pointer-events:none}\n#perde.ac{visibility:visible;opacity:1;clip-path:inset(0 0 0 0 round 0)!important;transition:opacity .2s ease-out,clip-path .38s cubic-bezier(.4,0,.15,1)}\n:host(.gidiyor) #ic{opacity:0;background:none;transition:none}\n:host(.gidiyor) #perde{opacity:0;transition:opacity .28s ease-out}\n@keyframes parla{0%,100%{opacity:.95}50%{opacity:.38}}\n@keyframes suz{0%{transform:translate(0,0)}50%{transform:translate(-70%,-60%)}100%{transform:translate(-165%,-25%)}}\n@keyframes suz2{0%{transform:translate(0,0)}50%{transform:translate(110%,-70%)}100%{transform:translate(240%,-30%)}}\n@keyframes kanat{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.74)}}\n@keyframes dalga{0%,100%{transform:translateX(-.35%);opacity:.95}50%{transform:translateX(.45%);opacity:.62}}\n.yildiz{fill:#e9eef6;opacity:.9;animation:parla 6s ease-in-out infinite}.y1{animation-duration:8.5s;animation-delay:-3s}.y2{animation-duration:11s;animation-delay:-7s}\n.pir{animation:dalga 7s ease-in-out infinite}.p1{animation-duration:9s;animation-delay:-5s}\n.kus{position:absolute;display:block;animation:suz 46s ease-in-out infinite alternate}\n.kus svg{display:block;width:100%;height:auto;overflow:visible;animation:kanat 3.6s ease-in-out infinite}\n.k1{animation-name:suz2;animation-duration:58s}.k1 svg{animation-duration:3.1s;animation-delay:-.4s}.k2{animation-duration:64s}.k2 svg{animation-duration:4.2s}\n#ic.dur .kat,#ic.dur .kus,#ic.dur .kus svg{animation-play-state:paused}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button .sahne,button .ok,button .ok svg{transform:none!important}.kus{transform:none}}\n@media(max-height:520px) and (min-aspect-ratio:13/10){#ic{--w:min((100vh - 28px)/1.07,52vw);display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto 1fr;justify-content:center;align-items:center;column-gap:6vw;padding:14px 20px;font-size:14px}\nheader{grid-row:2;grid-column:1}#kart{grid-row:1/5;grid-column:2;margin:0}.tarih{grid-row:3;grid-column:1;text-align:center}.hata{grid-row:4;grid-column:1;align-self:start}h1{font-size:max(22px,calc(var(--w)*.0845))}.logo{font-size:max(22px,calc(var(--w)*.079))}}";
+/* ===== manzara: iki sahne aynı çizimden, iki ayrı renk takımıyla üretilir. Hazır görsel kullanılmaz ===== */
+const RENK={
+  gun:{gok:['#f79956 0','#f9a560 .09','#fbb36b .2','#e8af6e .31','#d3a76f .42','#b0966f .56'],isik:['#f9f0c8 0','#ebe2b9 .45','#b8ac8d 1'],hale:'#ffdf9f',x:1113,uzak:['#c68550','#82533d'],dag:['#ab5837','#70392c'],kar:['#ece0b2','#c9bb91'],yakin:['#7b3528','#592723'],su:['#927152 0','#8b6a4f .04','#62483e .47','#4c3434 .71','#301e28 1'],kiyi:['#461f2f','#331826'],on:['#301b2a','#261422'],agac:['#33202e','#291723'],kus:'#56243a',pirilti:'#a08b74'},
+  gece:{gok:['#05122c 0','#0b1f41 .09','#173158 .2','#1f4070 .33','#2a4c77 .42','#3c5871 .54'],isik:['#d3e7f8 0','#bccfdf .5','#8f9eab 1'],hale:'#a9c3dd',x:473,uzak:['#4a6c9c','#2b4367'],dag:['#234474','#15294c'],kar:['#82a7bb','#64869a'],yakin:['#0e2547','#09182f'],su:['#182e52 0','#122442 .2','#0a152d .67','#040b1e 1'],kiyi:['#061229','#040c20'],on:['#050b1f','#030717'],agac:['#050b1f','#03081a'],kus:'#071531',pirilti:'#8496ab'}};
+const YILDIZ=[[30,201,4],[19,308,3],[147,121,2],[189,73,2.4],[158,177,3],[168,187,4],[179,153,1.5],[209,149,4],[327,100,2.4],[338,94,3],[348,42,4],[389,125,4],[369,173,2],[517,38,3],[559,52,3],[538,135,1.5],[569,128,4],[580,160,1.5],[697,11,3],[728,87,2.4],[770,52,2],[739,146,3.2],[749,160,4],[760,128,1.6],[707,204,4],[718,353,1.5],[887,142,4],[939,125,1.6],[929,218,4],[898,229,1.6],[908,270,2.5],[919,266,3],[950,357,2],[1067,107,4],[1088,111,2],[1078,131,1.5],[1098,45,3.2],[1140,73,3],[1119,149,1.5],[1109,305,3.6],[1130,318,2.2],[1258,63,1.6],[1289,49,4],[1278,222,3],[1299,201,1.6],[1438,21,1.6],[1458,56,3],[1469,191,4],[1448,246,2.4]];
+/* ışığın suya düşen çizgileri: [merkezden uzaklık, y, uzunluk] */
+const PIRILTI=[[-104,535,42],[-68,545,88],[-168,555,132],[-20,566,178],[-189,576,52],[-28,587,97],[-151,597,142],[-89,607,118],[-80,618,62],[-158,629,90],[-189,649,148],[-23,660,76],[-163,670,118],[-74,681,163],[-95,691,208],[-144,702,82],[-32,712,126],[-187,722,172],[-17,733,48],[-172,743,92],[-61,754,140]];
+const agac=(x,y,h)=>{const g=h*.27,k=(a,b)=>`${(x+a*g).toFixed(1)} ${(y+b*h).toFixed(1)}`;return`M${k(0,0)}L${k(.62,.42)} ${k(.36,.41)} ${k(.84,.72)} ${k(.5,.71)} ${k(1,1)} ${k(-1,1)} ${k(-.5,.71)} ${k(-.84,.72)} ${k(-.36,.41)} ${k(-.62,.42)}Z`};
+const kat=(ic,c='')=>`<svg class="kat ${c}" viewBox="0 0 1575 840" preserveAspectRatio="none" aria-hidden="true" focusable="false">${ic}</svg>`;
+const kus=(x,y,g,c,r)=>`<span class="kus ${c}" style="left:${x/15.75}%;top:${y/8.4}%;width:${g/15.75}%"><svg viewBox="0 0 94 34" aria-hidden="true" focusable="false"><path d="M2 16C17 9 36 12 49 30C58 15 75 5 92 3" fill="none" stroke="${r}" stroke-width="6.500"/></svg></span>`;
+function sahne(ad){const R=RENK[ad],gece=ad==='gece',u='b-'+ad+'-',
+  gr=(id,d,y2=1)=>`<linearGradient id="${u+id}" x1="0" y1="0" x2="0" y2="${y2}">${d.map((s,i)=>{const[r,o]=s.split(' ');return`<stop offset="${o||i/(d.length-1)}" stop-color="${r}"/>`}).join('')}</linearGradient>`,f=id=>`fill="url(#${u+id})"`;
+  const yildiz=n=>kat(YILDIZ.filter((_,i)=>i%3===n).map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join(''),'yildiz y'+n);
+  const pir=n=>kat(PIRILTI.filter((_,i)=>i%2===n).map(([a,y,w])=>`<path d="M${R.x+a} ${y}h${w}" opacity="${(.62-(y-535)/480).toFixed(2)}"/>`).join(''),'pir p'+n).replace('<svg',`<svg stroke="${R.pirilti}" stroke-width="5.500"`);
+  return kat(`<defs>${gr('gok',R.gok)}${gr('isik',R.isik)}${gr('su',R.su)}</defs><rect width="1575" height="840" ${f('gok')}/>${gece?'':`<g fill="${R.hale}"><circle cx="${R.x}" cy="298" r="218" opacity=".17"/><circle cx="${R.x}" cy="298" r="169" opacity=".2"/></g>`}`)
+  +(gece?yildiz(0)+yildiz(1)+yildiz(2):'')
+  +kat(`<defs>${gr('uzak',R.uzak)}${gr('dag',R.dag)}${gr('kar',R.kar)}${gr('yakin',R.yakin)}</defs>${gece?`<g fill="${R.hale}"><circle cx="${R.x}" cy="302" r="218" opacity=".2"/><circle cx="${R.x}" cy="302" r="169" opacity=".19"/></g>`:''}<circle cx="${R.x}" cy="${gece?302:298}" r="121" ${f('isik')}/>
+<path d="M0 338 165 295 300 366 440 420 565 372 711 417 833 354 976 434 1257 254 1387 312 1575 390V540H0Z" ${f('uzak')}/>
+<path d="M90 437 242 378 270 347 389 224 492 323 616 444 767 514 1030 424 1118 437 1445 285 1575 267V540H90Z" ${f('dag')}/>
+<path d="M389 224 492 323 422 295 402 320 374 281 339 326 332 309 268 348Z" ${f('kar')}/>
+<path d="M0 349C160 458 350 522 720 522L1060 511 1575 359V540H0Z" ${f('yakin')}/><rect y="524" width="1575" height="316" ${f('su')}/>`)
+  +pir(0)+pir(1)
+  +kat(`<defs>${gr('kiyi',R.kiyi)}${gr('on',R.on)}${gr('agac',R.agac)}</defs><path d="M0 424C190 512 400 566 705 591L340 656 0 700Z" ${f('kiyi')}/><path d="M1005 636C1250 612 1430 540 1575 441V720L1360 681Z" ${f('kiyi')}/>
+<path d="${agac(120,448,152)}${agac(-2,372,212)}${agac(1393,506,150)}${agac(1518,389,232)}${agac(1268,624,96)}" ${f('agac')}/>
+<path d="M0 572C130 580 270 602 372 652 560 718 590 790 720 818 860 846 1010 822 1150 782 1290 740 1400 690 1575 590V840H0Z" ${f('on')}/>`)
+  +(gece?kus(268,238,94,'k0',R.kus)+kus(358,196,66,'k1',R.kus)+kus(1150,200,88,'k2',R.kus):kus(265,236,95,'k0',R.kus)+kus(356,193,67,'k1',R.kus)+kus(1152,196,88,'k2',R.kus))}
+/* ===== başlangıç ekranı ===== */
+const H=document.documentElement,AD='hayat-oturum',acikMi=()=>H.hasAttribute('data-basla'),az=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const AYLAR='Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' '),GUNLER='Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi'.split(' ');
+const selam=s=>s<5?'İyi geceler':s<12?'Günaydın':s<18?'İyi günler':s<22?'İyi akşamlar':'İyi geceler',tarih=d=>d.getDate()+' '+AYLAR[d.getMonth()]+' '+GUNLER[d.getDay()];
+const ev=document.createElement('div');ev.id='baslangic';const golge=ev.attachShadow({mode:'open'}),$=id=>golge.getElementById(id);document.body.prepend(ev);
+const OK='<span class="ok"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.800" aria-hidden="true" focusable="false"><path d="M2 20h35M21 4l16 16-16 16"/></svg></span>';
+let hazir=false,secim=null,gecis=false,sayac=0,uyku=0,kapandi=false;
+
+function zaman(){const d=new Date(),y=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};y('sel',selam(d.getHours()));y('tar',tarih(d))}
+/* bir dakika dokunulmazsa manzara durur, pil harcamaz; dokununca sürer */
+function uyan(){clearTimeout(uyku);const i=$('ic');if(!i)return;i.classList.remove('dur');uyku=setTimeout(()=>{const i=$('ic');if(i)i.classList.add('dur')},6e4)}
+function ciz(){golge.innerHTML=`<style>${CSS_B}</style><div id="ic"><header><div class="logo"><svg viewBox="0 0 101 47" aria-hidden="true" focusable="false"><circle cx="71" cy="17" r="16" fill="#f7ae50"/><path d="M0 46 27 22l12 9L59 9l14 14 7-4 21 27-24-18-7 5-10-8-21 20-13-8Z" fill="#16233b"/></svg>Hayat</div><p class="sel" id="sel"></p><h1><span>Bugün nereye </span><span>gitmek istiyorsun?</span></h1></header>
+<div id="kart"><button type="button" data-a="hayat"><span class="sahne">${sahne('gun')}</span><span class="yaz"><b>YKS &amp; Hayat</b><small>Dersler ve günlük yaşam</small></span>${OK}</button><button type="button" data-a="ofis"><span class="sahne">${sahne('gece')}</span><span class="yaz"><b>Ofis</b><small>YouTube ve içerik ekibi</small></span>${OK}</button></div><p class="tarih" id="tar"></p><p class="hata" id="hata" role="alert"></p></div><div id="perde"></div>`;
+  zaman();clearInterval(sayac);sayac=setInterval(zaman,2e4);uyan()}
+function birak(){clearInterval(sayac);clearTimeout(uyku);golge.innerHTML='';ev.classList.remove('gidiyor');gecis=false;secim=null}
+
+/* Telefonun geri tuşu önce #modal'a, sonra #tabs içindeki seçili düğmeye bakar. Bu ekran açıkken ikisi de arkadaki sayfaya dokunmamalı, uygulama kapanmalı. */
+const geriB=document.createElement('button');geriB.hidden=true;geriB.tabIndex=-1;geriB.dataset.t='ana';geriB.className='on';
+new MutationObserver(()=>{if(acikMi()&&!geriB.classList.contains('on'))geriB.classList.add('on')}).observe(geriB,{attributes:true,attributeFilter:['class']});
+let modalGoz=null;
+function arka(ac){const t=document.getElementById('tabs'),m=document.getElementById('modal');
+  if(ac){if(t)t.prepend(geriB);if(m&&!modalGoz){const g=()=>{if(acikMi()&&m.classList.contains('on'))m.classList.remove('on')};g();modalGoz=new MutationObserver(g);modalGoz.observe(m,{attributes:true,attributeFilter:['class']})}}
+  else{geriB.remove();if(modalGoz){modalGoz.disconnect();modalGoz=null}/* bekleyen pencere varsa bölüm açılınca görünür */if(m&&window.__hayatPencere&&window.__hayatPencere())m.classList.add('on')}}
+
+/* ---- oturum izi: oturum.js okur ---- */
+function iz(k){const v=JSON.stringify({t:Date.now(),k});try{sessionStorage.setItem(AD,v)}catch(e){}try{window.name=AD+':'+v}catch(e){}}
+function izSil(){try{sessionStorage.removeItem(AD)}catch(e){}try{if(window.name.indexOf(AD)===0)window.name=''}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kapandi=false;if(acikMi()){if(!document.hidden){zaman();uyan()}}else if(!kapandi)iz(0)});
+addEventListener('pagehide',()=>{kapandi=true;if(!acikMi())iz(1)});
+addEventListener('pageshow',e=>{if(e.persisted){kapandi=false;if(!acikMi())iz(0)}});
+addEventListener('appresume',()=>{if(acikMi()){zaman();uyan()}});
+
+/* ---- seçim ---- */
+function gir(a){if(gecis)return;const b=golge.querySelector(`[data-a=${a}]`);if(!b)return;
+  golge.querySelectorAll('.sec').forEach(x=>x.classList.remove('sec'));b.classList.add('sec');
+  if(!hazir){secim=a;return}
+  if(a==='ofis'&&!window.__ofisAlan){b.classList.remove('sec');$('hata').textContent='Ofis şu an açılamadı. YKS & Hayat bölümü çalışıyor.';return}
+  gecis=true;if(az()){uygula(a);birak();return}
+  const r=b.getBoundingClientRect(),p=$('perde'),o=document.getElementById('ofis');
+  p.style.background=a==='ofis'?(o&&o.dataset.tema==='acik'?'#f2f7ff':'#04070d'):getComputedStyle(H).getPropertyValue('--bg')||'#fef8f0';
+  p.style.clipPath=`inset(${r.top}px ${innerWidth-r.right}px ${Math.max(0,innerHeight-r.bottom)}px ${r.left}px round 20px)`;void p.offsetWidth;p.classList.add('ac');
+  setTimeout(()=>{ev.classList.add('gidiyor');uygula(a);setTimeout(birak,320)},390)}
+function uygula(a){H.removeAttribute('data-basla');arka(false);iz(0);
+  try{if(window.__ofisAlan)window.__ofisAlan(a);else if(window.__hayatGoster)window.__hayatGoster()}catch(e){console.error(e)}}
+golge.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)gir(b.dataset.a)});
+golge.addEventListener('pointerdown',uyan,{passive:true});
+/* aşağı çekip yenileme bu ekranda çalışmaz */
+ev.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+
+window.__baslangic={
+  ac(){if(acikMi()||gecis)return;izSil();H.setAttribute('data-basla','');ciz();arka(true);ev.scrollTop=0;document.title='HAYAT';const b=golge.querySelector('button');if(b)b.focus({preventScroll:true})},
+  hazir(){if(hazir)return;hazir=true;if(!acikMi()){iz(0);return}arka(true);document.title='HAYAT';if(secim){const a=secim;secim=null;gir(a)}}};
+if(acikMi())ciz();
+})();
+</script>
+<script>if(!window.__baslangic)document.documentElement.removeAttribute('data-basla')</script>
+<!-- BASLANGIC:GOVDE:SON -->
 <div class="wrap">
 <noscript><div class="card" style="background:#ff7a1a;color:#fff;font-weight:600">Bu görüntüleyici uygulamayı çalıştıramıyor. Dosyayı tarayıcıyla aç: Dosyalar uygulamasında dosyaya basılı tut → "Birlikte aç" → Tarayıcı (Huawei Browser), Firefox veya Chrome.</div></noscript>
 
@@ -1036,7 +1144,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='11.1';
+const APPV='11.2';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -2865,7 +2973,7 @@ try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)&&'ser
 const reNew=()=>{if(key(new Date())!==TK)yenile()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)reNew()});window.addEventListener('appresume',reNew);
 if(window.AndroidApp){document.querySelectorAll('#ayarlar h3').forEach(h=>{if(h.textContent==='Ana ekrana ekle'){h.style.display='none';if(h.nextElementSibling)h.nextElementSibling.style.display='none'}})}
 showTab();render();dailyLogin();checkMS();if(S.timer)openTimer();
-window.__hayatGoster=()=>{showTab();render()};/* Ofis'ten dönünce grafikler yeniden çizilsin */
+window.__hayatGoster=()=>{showTab();render()};window.__hayatPencere=()=>mq.length;/* Ofis'ten dönünce grafikler yeniden çizilsin */
 }
 </script>
 <!-- PARAGRAF:STIL:BAS (paragraf/ klasöründen üretilir, burada düzenleme) -->
@@ -4970,8 +5078,8 @@ async function okuAc(b,arg,baslik,f){ac(`<h2>${kacis(baslik)}</h2><div class="be
 
 /* --- düğmeler --- */
 const ISLEM={
-  kapat:()=>kutu.close(),git:s=>git(s),hayat:()=>alanSec('hayat'),yenile:()=>goster(false,true),
-  alanlar:()=>ac(`<h2>Çalışma alanı</h2>${satir('ev','Hayat','YKS, kişisel gelişim ve günlük yaşam','hayat')}${satir('video','Ofis','YouTube araştırma ve içerik ekibi','kapat','Açık')}`),
+  kapat:()=>kutu.close(),git:s=>git(s),hayat:()=>alanSec('hayat'),basla:()=>basaDon(),yenile:()=>goster(false,true),
+  alanlar:()=>ac(`<h2>Çalışma alanı</h2>${satir('ev','Hayat','YKS, kişisel gelişim ve günlük yaşam','hayat')}${satir('video','Ofis','YouTube araştırma ve içerik ekibi','kapat','Açık')}${satir('sahne','Başlangıç ekranı','Bölüm seçimine dön','basla')}`),
   diger:()=>ac(`<h2>Diğer bölümler</h2>${BOLUMLER.filter(b=>b.genis).map(b=>satir(b.simge,b.ad,{raporlar:'Günlük, haftalık ve gönderim',performans:'Token, kota ve süreler',ayarlar:'Görünüm, bağlantı ve yedek'}[b.id]||'','git:'+b.id)).join('')}<div class="dug">${kapat}</div>`),
   kaynak:()=>ac(`<h2>Veri kaynağı</h2><p>${{yok:'Araştırma sistemi bağlı değil. Bu yüzden ölçüm ve fikir görünmüyor.',demo:'Örnek veri açık. Gördüklerin gerçek ölçüm değil.',canli:'Adres: '+kacis(VERI.k.adres)}[VERI.tur]}</p>${VERI.tur==='canli'&&VERI.bak('durum').d==='hata'?`<p class="hatam">${kacis(VERI.bak('durum').m)}</p>`:''}<div class="dug">${dugme('demo:'+(VERI.tur==='demo'?0:1),VERI.tur==='demo'?'Örnek veriyi kapat':'Örnek veriyi göster',0)}${VERI.tur==='canli'?dugme('tekrar','Yeniden dene'):''}${dugme('git:ayarlar','Bağlantı ayarı')}${kapat}</div>`),
   tekrar:()=>{kutu.close();goster(false,true)},
@@ -5017,23 +5125,27 @@ golge.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.dat
 golge.addEventListener('touchstart',e=>{if(kutu.open||e.target.closest('input,textarea,select'))e.stopPropagation()},{passive:true});
 
 /* ===== çalışma alanı geçişi ===== */
-const H=document.documentElement,acik=()=>H.dataset.alan==='ofis',meta=document.querySelector('meta[name=theme-color]');
+const H=document.documentElement,acik=()=>H.dataset.alan==='ofis',baslada=()=>H.hasAttribute('data-basla'),BAS_RENK='#e7edf2',meta=document.querySelector('meta[name=theme-color]');
 let hayatRenk=meta?meta.content:'',yer={hayat:0,ofis:0};
-function temaRengi(){if(!meta||!acik())return;const r=VERI.k.tema==='acik'?'#f2f7ff':'#04070d';if(meta.content!==r)meta.content=r}
-if(meta)new MutationObserver(()=>{if(!acik())hayatRenk=meta.content;else if(!['#f2f7ff','#04070d'].includes(meta.content)){hayatRenk=meta.content;temaRengi()}}).observe(meta,{attributes:true,attributeFilter:['content']});
+function temaRengi(){if(!meta||!acik()||baslada())return;const r=VERI.k.tema==='acik'?'#f2f7ff':'#04070d';if(meta.content!==r)meta.content=r}
+if(meta)new MutationObserver(()=>{if(baslada()){if(meta.content!==BAS_RENK){if(!['#f2f7ff','#04070d'].includes(meta.content))hayatRenk=meta.content;meta.content=BAS_RENK}}else if(!acik())hayatRenk=meta.content;else if(!['#f2f7ff','#04070d'].includes(meta.content)){hayatRenk=meta.content;temaRengi()}}).observe(meta,{attributes:true,attributeFilter:['content']});
 /* Telefonun geri tuşu #tabs içindeki seçili düğmeye bakar; Ofis açıkken bu gizli düğme onu buraya yönlendirir. */
 const geriB=document.createElement('button');geriB.hidden=true;geriB.tabIndex=-1;geriB.dataset.t='ofis';geriB.className='on';
 function geriKur(){const t=document.getElementById('tabs');if(!t)return;if(acik()){geriB.classList.add('on');if(t.firstChild!==geriB)t.prepend(geriB)}else geriB.remove()}
 new MutationObserver(()=>{if(acik()&&!geriB.classList.contains('on'))geriB.classList.add('on')}).observe(geriB,{attributes:true,attributeFilter:['class']});
 addEventListener('click',e=>{if(!acik()||!e.target.closest||!e.target.closest('#tabs'))return;e.stopImmediatePropagation();e.preventDefault();if(kutu.open)kutu.close();else if(sayfa!=='bugun')git('bugun');else alanSec('hayat')},true);
-function alanSec(a){if(a===(acik()?'ofis':'hayat'))return;yer[acik()?'ofis':'hayat']=scrollY;if(kutu.open)kutu.close();menu.hidden=true;
-  H.dataset.alan=a;let hatirla=true;try{localStorage.setItem(ALAN,a)}catch(e){hatirla=false}geriKur();
+/* bastan: başlangıç ekranından giriliyor; alan aynı kalsa da yeniden çizilir */
+function alanSec(a,bastan){const ayniAlan=a===(acik()?'ofis':'hayat');if(ayniAlan&&!bastan)return;if(!bastan)yer[acik()?'ofis':'hayat']=scrollY;if(kutu.open)kutu.close();menu.hidden=true;
+  H.dataset.alan=a;let hatirla=true;if(!ayniAlan)try{localStorage.setItem(ALAN,a)}catch(e){hatirla=false}geriKur();
   if(a==='ofis'){document.title='HAYAT · Ofis';goster(true);if(!hatirla)bildir('Alan seçimi kaydedilemedi, depolama alanı dolu olabilir')}
   else{document.title='HAYAT';if(meta)meta.content=hayatRenk;try{if(window.__hayatGoster)window.__hayatGoster()}catch(e){console.error(e)}}
-  scrollTo(0,yer[a])}
+  scrollTo(0,yer[a]);if(a==='ofis')bozukSoyle()}
+/* iki bölümden de başlangıç ekranına dönüş */
+function basaDon(){if(!window.__baslangic)return;yer[acik()?'ofis':'hayat']=scrollY;if(kutu.open)kutu.close();menuKapat();window.__baslangic.ac();if(meta)meta.content=BAS_RENK}
+window.__ofisAlan=a=>alanSec(a,true);
 /* Hayat tarafındaki seçici: mevcut logo ve ad, yanına küçük bir ok */
 const menu=document.createElement('div');menu.id='alansec';menu.hidden=true;menu.setAttribute('role','menu');
-menu.innerHTML='<button role="menuitemradio" aria-checked="true" data-alana="hayat">Hayat<small>YKS, kişisel gelişim ve günlük yaşam</small></button><button role="menuitemradio" aria-checked="false" data-alana="ofis">Ofis<small>YouTube araştırma ve içerik ekibi</small></button>';
+menu.innerHTML='<button role="menuitemradio" aria-checked="true" data-alana="hayat">Hayat<small>YKS, kişisel gelişim ve günlük yaşam</small></button><button role="menuitemradio" aria-checked="false" data-alana="ofis">Ofis<small>YouTube araştırma ve içerik ekibi</small></button><button role="menuitem" data-basla-ac>Başlangıç ekranı<small>Bölüm seçimine dön</small></button>';
 document.body.appendChild(menu);
 const OK_H='<svg class="alanok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 let acan=null;
@@ -5041,19 +5153,24 @@ function seciciKur(){for(const e of [document.getElementById('logo'),document.qu
 function menuAc(e){acan=e;const r=e.getBoundingClientRect();menu.hidden=false;e.setAttribute('aria-expanded','true');menu.style.left=Math.max(12,Math.min(r.left,innerWidth-menu.offsetWidth-12))+'px';menu.style.top=r.bottom+6+'px';menu.querySelector('button').focus()}
 function menuKapat(o){if(menu.hidden)return;menu.hidden=true;if(acan){acan.setAttribute('aria-expanded','false');if(o)acan.focus()}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#logo,#yan .lg'),m=e.target.closest&&e.target.closest('[data-alana]');
-  if(m){menuKapat(true);alanSec(m.dataset.alana)}else if(t)menu.hidden?menuAc(t):menuKapat(true);else menuKapat()});
-document.addEventListener('keydown',e=>{if(!menu.hidden){if(e.key==='Escape')menuKapat(true);else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const b=[...menu.querySelectorAll('button')];b[(b.indexOf(document.activeElement)+1)%2].focus()}}
+  if(e.target.closest&&e.target.closest('[data-basla-ac]'))basaDon();else if(m){menuKapat(true);alanSec(m.dataset.alana)}else if(t)menu.hidden?menuAc(t):menuKapat(true);else menuKapat()});
+document.addEventListener('keydown',e=>{if(!menu.hidden){if(e.key==='Escape')menuKapat(true);else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const b=[...menu.querySelectorAll('button')];b[(b.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus()}}
   else if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#logo,#yan .lg')){e.preventDefault();menuAc(e.target)}});
 seciciKur();geriKur();
-if(acik()){document.title='HAYAT · Ofis';goster(true)}
+if(baslada()){if(meta)meta.content=BAS_RENK}else if(acik()){document.title='HAYAT · Ofis';goster(true)}
 /* kaydedilemeyen Ofis değişikliği varken sayfa sessizce kapanmaz; Hayat'ın kendiliğinden yenilemesi de buna bakar */
 window.__ofisBekleyen=()=>VERI.bekleyen&&!VERI.tekrarDene();
 addEventListener('beforeunload',e=>{if(VERI.bekleyen&&!VERI.tekrarDene()){e.preventDefault();e.returnValue=''}});
-if(VERI.bozuk&&acik())bildir('Ofis kaydının bir kısmı okunamadı, özgün hali saklandı');
+let bozukDe=!!VERI.bozuk&&acik();
+function bozukSoyle(){if(bozukDe&&acik()&&!baslada()){bozukDe=false;bildir('Ofis kaydının bir kısmı okunamadı, özgün hali saklandı')}}
+bozukSoyle();
 window.__ofisHazir=true;
 })();
 </script>
 <script>if(!window.__ofisHazir){document.documentElement.dataset.alan='hayat';var _o=document.getElementById('ofis');if(_o)_o.remove()}</script>
 <!-- OFIS:GOVDE:SON -->
+<!-- BASLANGIC:HAZIR:BAS (baslangic/ klasöründen üretilir, burada düzenleme) -->
+<script>if(window.__baslangic)window.__baslangic.hazir()</script>
+<!-- BASLANGIC:HAZIR:SON -->
 </body>
 </html>

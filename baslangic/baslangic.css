@@ -1,0 +1,52 @@
+:host{all:initial;color:#16233b;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
+*{box-sizing:border-box}
+/* --w kartın genişliği; bütün ölçüler ondan türer, ekran taşmaz, geniş ekranda büyümez */
+#ic{--w:min(100vw - 40px,(100vh - 56px)/1.74,480px);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;background:radial-gradient(ellipse 90% 60% at 50% 60%,#dfe6ec,#e7edf2 75%);font:400 max(14px,calc(var(--w)*.038))/1.35 Inter,"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;transition:opacity .28s ease-out}
+@supports(height:100dvh){#ic{--w:min(100vw - 40px,(100dvh - 56px)/1.74,480px)}}
+header{text-align:center;display:flex;flex-direction:column;align-items:center}
+.logo{display:flex;align-items:center;gap:calc(var(--w)*.024);font:700 calc(var(--w)*.079)/1.1 "Source Serif 4",Georgia,"Noto Serif",serif;color:#16233b}
+.logo svg{width:calc(var(--w)*.117);height:auto;display:block}
+.sel{margin:calc(var(--w)*.066) 0 0;font-weight:600;letter-spacing:.04em;color:#38537a}
+h1{margin:calc(var(--w)*.026) 0 0;font-weight:600;font-size:calc(var(--w)*.0845);line-height:1.12;letter-spacing:-.045em}
+h1 span{display:block}
+#kart{width:var(--w);margin-top:calc(var(--w)*.076);border-radius:calc(var(--w)*.058);overflow:hidden;background:linear-gradient(#f79956 15%,#a95836 30%,#2b1826 42%,#271524 50%,#05122c 50%,#23426e 68%,#050b1f 82%);box-shadow:0 2px 6px rgba(28,45,70,.1),0 calc(var(--w)*.05) calc(var(--w)*.15) rgba(28,45,70,.2);flex:none}
+button{position:relative;display:block;width:100%;height:calc(var(--w)*.5285);margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button+button{border-top:1px solid #6f7784;height:calc(var(--w)*.5285 + 1px)}
+button:focus{outline:none}
+button:focus-visible::after{content:"";position:absolute;top:4px;right:4px;bottom:4px;left:4px;border:3px solid #fff;border-radius:calc(var(--w)*.045);box-shadow:0 0 0 2px #16233b,inset 0 0 0 2px #16233b}
+.sahne{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .25s}
+.kat{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.yaz{position:absolute;left:5.3%;bottom:calc(var(--w)*.037);display:block}
+.yaz b{display:block;font:700 calc(var(--w)*.0755)/1.15 "Source Serif 4",Georgia,"Noto Serif",serif;letter-spacing:-.025em;text-shadow:0 1px 10px rgba(10,8,20,.35)}
+.yaz small{display:block;margin-top:calc(var(--w)*.016);font-size:max(13.5px,calc(var(--w)*.037));color:rgba(255,255,255,.84)}
+.ok{position:absolute;right:5.2%;bottom:calc(var(--w)*.068);width:calc(var(--w)*.097);height:calc(var(--w)*.097);border-radius:50%;background:#fce2bf;color:#8a3f1e;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+button+button .ok{background:#264a76;color:#cfe6ff}
+.ok svg{width:50%;height:50%;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.tarih{margin:calc(var(--w)*.069) 0 0;color:#4d586b}
+.hata{margin:12px 0 0;max-width:var(--w);text-align:center;color:#8a2f1a;font-weight:600}.hata:empty{display:none}
+/* dokunma tepkisi */
+@media(hover:hover){button:hover .sahne{transform:scale(1.018)}button:hover .ok svg{transform:translateX(9%)}}
+button:active .sahne,button.sec .sahne{transform:scale(1.035);filter:brightness(1.08)}
+button:active .ok,button.sec .ok{transform:scale(1.1)}
+button.sec .ok svg{transform:translateX(14%)}
+/* seçilen bölüme geçiş: perde seçilen manzaradan bütün ekrana açılır, sonra uygulamaya karışır */
+#perde{position:fixed;top:0;left:0;right:0;bottom:0;opacity:0;visibility:hidden;pointer-events:none}
+#perde.ac{visibility:visible;opacity:1;clip-path:inset(0 0 0 0 round 0)!important;transition:opacity .2s ease-out,clip-path .38s cubic-bezier(.4,0,.15,1)}
+:host(.gidiyor) #ic{opacity:0;background:none;transition:none}
+:host(.gidiyor) #perde{opacity:0;transition:opacity .28s ease-out}
+/* ağır hareketler: yalnız opacity ve transform, ekran kartında çalışır */
+@keyframes parla{0%,100%{opacity:.95}50%{opacity:.38}}
+@keyframes suz{0%{transform:translate(0,0)}50%{transform:translate(-70%,-60%)}100%{transform:translate(-165%,-25%)}}
+@keyframes suz2{0%{transform:translate(0,0)}50%{transform:translate(110%,-70%)}100%{transform:translate(240%,-30%)}}
+@keyframes kanat{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.74)}}
+@keyframes dalga{0%,100%{transform:translateX(-.35%);opacity:.95}50%{transform:translateX(.45%);opacity:.62}}
+.yildiz{fill:#e9eef6;opacity:.9;animation:parla 6s ease-in-out infinite}.y1{animation-duration:8.5s;animation-delay:-3s}.y2{animation-duration:11s;animation-delay:-7s}
+.pir{animation:dalga 7s ease-in-out infinite}.p1{animation-duration:9s;animation-delay:-5s}
+.kus{position:absolute;display:block;animation:suz 46s ease-in-out infinite alternate}
+.kus svg{display:block;width:100%;height:auto;overflow:visible;animation:kanat 3.6s ease-in-out infinite}
+.k1{animation-name:suz2;animation-duration:58s}.k1 svg{animation-duration:3.1s;animation-delay:-.4s}.k2{animation-duration:64s}.k2 svg{animation-duration:4.2s}
+#ic.dur .kat,#ic.dur .kus,#ic.dur .kus svg{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button .sahne,button .ok,button .ok svg{transform:none!important}.kus{transform:none}}
+/* yatay telefon: başlık solda, kart sağda */
+@media(max-height:520px) and (min-aspect-ratio:13/10){#ic{--w:min((100vh - 28px)/1.07,52vw);display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto 1fr;justify-content:center;align-items:center;column-gap:6vw;padding:14px 20px;font-size:14px}
+ header{grid-row:2;grid-column:1}#kart{grid-row:1/5;grid-column:2;margin:0}.tarih{grid-row:3;grid-column:1;text-align:center}.hata{grid-row:4;grid-column:1;align-self:start}h1{font-size:max(22px,calc(var(--w)*.0845))}.logo{font-size:max(22px,calc(var(--w)*.079))}}

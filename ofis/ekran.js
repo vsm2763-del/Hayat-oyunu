@@ -191,8 +191,8 @@ async function okuAc(b,arg,baslik,f){ac(`<h2>${kacis(baslik)}</h2><div class="be
 
 /* --- düğmeler --- */
 const ISLEM={
-  kapat:()=>kutu.close(),git:s=>git(s),hayat:()=>alanSec('hayat'),yenile:()=>goster(false,true),
-  alanlar:()=>ac(`<h2>Çalışma alanı</h2>${satir('ev','Hayat','YKS, kişisel gelişim ve günlük yaşam','hayat')}${satir('video','Ofis','YouTube araştırma ve içerik ekibi','kapat','Açık')}`),
+  kapat:()=>kutu.close(),git:s=>git(s),hayat:()=>alanSec('hayat'),basla:()=>basaDon(),yenile:()=>goster(false,true),
+  alanlar:()=>ac(`<h2>Çalışma alanı</h2>${satir('ev','Hayat','YKS, kişisel gelişim ve günlük yaşam','hayat')}${satir('video','Ofis','YouTube araştırma ve içerik ekibi','kapat','Açık')}${satir('sahne','Başlangıç ekranı','Bölüm seçimine dön','basla')}`),
   diger:()=>ac(`<h2>Diğer bölümler</h2>${BOLUMLER.filter(b=>b.genis).map(b=>satir(b.simge,b.ad,{raporlar:'Günlük, haftalık ve gönderim',performans:'Token, kota ve süreler',ayarlar:'Görünüm, bağlantı ve yedek'}[b.id]||'','git:'+b.id)).join('')}<div class="dug">${kapat}</div>`),
   kaynak:()=>ac(`<h2>Veri kaynağı</h2><p>${{yok:'Araştırma sistemi bağlı değil. Bu yüzden ölçüm ve fikir görünmüyor.',demo:'Örnek veri açık. Gördüklerin gerçek ölçüm değil.',canli:'Adres: '+kacis(VERI.k.adres)}[VERI.tur]}</p>${VERI.tur==='canli'&&VERI.bak('durum').d==='hata'?`<p class="hatam">${kacis(VERI.bak('durum').m)}</p>`:''}<div class="dug">${dugme('demo:'+(VERI.tur==='demo'?0:1),VERI.tur==='demo'?'Örnek veriyi kapat':'Örnek veriyi göster',0)}${VERI.tur==='canli'?dugme('tekrar','Yeniden dene'):''}${dugme('git:ayarlar','Bağlantı ayarı')}${kapat}</div>`),
   tekrar:()=>{kutu.close();goster(false,true)},
@@ -238,23 +238,27 @@ golge.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.dat
 golge.addEventListener('touchstart',e=>{if(kutu.open||e.target.closest('input,textarea,select'))e.stopPropagation()},{passive:true});
 
 /* ===== çalışma alanı geçişi ===== */
-const H=document.documentElement,acik=()=>H.dataset.alan==='ofis',meta=document.querySelector('meta[name=theme-color]');
+const H=document.documentElement,acik=()=>H.dataset.alan==='ofis',baslada=()=>H.hasAttribute('data-basla'),BAS_RENK='#e7edf2',meta=document.querySelector('meta[name=theme-color]');
 let hayatRenk=meta?meta.content:'',yer={hayat:0,ofis:0};
-function temaRengi(){if(!meta||!acik())return;const r=VERI.k.tema==='acik'?'#f2f7ff':'#04070d';if(meta.content!==r)meta.content=r}
-if(meta)new MutationObserver(()=>{if(!acik())hayatRenk=meta.content;else if(!['#f2f7ff','#04070d'].includes(meta.content)){hayatRenk=meta.content;temaRengi()}}).observe(meta,{attributes:true,attributeFilter:['content']});
+function temaRengi(){if(!meta||!acik()||baslada())return;const r=VERI.k.tema==='acik'?'#f2f7ff':'#04070d';if(meta.content!==r)meta.content=r}
+if(meta)new MutationObserver(()=>{if(baslada()){if(meta.content!==BAS_RENK){if(!['#f2f7ff','#04070d'].includes(meta.content))hayatRenk=meta.content;meta.content=BAS_RENK}}else if(!acik())hayatRenk=meta.content;else if(!['#f2f7ff','#04070d'].includes(meta.content)){hayatRenk=meta.content;temaRengi()}}).observe(meta,{attributes:true,attributeFilter:['content']});
 /* Telefonun geri tuşu #tabs içindeki seçili düğmeye bakar; Ofis açıkken bu gizli düğme onu buraya yönlendirir. */
 const geriB=document.createElement('button');geriB.hidden=true;geriB.tabIndex=-1;geriB.dataset.t='ofis';geriB.className='on';
 function geriKur(){const t=document.getElementById('tabs');if(!t)return;if(acik()){geriB.classList.add('on');if(t.firstChild!==geriB)t.prepend(geriB)}else geriB.remove()}
 new MutationObserver(()=>{if(acik()&&!geriB.classList.contains('on'))geriB.classList.add('on')}).observe(geriB,{attributes:true,attributeFilter:['class']});
 addEventListener('click',e=>{if(!acik()||!e.target.closest||!e.target.closest('#tabs'))return;e.stopImmediatePropagation();e.preventDefault();if(kutu.open)kutu.close();else if(sayfa!=='bugun')git('bugun');else alanSec('hayat')},true);
-function alanSec(a){if(a===(acik()?'ofis':'hayat'))return;yer[acik()?'ofis':'hayat']=scrollY;if(kutu.open)kutu.close();menu.hidden=true;
-  H.dataset.alan=a;let hatirla=true;try{localStorage.setItem(ALAN,a)}catch(e){hatirla=false}geriKur();
+/* bastan: başlangıç ekranından giriliyor; alan aynı kalsa da yeniden çizilir */
+function alanSec(a,bastan){const ayniAlan=a===(acik()?'ofis':'hayat');if(ayniAlan&&!bastan)return;if(!bastan)yer[acik()?'ofis':'hayat']=scrollY;if(kutu.open)kutu.close();menu.hidden=true;
+  H.dataset.alan=a;let hatirla=true;if(!ayniAlan)try{localStorage.setItem(ALAN,a)}catch(e){hatirla=false}geriKur();
   if(a==='ofis'){document.title='HAYAT · Ofis';goster(true);if(!hatirla)bildir('Alan seçimi kaydedilemedi, depolama alanı dolu olabilir')}
   else{document.title='HAYAT';if(meta)meta.content=hayatRenk;try{if(window.__hayatGoster)window.__hayatGoster()}catch(e){console.error(e)}}
-  scrollTo(0,yer[a])}
+  scrollTo(0,yer[a]);if(a==='ofis')bozukSoyle()}
+/* iki bölümden de başlangıç ekranına dönüş */
+function basaDon(){if(!window.__baslangic)return;yer[acik()?'ofis':'hayat']=scrollY;if(kutu.open)kutu.close();menuKapat();window.__baslangic.ac();if(meta)meta.content=BAS_RENK}
+window.__ofisAlan=a=>alanSec(a,true);
 /* Hayat tarafındaki seçici: mevcut logo ve ad, yanına küçük bir ok */
 const menu=document.createElement('div');menu.id='alansec';menu.hidden=true;menu.setAttribute('role','menu');
-menu.innerHTML='<button role="menuitemradio" aria-checked="true" data-alana="hayat">Hayat<small>YKS, kişisel gelişim ve günlük yaşam</small></button><button role="menuitemradio" aria-checked="false" data-alana="ofis">Ofis<small>YouTube araştırma ve içerik ekibi</small></button>';
+menu.innerHTML='<button role="menuitemradio" aria-checked="true" data-alana="hayat">Hayat<small>YKS, kişisel gelişim ve günlük yaşam</small></button><button role="menuitemradio" aria-checked="false" data-alana="ofis">Ofis<small>YouTube araştırma ve içerik ekibi</small></button><button role="menuitem" data-basla-ac>Başlangıç ekranı<small>Bölüm seçimine dön</small></button>';
 document.body.appendChild(menu);
 const OK_H='<svg class="alanok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 let acan=null;
@@ -262,13 +266,15 @@ function seciciKur(){for(const e of [document.getElementById('logo'),document.qu
 function menuAc(e){acan=e;const r=e.getBoundingClientRect();menu.hidden=false;e.setAttribute('aria-expanded','true');menu.style.left=Math.max(12,Math.min(r.left,innerWidth-menu.offsetWidth-12))+'px';menu.style.top=r.bottom+6+'px';menu.querySelector('button').focus()}
 function menuKapat(o){if(menu.hidden)return;menu.hidden=true;if(acan){acan.setAttribute('aria-expanded','false');if(o)acan.focus()}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#logo,#yan .lg'),m=e.target.closest&&e.target.closest('[data-alana]');
-  if(m){menuKapat(true);alanSec(m.dataset.alana)}else if(t)menu.hidden?menuAc(t):menuKapat(true);else menuKapat()});
-document.addEventListener('keydown',e=>{if(!menu.hidden){if(e.key==='Escape')menuKapat(true);else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const b=[...menu.querySelectorAll('button')];b[(b.indexOf(document.activeElement)+1)%2].focus()}}
+  if(e.target.closest&&e.target.closest('[data-basla-ac]'))basaDon();else if(m){menuKapat(true);alanSec(m.dataset.alana)}else if(t)menu.hidden?menuAc(t):menuKapat(true);else menuKapat()});
+document.addEventListener('keydown',e=>{if(!menu.hidden){if(e.key==='Escape')menuKapat(true);else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const b=[...menu.querySelectorAll('button')];b[(b.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus()}}
   else if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#logo,#yan .lg')){e.preventDefault();menuAc(e.target)}});
 seciciKur();geriKur();
-if(acik()){document.title='HAYAT · Ofis';goster(true)}
+if(baslada()){if(meta)meta.content=BAS_RENK}else if(acik()){document.title='HAYAT · Ofis';goster(true)}
 /* kaydedilemeyen Ofis değişikliği varken sayfa sessizce kapanmaz; Hayat'ın kendiliğinden yenilemesi de buna bakar */
 window.__ofisBekleyen=()=>VERI.bekleyen&&!VERI.tekrarDene();
 addEventListener('beforeunload',e=>{if(VERI.bekleyen&&!VERI.tekrarDene()){e.preventDefault();e.returnValue=''}});
-if(VERI.bozuk&&acik())bildir('Ofis kaydının bir kısmı okunamadı, özgün hali saklandı');
+let bozukDe=!!VERI.bozuk&&acik();
+function bozukSoyle(){if(bozukDe&&acik()&&!baslada()){bozukDe=false;bildir('Ofis kaydının bir kısmı okunamadı, özgün hali saklandı')}}
+bozukSoyle();
 window.__ofisHazir=true;

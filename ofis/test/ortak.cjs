@@ -12,13 +12,16 @@ const SEC=process.env.SEC&&new RegExp(process.env.SEC),isler=[];
 /* testler birbirinden bağımsızdır, dördü aynı anda çalışır; SEC ile ada göre seçilir */
 const test=(ad,f)=>{if(!SEC||SEC.test(ad))isler.push([ad,f])};
 const kos=async(ad,f)=>{try{await f();gecen++;console.log('ok   ',ad)}catch(e){kalan++;console.log('KALDI',ad,'\n      ',String(e.message).split('\n').slice(0,6).join('\n       '))}};
-async function ac({w=1366,h=900,url=SAYFA,kayit={},ag,mobil,veri=VERI}={}){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!mobil,isMobile:!!mobil,acceptDownloads:true}),p=await c.newPage();p.hata=[];p.ag=[];p.on('pageerror',e=>p.hata.push(e.message));
+async function ac({w=1366,h=900,url=SAYFA,kayit={},ag,mobil,veri=VERI,basla}={}){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!mobil,isMobile:!!mobil,acceptDownloads:true}),p=await c.newPage();p.hata=[];p.ag=[];p.on('pageerror',e=>p.hata.push(e.message));
   await c.route(/^https?:/,r=>{const u=r.request().url();if(u.startsWith(YEREL))return r.continue();if(!/fonts\.g/.test(u))p.ag.push(u);return ag?ag(r):r.abort()});
   await p.addInitScript(KOTA);
   await p.addInitScript(([k,v])=>{/* işaret localStorage'da: file:// yenilemesinde sessionStorage boş gelebiliyor */if(!localStorage.getItem('test-kuruldu')){localStorage.setItem('test-kuruldu',1);if(v)localStorage.setItem('hayat-oyun-v3',v);for(const a in k)localStorage.setItem(a,k[a])}},[kayit,veri]);
-  await p.goto(url);await p.waitForTimeout(700);return p}
+  await p.goto(url);await p.waitForTimeout(700);if(!basla)await basGec(p);return p}
 const kapat=async p=>{A.deepEqual(p.hata,[],'sayfa hatası');await p.context().close()};
-const pencere=async p=>{let bos=0;for(let i=0;i<20&&bos<3;i++){const m=p.locator('#modal.on #mbox [data-mb]');if(await m.count()){bos=0;await m.first().click()}else bos++;await p.waitForTimeout(150)}};
+/* 11.2: yeni açılan sayfada önce başlangıç ekranı gelir; gerçek dokunuşla kayıtlı alana girilir. Eski sürümde ekran yoktur, adım atlanır */
+const basVar=p=>p.evaluate(()=>document.documentElement.hasAttribute('data-basla'));
+const basGec=async(p,a)=>{if(!await basVar(p))return;a=a||await p.evaluate(()=>document.documentElement.dataset.alan);await p.locator(`#baslangic [data-a=${a}]`).click();await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-basla')&&!document.querySelector('#baslangic.gidiyor'))};
+const pencere=async p=>{await basGec(p);let bos=0;for(let i=0;i<20&&bos<3;i++){const m=p.locator('#modal.on #mbox [data-mb]');if(await m.count()){bos=0;await m.first().click()}else bos++;await p.waitForTimeout(150)}};
 const alan=p=>p.evaluate(()=>document.documentElement.dataset.alan);
 const hayatK=p=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('hayat-'))o[k]=localStorage.getItem(k)}return o});
 const ofiseGec=async p=>{await pencere(p);await p.locator('#logo:visible, #yan .lg:visible').first().click();await p.locator('[data-alana=ofis]').click();await p.waitForTimeout(350)};
@@ -51,4 +54,4 @@ const depoKur=()=>{/* ozel: GET yanıtını değiştirir, {s:durum, g:gövde} d�
 const ESIT={'hayat-oyun-sync':JSON.stringify({repo:'sahte/depo',token:'sahte-anahtar-sahte-anahtar'})};
 const bitti=p=>p.waitForFunction(()=>{const b=document.getElementById('syncbox');return b&&b.querySelector('#syncnow')&&!/Eşitleniyor/.test(b.textContent)});
 const esitle=async p=>{await sekme(p,'ayar');await bitti(p);await p.evaluate(()=>document.getElementById('syncnow').click());await bitti(p);await p.waitForTimeout(100)};
-module.exports={sekme,depoKur,ESIT,esitle,DOSYA,eski,yeniBaglam,fs,P,A,SAYFA,CIKTI,VERI,test,ac,kapat,pencere,alan,hayatK,ofiseGec,nav,BOL,OFIS,DEMO,CANLI,metinO,json,API,sunucu,kopya,kimlikli,basla};
+module.exports={basVar,basGec,sekme,depoKur,ESIT,esitle,DOSYA,eski,yeniBaglam,fs,P,A,SAYFA,CIKTI,VERI,test,ac,kapat,pencere,alan,hayatK,ofiseGec,nav,BOL,OFIS,DEMO,CANLI,metinO,json,API,sunucu,kopya,kimlikli,basla};

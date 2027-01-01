@@ -1,0 +1,6 @@
+/* Başlangıç ekranının sayfadaki izi: açıkken arkadaki bölümler çizilmez, kapanınca ekrandan tamamen kalkar */
+#baslangic{display:none}
+html[data-basla] #baslangic,#baslangic.gidiyor{display:block;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;overflow:hidden auto;overscroll-behavior:none}
+#baslangic.gidiyor{pointer-events:none}
+html[data-basla],html[data-basla] body{background:#e7edf2!important}
+html[data-basla] body>*:not(#baslangic){display:none!important}
