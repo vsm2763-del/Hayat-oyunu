@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* 11.3.1: Android kabuğu 15 sn içinde ready() gelmezse bu sürümü kalıcı olarak bırakıp gömülü eski sürüme döner; önceki açılıştan kalan sayaç yeni sürümü haksız yere düşürebiliyordu.
+   Bu yüzden haber hemen verilir, açılışı sayfa kendisi izler: ekran açıkken 20 sn geçtiği hâlde başlamadıysa yalnız bu seferlik gömülü sürüm açılır. */
+(function(){try{if(!window.AndroidApp||!AndroidApp.ready||location.href.indexOf('/android_asset/')>=0)return;AndroidApp.ready();
+var n=0,z=setInterval(function(){if(window.__hayatAcildi){clearInterval(z);return}if(document.hidden)return;if(++n>=20){clearInterval(z);location.replace('file:///android_asset/index.html')}},1000)}catch(e){}})();
+</script>
 <title>HAYAT</title>
 <meta name="app-id" content="Hayatım bir oyun · Hayat RPG">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#fef8f0"><link rel="icon" href="icon-192.png">
@@ -1156,7 +1162,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='11.3';
+const APPV='11.3.1';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -2983,7 +2989,7 @@ function showTab(){setTimeout(()=>{try{renderNew()}catch(e){console.error(e)}});
  else if(!last||key(new Date(last.t))!==TK)takeSnap('Günlük kopya');}
 if(RECOVERED)setTimeout(()=>modal('<h2>Verilerin kurtarıldı</h2><p>Kayıtlı veriler okunamadı. '+new Date(RECOVERED).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+' tarihli otomatik kopyadan geri yüklendi.</p>',[['Tamam',null]]),800);
 organize();try{applySimple();applyHome()}catch(e){console.error(e)}if(!$('t-'+S.tab))S.tab='ana';setTimeout(()=>doSync(false),1500);
-setTimeout(()=>{try{if(window.AndroidApp&&AndroidApp.ready)AndroidApp.ready()}catch(e){}},300);
+window.__hayatAcildi=1;setTimeout(()=>{try{if(window.AndroidApp&&AndroidApp.ready)AndroidApp.ready()}catch(e){}},300);
 try{if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 /* ===== aşağı çekip yenileme ===== */
 (function(){const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>';
