@@ -1,0 +1,50 @@
+/* ===== görsel ekleme: tek dosya, aynı soruya birkaç görsel, her biri ayrı soru olan toplu aktarım ===== */
+const KAMERA=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),PANO=!!(navigator.clipboard&&navigator.clipboard.read),PANOYAZ=!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
+const rolAd=k=>(ROL.find(r=>r[0]===k)||ROL[0])[1];
+const hataYaz=e=>e instanceof GorselHata?e.message:kotaMi(e)?'Cihazda yer kalmadı.':'Beklenmeyen bir sorun oldu. Yeniden dene.';
+const uyari=(b,t,d='')=>ac(`<h3>${b}</h3><p>${esc(t)}</p><div class="pl-dz son">${d}${dg('kapat','Tamam','ana')}</div>`);
+let AKT=null,bekleyen=null;
+const akisSur=()=>!!AKT&&!AKT.bitti;
+/* dugme: “Görsel ekle” düğmesinden geldi; tek dosya doğrudan bu soruya eklenir */
+function fotoEkle(l,dugme){l=[...l];if(!l.length)return;if(akisSur())return K.toast('Önceki aktarım sürüyor, bitmesini bekle');if(E)return;
+  const fr=ic.querySelector('[data-f=masa]');if(fr)masaOku(fr);const q=Q(),n=gorL(q).length;
+  if(l.length>SINIR.kuyruk){K.toast(`Bir seferde en fazla ${SINIR.kuyruk} görsel; ilk ${SINIR.kuyruk} tanesi alındı`);l=l.slice(0,SINIR.kuyruk)}
+  if(l.length===1&&(dugme||!n))return tekEkle(l[0],q);
+  bekleyen=l;ac(`<h3>${l.length===1?'Bu görsel nereye gitsin?':l.length+' görsel seçtin'}</h3><p>${l.length===1?'Masadaki soruda zaten görsel var.':'Her görsel ayrı bir soru mu, yoksa hepsi masadaki sorunun parçaları mı?'}</p><div class="pl-dz iki">${dg('dagit:ayri',sim('kat')+(l.length===1?'Yeni soru':l.length+' ayrı soru'),'ana')}${dg('dagit:bu',sim('resim')+(l.length===1?'Bu soruya ekle':'Hepsi bu soruya ait'))}</div>`)}
+async function tekEkle(f,q,soru,sonra){const sid=soru||soruK(q);K.toast('Görsel hazırlanıyor…');let g;
+  try{g=await hamKoy(f,sid,gorL({id:sid}).length?'diger':'soru',es=>new Promise(ok=>{const w=VK.bul(es.soru);let c=false;ac(`<h3>Bu görsel zaten var</h3><p>${w?`Aynı görsel ${esc([turAd((w.pl||{}).st),w.src].filter(Boolean).join(', ')||'defterindeki bir soru')} kaydında duruyor.`:'Aynı görsel masadaki başka bir taslakta duruyor.'} ${es.durum==='temizlendi'?'O kaydın görseli temizlenmiş. ':''}İkinci kez eklemek istiyor musun?</p><div class="pl-dz son">${w?dg('masada:'+esc(es.soru),'O soruyu aç'):''}${dg('kapat','Ekleme')}${dg('ayniekle','Yine de ekle','ana')}</div>`);penKapan=()=>ok(c);EY.ayniekle=()=>{c=true;kapa()}}))}
+  catch(e){return uyari('Görsel eklenemedi',hataYaz(e))}
+  if(!g)return;if(q)q.gi=gorL(q).length-1;taslak();ciz(1);if(sonra)await sonra(g);
+  if(g.bellek)K.toast('Görsel cihaza kaydedilemedi, yalnız şu an açık');return duzenAc(g.id,{yeni:true})}
+/* --- toplu aktarım --- */
+async function topluEkle(l,ayri){const m=M(),dp=DP();
+  if(ayri){/* yer açmak için kaydedilmiş ve değişmemiş sorular masadan iner; defterde durur */const q0=Q(),yer=()=>20-m.l.length+m.l.filter(q=>!q.id&&!doluQ(q)).length;if(yer()<l.length){m.l=m.l.filter(q=>!q.id||kirli(q)||q===q0);m.i=Math.max(0,m.l.indexOf(q0))}
+    if(yer()<l.length){const y=yer();if(y<1)return uyari('Masa dolu','Masada en fazla 20 soru durabilir. Birkaçını kaydet ya da kaldır, sonra yeniden ekle.');K.toast(`Masada ${y} soruluk yer var, ilk ${y} görsel alındı`);l=l.slice(0,y)}}
+  const A=AKT={m,dp,ayri,tp:kimlikUret('t'),bitti:false,q:ayri?null:Q(),l:l.map(f=>({f,ad:f.name||'Yapıştırılan görsel',b:f.size,d:'bekliyor'}))};aktCiz(1);
+  const koy=async(x,zorla)=>{x.d='denetleniyor';aktCiz();const q=ayri?x.q||yeniQ(kaynakF(Q().f),{tp:A.tp}):A.q;try{const g=await hamKoy(x.f,soruK(q),ayri||!gorL(q).length?'soru':'diger',zorla?()=>true:null);if(!g){x.d='ayni';return}x.id=g.id;if(x.iptal)return aktIptal(x);
+      if(ayri){const b=m.l.findIndex(y=>!y.id&&!doluQ(y)&&!y.tp);x.q=q;if(b>=0)m.l[b]=q;else m.l.push(q);if(DP()===dp)taslak()}x.d=g.bellek?'bellek':'sirada'}catch(e){x.d='hata';x.m=hataYaz(e)}};
+  const isle=async x=>{if(x.d!=='sirada'&&x.d!=='bellek')return;const o=x.d;x.d='isleniyor';aktCiz();try{const g=await hamIsle(x.id);if(x.iptal)return aktIptal(x);x.d=o==='bellek'?o:'hazir';x.s=g.boyut}catch(e){x.d='hata';x.m=hataYaz(e);await aktAt(x)}};
+  A.ekle=async x=>{await koy(x,true);await isle(x);aktCiz(1)};
+  for(const x of A.l){if(x.iptal)continue;await koy(x);aktCiz()}
+  for(const x of A.l){if(x.iptal)continue;await isle(x);aktCiz();await new Promise(r=>setTimeout(r,10))}
+  A.bitti=true;if(DP()!==dp)return;const ilk=A.l.find(x=>x.q&&m.l.includes(x.q));if(ilk&&!mesgul())m.i=m.l.indexOf(ilk.q);taslak();depoTazele();if(!mesgul())aktCiz(1);
+  if(!pen.open||!pen.querySelector('.pl-akt'))K.toast(`${A.l.filter(x=>x.d==='hazir').length} görsel masada`)}
+/* hiç kullanılmamış görseli ve boş taslağını geri alır */
+async function aktAt(x){const{dp,m}=AKT;if(x.id)await dp.gorselSil([x.id]).catch(()=>{});if(x.q&&!x.q.id&&!dolu(x.q)){const i=m.l.indexOf(x.q);if(i>=0){m.l.splice(i,1);if(!m.l.length)m.l.push(yeniQ());m.i=Math.min(m.i,m.l.length-1)}}if(DP()===dp)taslak()}
+async function aktIptal(x){x.iptal=true;if(x.id){await aktAt(x);x.id=''}x.d='iptal';aktCiz(1);if(AKT.bitti)ciz(1)}
+const ADUR={bekliyor:'Bekliyor',denetleniyor:'Denetleniyor…',sirada:'Kaydedildi, sıkıştırılacak',isleniyor:'Sıkıştırılıyor…',hazir:'Hazır',iptal:'İptal edildi',ayni:'Aynısı zaten kayıtlı',bellek:'Cihaza kaydedilemedi, yalnız şu an açık'};
+function aktCiz(ilk){const A=AKT;if(!A)return;const v=pen.querySelector('.pl-akt'),h=A.l.filter(x=>x.d==='hazir'||x.d==='bellek').length,say=A.l.filter(x=>x.d!=='iptal').length;if(!v&&!ilk)return;if(!v&&pen.open&&!ilk)return;
+  const s=`<div class="pl-akt"><h3>${A.bitti?h?h+' görsel hazır':'Hiç görsel eklenmedi':'Görseller alınıyor'}</h3><p class="pl-mut" role="status">${A.bitti?A.ayri&&h?'Her biri masada ayrı bir soru taslağı. Ortak bilgileri bir kez yazman yeterli.':'':`${h} / ${say} hazır. Pencereyi kapatsan da sürer; uygulama kapanırsa alınmış olanlar kaybolmaz.`}</p><ul class="pl-akl">${A.l.map((x,i)=>`<li class="${x.d}"><span><b>${esc(x.ad)}</b><small>${x.d==='hata'?esc(x.m):ADUR[x.d]}${x.d==='hazir'?` · ${boyutYazi(x.b)} yerine ${boyutYazi(x.s)}`:x.d==='bekliyor'?' · '+boyutYazi(x.b):''}</small></span>${x.d==='ayni'?dg('aktyine:'+i,'Yine de ekle'):''}${['iptal','hata','ayni'].includes(x.d)?'':dg('aktiptal:'+i,sim('carpi'),'ikon hafif',` aria-label="${esc(x.ad)} görselini iptal et"`)}</li>`).join('')}</ul>`;
+  const form=A.bitti&&A.ayri&&h?`<form class="pl-f" data-f="ortak" novalidate><h4>Ortak bilgiler</h4><div class="pl-g2"><label>Kaynak<input name="ky" maxlength="60" value="${esc((A.l.find(x=>x.q)||{q:{f:{}}}).q.f.ky||'')}"></label><label>Test no<input name="ts" maxlength="20"></label><label>Tarih<input type="date" name="td" max="${K.TK}" min="${G(-365)}" value="${K.TK}"></label><label>Konu<input name="ko" maxlength="80" placeholder="ör. Ana düşünce"></label><label>İlk sorunun numarası<input name="no0" inputmode="numeric" maxlength="4" placeholder="Sonrakiler birer artar"></label></div><label>Ortak not<textarea name="not" rows="2" maxlength="1000"></textarea></label><fieldset class="pl-sk"><legend>Hangi sorulara uygulansın?</legend>${A.l.filter(x=>x.q&&x.d!=='iptal').map(x=>`<label><input type="checkbox" name="qs" value="${esc(x.q.yid)}" checked><span>${A.m.l.indexOf(x.q)+1}</span></label>`).join('')}</fieldset><div class="pl-dz son">${dg('kapat','Atla')}<button class="pl-b ana">Uygula ve ilk soruya geç</button></div></form>`:`<div class="pl-dz son">${A.bitti?dg('kapat','Tamam','ana'):dg('kapat','Arka planda sürdür')}</div>`;
+  if(v&&!A.bitti){v.outerHTML=s+'</div>'}else ac(s+'</div>'+form,'gen')}
+Object.assign(EY,{dagit:k=>{const l=bekleyen;bekleyen=null;kapa();if(!l)return;if(l.length===1)return k==='bu'?tekEkle(l[0],Q()):(()=>{const m=M();if(m.l.length>=20)return K.toast('Masada en fazla 20 soru durabilir');m.l.push(yeniQ(kaynakF(Q().f)));m.i=m.l.length-1;return tekEkle(l[0],Q())})();return topluEkle(l,k==='ayri')},
+  aktiptal:i=>{const x=AKT&&AKT.l[+i];if(!x||x.iptal)return;x.iptal=true;if(['bekliyor','sirada','hazir','bellek'].includes(x.d))return aktIptal(x);x.d='iptal';aktCiz()},
+  aktyine:i=>{const x=AKT&&AKT.l[+i];if(x&&x.d==='ayni'){x.d='denetleniyor';AKT.ekle(x).then(()=>AKT.bitti&&ciz(1)).then(()=>aktCiz(1))}},
+  async yapistir(){try{const l=[];for(const x of await navigator.clipboard.read())for(const t of x.types)if(/^image\//.test(t)){l.push(new File([await x.getType(t)],'Yapıştırılan görsel',{type:t}));break}if(!l.length)return K.toast('Panoda görsel yok. Önce ekran görüntüsünü kopyala');fotoEkle(l)}catch(e){K.toast('Panoya izin verilmedi. Görseli dosyadan seçebilirsin')}},
+  kaydet:a=>{kapa();masaKaydet(ic.querySelector('[data-f=masa]'),!!a)},kaydetgec:a=>{kapa();masaKaydet(ic.querySelector('[data-f=masa]'),!!a,true)},
+  async bellek(s){try{await bellektenYaz(s);ciz(1);K.toast('Görsel cihaza kaydedildi')}catch(e){uyari('Yine kaydedilemedi',kotaMi(e)?'Cihazda yer yok. Görsel Depolama’dan yer açıp yeniden dene.':'Tarayıcının görsel deposu kapalı görünüyor. Gizli pencere kullanıyorsan normal pencerede aç.',dg('depolama','Görsel Depolama'))}}});
+GON.ortak=f=>{const d=new FormData(f),s=new Set(d.getAll('qs')),no=tam(d.get('no0'),1,9999),A=AKT;let i=0;for(const x of A?A.l:[]){if(!x.q||!s.has(x.q.yid))continue;const t=x.q.f;for(const k of['ky','ts','ko','not']){const v=String(d.get(k)||'').trim();if(v)t[k]=v}const td=d.get('td');if(gunMu(td)&&td!==K.TK)t.td=td;if(no)t.no=String(no+i);i++}
+  kapa();taslak();git('masa');K.toast(i?i+' soruya uygulandı':'Hiçbir soru seçili değildi')};
+/* yarım kalan aktarım: uygulama kapanmadan önce depoya alınmış ama sıkıştırılmamış görseller sırayla tamamlanır */
+let surduruyor=false;
+async function hamSurdur(){const dp=DP();if(surduruyor||akisSur()||!dp.hazir)return 0;surduruyor=true;let n=0;try{for(const g of[...dp.G.values()].filter(g=>g.durum==='ham'&&!g.bellek)){if(E&&E.id===g.id)continue;try{await hamIsle(g.id);n++}catch(e){/* açılamayan ham dosya silinmez; kullanıcı görür ve kendisi kaldırır */}}}finally{surduruyor=false}if(n){K.toast(n===1?'Yarım kalan görsel tamamlandı':n+' yarım kalan görsel tamamlandı');depoTazele()}return n}

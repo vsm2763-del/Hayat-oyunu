@@ -1,4 +1,4 @@
-/* ===== veri katmanı. Ekranlar yalnız VK'yı kullanır; 2. aşamada IndexedDB buraya eklenir =====
+/* ===== veri katmanı. Ekranlar yalnız VK'yı kullanır; görsel, metin ve analizler depo.js'te =====
    Kaynak nesnesi {qs,wq,pl}: gerçekte Hayat'ın S nesnesi, tasarım önizlemesinde bellekteki örnek. Hesaplar ikisinde de aynıdır. */
 const DERS='Türkçe',KONU='Paragraf';
 const G=n=>K.key(K.addD(K.pk(K.TK),n));
@@ -67,7 +67,7 @@ function calismaDenetle(f){const h={},r={};
 const plTemiz=o=>{const r={};for(const k in o)if(o[k]!==''&&o[k]!==0&&o[k]!==null&&o[k]!==undefined&&!(Array.isArray(o[k])&&!o[k].length))r[k]=o[k];return r};
 /* masadaki sorudan yanlış defteri kaydının alanları */
 function soruDenetle(f){const h={},r={};
-  const sec=(v,l)=>l.includes(v)?v:'';r.ba=sec(f.ba,[...SIK,'-']);r.dc=sec(f.dc,SIK);r.ic=sec(f.ic,SIK);r.ar=(f.ar||[]).filter(x=>SIK.includes(x));
+  const sec=(v,l)=>l.includes(v)?v:'';r.ba=sec(f.ba,[...SIK,'-']);r.dc=sec(f.dc,SIK);r.ko=metin(f.ko,80);r.tl=uzun(f.tl,600);r.td=gunMu(f.td)&&f.td<=K.TK&&f.td>=G(-365)?f.td:'';r.ic=sec(f.ic,SIK);r.ar=(f.ar||[]).filter(x=>SIK.includes(x));
   r.st=turAd(f.st)?f.st:'';r.ky=metin(f.ky,60);r.kt=metin(f.kt,80);r.ts=metin(f.ts,20);r.no=metin(f.no,10);r.nd=uzun(f.nd,1200);r.ne=uzun(f.ne,1200);r.not=uzun(f.not,4000);
   r.gv=tam(f.gv,1,5)||0;r.ok=tam(f.ok,1,9)||0;r.zr=tam(f.zr,1,5)||0;r.tk=teknikAd(f.tk)?f.tk:'';r.am=MOD.some(m=>m[0]===f.am)?f.am:'hizli';r.om=OGRT.some(m=>m[0]===f.om)?f.om:'sorgu';
   for(const k of['bs','dg'])r[k]=f[k]==='1'?1:f[k]==='0'?-1:0;r.kk=f.kk?1:0;r.tr=f.tr&&r.ba&&r.ba===r.dc?1:0;r.gm=f.gm?1:0;
@@ -86,11 +86,15 @@ function etiketYaz(w){const p=w.pl,oto=!!p.et&&w.type===p.et,h=hataOlur(sonuc(w)
   if(h)w.type=p.et=ESKI_NEDEN[h.g];else{if(oto)w.type='';delete p.et}}
 /* cevap ya da hata türü değiştiyse önceki analiz pl.gec içinde durur (son 10); hesaplara girmez */
 function analizSakla(o,p){const h=o.h||{},y=p.h||{};if(h.b&&(h.b!==y.b||h.i!==y.i||o.ba!==p.ba||o.dc!==p.dc))p.gec=[...(o.gec||[]),plTemiz({id:Date.now(),d:K.TK,ba:o.ba,dc:o.dc,b:h.b,i:h.i})].slice(-10);else if(o.gec)p.gec=o.gec}
-function soruYaz(w,r,yeni){const o=w.pl||{},simdi=Date.now(),{not,...x}=r;w.src=kaynakYaz(r);w.note=r.not;
-  w.pl={...plTemiz({...x,fv:o.fv,gm:x.gm||o.gm,et:o.et,esk:!yeni&&(o.esk||!o.ba)?1:0}),v:1,ct:o.ct||simdi,gt:simdi};analizSakla(o,w.pl);etiketYaz(w)}
-const yeniSoru=r=>{const w={id:'w'+Date.now(),d:DERS,k:KONU,src:'',type:'',cz:'',note:'',st:'acik',t:K.TK,rv:{st:0,due:G(1),n:0,ok:0,fail:0,last:''}};soruYaz(w,r,1);return w};
+function soruYaz(w,r,yeni){const o=w.pl||{},simdi=Date.now(),{not,td,...x}=r;if(td)w.t=td;w.src=kaynakYaz(r);w.note=r.not;
+  w.pl={...plTemiz({...x,fv:o.fv,gm:x.gm||o.gm,et:o.et,gr:o.gr,mt:o.mt,oz:o.oz,esk:!yeni&&(o.esk||!o.ba)?1:0}),v:1,ct:o.ct||simdi,gt:simdi};analizSakla(o,w.pl);etiketYaz(w)}
+/* kimlik masadaki taslakta verilir; görseller daha soru kaydedilmeden bu kimliğe bağlanır */
+const yeniSoru=(r,id)=>{const w={id:id||kimlikUret('w'),d:DERS,k:KONU,src:'',type:'',cz:'',note:'',st:'acik',t:K.TK,rv:{st:0,due:G(1),n:0,ok:0,fail:0,last:''}};soruYaz(w,r,1);return w};
 /* --- yazma kapısı: gerçek kayıt Hayat'ın change() yolundan, önizleme yalnız bellekten geçer --- */
 let DEMO=null;
+const rasgele=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>(x%36).toString(36)).join('')};
+/* kimlik: zaman + 8 rastgele karakter; iki cihaz aynı milisaniyede kayıt yapsa da çakışmaz */
+const kimlikUret=on=>on+Date.now()+'-'+rasgele(8);
 const VK={
   D:()=>DEMO||K.S(),demo:()=>!!DEMO,
   hedef(){const h=((this.D().pl||{}).ay||{}).hd;return Number.isInteger(h)&&h>0?h:20},hedefVar(){return !!((this.D().pl||{}).ay||{}).hd},
@@ -100,7 +104,7 @@ const VK={
     return this.yap(()=>{if(DEMO)DEMO.qs.push({id:'q'+Date.now(),dk:r.dk,d:DERS,t:KONU,c:r.c,w:r.w,b:r.b,min:dk,pl,...(r.not?{n:r.not}:{})});else K.calismaEkle(DERS,KONU,r.c,r.w,r.b,dk,r.not,r.dk,pl)},`Paragraf: ${r.c} doğru, ${r.w} yanlış, ${r.b} boş`)},
   calismaSil(id){return this.yap(()=>{if(DEMO)DEMO.qs=DEMO.qs.filter(x=>x.id!==id);else K.calismaSil(id)},'Çalışma silindi')},
   bul(id){return (this.D().wq||[]).find(w=>w.id===id)},
-  soruKaydet(r,id){let w=id&&this.bul(id);const yeni=!w;const o=this.yap(()=>{if(w)soruYaz(w,r);else{w=yeniSoru(r);this.D().wq.push(w)}},yeni?'Tekrar Defteri’ne eklendi, yarın karşına çıkacak':'Soru güncellendi');return o?w.id:null},
+  soruKaydet(r,id,yid){let w=id&&this.bul(id);const yeni=!w;const o=this.yap(()=>{if(w)soruYaz(w,r);else{w=yeniSoru(r,yid&&!this.bul(yid)?yid:'');this.D().wq.push(w)}},yeni?'Tekrar Defteri’ne eklendi, yarın karşına çıkacak':'Soru güncellendi');return o?w.id:null},
   soruDegis(id,f,m){const w=this.bul(id);return w?this.yap(()=>{const o=JSON.parse(JSON.stringify(w.pl||{}));w.pl=w.pl||{v:1,ct:Date.now()};f(w);analizSakla(o,w.pl);etiketYaz(w);w.pl.gt=Date.now()},m):false},
   cevapla(id,ok){const w=this.bul(id);return w?this.yap(()=>K.cevapla(w,ok),ok?'Doğru! Sonraki tekrar daha geç gelecek':'Sorun değil, yarın tekrar karşına çıkacak'):false},
   soruSil(id){return this.yap(()=>{if(DEMO)DEMO.wq=DEMO.wq.filter(w=>w.id!==id);else K.soruSil(id)},'Soru silindi')}
