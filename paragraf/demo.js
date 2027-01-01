@@ -1,7 +1,7 @@
 /* ===== Tasarım Önizleme: yalnız bellekte duran örnek. S'ye, localStorage'a, XP'ye ve eşitlemeye hiç yazılmaz ===== */
 function demoUret(){let t=20270101;const r=()=>{t=(t*1103515245+12345)%2147483648;return t/2147483648},ara=(a,b)=>a+Math.floor(r()*(b-a+1)),sec=l=>l[Math.floor(r()*l.length)];
   const qs=[],wq=[],KY=[['Örnek Yayın A','Paragraf Soru Bankası'],['Örnek Yayın B','Günlük Paragraf'],['Örnek Yayın C','TYT Türkçe Denemeleri']],DT=['ana','yrd','cik','yap','amc','aks'];
-  for(let g=29;g>=0;g--){if(g%8===5)continue;const kac=g%6===2?2:1;for(let j=0;j<kac;j++){const n=g===0?18:sec([15,20,20,25]),iler=(29-g)/29,bs=g===0?1:ara(0,2),w=Math.min(n-bs,Math.max(1,Math.round(n*(.34-.17*iler+(r()-.5)*.1)))),ky=KY[(g+j)%3];
+  for(let g=29;g>=0;g--){if(g%8===6)continue;const kac=g%6===2?2:1;for(let j=0;j<kac;j++){const n=g===0?18:sec([15,20,20,25]),iler=(29-g)/29,bs=g===0?1:ara(0,2),w=Math.min(n-bs,Math.max(1,Math.round(n*(.34-.17*iler+(r()-.5)*.1)))),ky=KY[(g+j)%3];
     qs.push({id:`demo-q${g}-${j}`,dk:G(-g),d:DERS,t:KONU,c:n-w-bs,w,b:bs,min:0,pl:{v:1,ky:ky[0],kt:ky[1],ts:String(g<31?31-g:n+1),sn:n*Math.round(98-26*iler+(r()-.5)*14),zr:ara(2,4),od:ara(2,5),tk:sec(['kok','knt','bag','blk']),...(g%3?{st:DT[(g+j)%6]}:{})}})}}
   qs.forEach(x=>x.min=Math.round(x.pl.sn/60));
   /* [tür, birincil, ikincil, kaç gün önce, durum]; öğrenilenler eski, çünkü beş tekrar en az 55 gün sürer */
