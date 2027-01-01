@@ -27,7 +27,7 @@ async function topluEkle(l,ayri){const m=M(),dp=DP();
   A.ekle=async x=>{await koy(x,true);await isle(x);aktCiz(1)};
   for(const x of A.l){if(x.iptal)continue;await koy(x);aktCiz()}
   for(const x of A.l){if(x.iptal)continue;await isle(x);aktCiz();await new Promise(r=>setTimeout(r,10))}
-  A.bitti=true;if(DP()!==dp)return;const ilk=A.l.find(x=>x.q&&m.l.includes(x.q));if(ilk&&!mesgul())m.i=m.l.indexOf(ilk.q);taslak();depoTazele();if(!mesgul())aktCiz(1);
+  A.bitti=true;if(DP()!==dp)return;const ilk=A.l.find(x=>x.q&&m.l.includes(x.q));if(ilk&&!mesgul())m.i=m.l.indexOf(ilk.q);taslak();depoTazele();/* kapatılan pencere kendiliğinden geri gelmez; yalnız ortak bilgi isteyen toplu aktarımda açılır */if(!mesgul()&&(ayri||pen.open&&pen.querySelector('.pl-akt')))aktCiz(1);
   if(!pen.open||!pen.querySelector('.pl-akt'))K.toast(`${A.l.filter(x=>x.d==='hazir').length} görsel masada`)}
 /* hiç kullanılmamış görseli ve boş taslağını geri alır */
 async function aktAt(x){const{dp,m}=AKT;if(x.id)await dp.gorselSil([x.id]).catch(()=>{});if(x.q&&!x.q.id&&!dolu(x.q)){const i=m.l.indexOf(x.q);if(i>=0){m.l.splice(i,1);if(!m.l.length)m.l.push(yeniQ());m.i=Math.min(m.i,m.l.length-1)}}if(DP()===dp)taslak()}
