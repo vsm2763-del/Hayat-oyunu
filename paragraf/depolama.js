@@ -32,8 +32,8 @@ function gorselsizE(q,sid){const w=q.id&&VK.bul(q.id),k=w?gorselDurum(w):'',m=DP
 function soruGorsel(x){const l=DP().gorseller(x.id),k=gorselDurum(x.w),m=DP().M.get(x.id),f=k==='eski'?K.foto(x.id):'',t=durYaz(k,x.id),ekle=a=>`<label class="pl-b">${sim('yukle')}${a}<input type="file" accept="image/*,.heic,.heif" data-dg="sgorsel" data-id="${esc(x.id)}"></label>`;
   if(l.length)return l.map(g=>`<figure class="pl-fg"><img class="pl-sf" data-gid="${esc(g.id)}" alt="Soru görseli: ${esc(rolAd(g.rol))}"><figcaption>${l.length>1?`<b>${esc(rolAd(g.rol))}</b>`:''}<span class="pl-uy">${saklaYazi(g)}</span>${dg('gsec:'+esc(g.id),sim('ayarlar')+'Görsel seçenekleri','hafif')}</figcaption></figure>`).join('');
   if(f)return`<img class="pl-sf" src="${esc(f)}" alt="Soru fotoğrafı">`;
-  if(m&&(m.m||m.k))return metinE(m)+(t||k==='metin'?`<div class="pl-dgm">${sim('metin')}<p>${t?`<b>${t[0]}</b> ${t[1]}`:'Görsel yok, soru metni duruyor.'}</p>${ekle('Görsel ekle')}</div>`:'');
-  if(t)return`<div class="pl-dgm">${sim(GD[k][0])}<p><b>${t[0]}</b> ${t[1]}</p>${ekle(k==='yok'?'Görsel ekle':'Görseli yeniden yükle')}</div>`;
+  if(m&&(m.m||m.k))return metinE(m)+(t||k==='metin'?`<div class="pl-dgm">${sim('metin')}<p>${t?`<b>${t[0].replace(/\.$/,'')}.</b> ${t[1]}`:'Görsel yok, soru metni duruyor.'}</p>${ekle('Görsel ekle')}</div>`:'');
+  if(t)return`<div class="pl-dgm">${sim(GD[k][0])}<p><b>${t[0].replace(/\.$/,'')}.</b> ${t[1]}</p>${ekle(k==='yok'?'Görsel ekle':'Görseli yeniden yükle')}</div>`;
   return`<div class="pl-dgm"><p>${x.src?'Soruyu kaynağından aç, yeniden çöz, sonra cevabını kontrol et.':'Bu soru için fotoğraf ya da kaynak kaydı yok.'}</p>${ekle('Görsel ekle')}</div>`}
 
 /* --- tek görselin seçenekleri --- */

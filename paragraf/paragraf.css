@@ -153,3 +153,6 @@ color:var(--i1);font-family:var(--fb,inherit);font-size:16px;line-height:1.45}
 @media(max-width:620px){.pl-dzu b{font-size:16px}.pl-dzu .pl-b{padding:8px 12px}.pl-dpl canvas{width:64px;height:48px}}
 @media(max-height:560px){.pl-dza{padding:5px 10px}.pl-dzi{flex-basis:100%}.pl-dzu{padding:4px 10px}}
 @container (max-width:619px){.pl-dpb{position:absolute;right:0;top:0}.pl-ust{position:relative}.pl-nav{margin-right:54px;flex-basis:calc(100% - 54px)}.pl-kay.cift{grid-template-columns:minmax(0,1fr)}.pl-yd .pl-b{flex:1 1 auto}}
+
+/* son satır favori düğmesinin altına girmesin */
+.pl-kg1>.pl-an:last-child{padding-right:30px}
