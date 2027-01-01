@@ -26,3 +26,5 @@ async function demoGorsel(){const dp=DEMODEPO=depoKur(DEMO_AD),d=DEMO,t=Date.now
 let gorunduMu=false;
 K.modul=z=>{const g=gorunur();if(g&&!gorunduMu){hazirla();setTimeout(denetle,800)}gorunduMu=g;ciz(z)};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pldepo]'))K.depolama()});
+/* Android geri tuşu sayfada Ana Sayfa sekmesine basar. Pencere açıkken sekme değişmez, yalnız üstteki pencere kapanır */
+document.addEventListener('click',e=>{const d=duz.open?duz:pen.open?pen:null;if(!d||!e.target.closest||!e.target.closest('#tabs [data-t=ana]'))return;e.preventDefault();e.stopImmediatePropagation();if(d===pen)return kapa();if(E&&E.coz)dzEy('vazgec')},true);

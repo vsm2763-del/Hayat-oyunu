@@ -10,13 +10,13 @@ async function yedekKur(tur,ids){const S=D(),dp=DP(),ham=[];if(!dp.hazir&&!VK.de
   return{o,gl}}
 async function yedekAl(tur){const ids=tur==='secili'?new Set(DE.sec):null;notYaz('Yedek hazırlanıyor…');
   try{const{o,gl}=await yedekKur(tur==='standart'?'standart':'tam',ids),ad=`hayat-paragraf-${tur==='standart'?'yedek':'gorselli-yedek'}-${K.TK}`,dp=DP();
-    const dos=[],eks=[];for(const[i,g]of o.gorsel.entries()){const b=await dp.dosya(gl[i].id);if(!b){eks.push(g.id);continue}dos.push({ad:g.dosya,blob:b});g.boyut=b.size}o.gorsel=o.gorsel.filter(g=>!eks.includes(g.id));
+    const dos=[],eks=[];let yer='';for(const[i,g]of o.gorsel.entries()){const b=await dp.dosya(gl[i].id);if(!b){eks.push(g.id);continue}dos.push({ad:g.dosya,blob:b});g.boyut=b.size}o.gorsel=o.gorsel.filter(g=>!eks.includes(g.id));
     if(APK()){/* telefon uygulaması yalnız metin dosyası kaydedebilir: görseller metne çevrilip aynı dosyaya konur */
       const top=dos.reduce((a,x)=>a+x.blob.size,0);if(top*1.34>APK_SINIR)return notYaz(`Telefon uygulamasında görselli yedek en fazla ${boyutYazi(APK_SINIR)} olabilir, seninki yaklaşık ${boyutYazi(top*1.34)}. Görseller listesinden daha az görsel seçip yedekle ya da Standart yedek al.`);
-      o.dosyalar={};for(const x of dos)o.dosyalar[x.ad]=await new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(x.blob)});APK().saveFile(ad+'.json',JSON.stringify(o))}
+      o.dosyalar={};for(const x of dos)o.dosyalar[x.ad]=await new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(x.blob)});/* boş yanıt: dosya yazılamadı */yer=APK().saveFile(ad+'.json',JSON.stringify(o));if(!yer)throw new Error('yazılamadı')}
     else if(tur==='standart')blobIndir(ad+'.json',new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
     else blobIndir(ad+'.zip',await zipYap([{ad:'yedek.json',blob:new Blob([JSON.stringify(o,null,1)])},...dos],(i,n)=>{if(n>5)notYaz(`Yedek hazırlanıyor… ${i} / ${n}`)}));
-    notYaz(`Yedek indirildi: ${o.veri.wq.length} soru, ${o.veri.qs.length} çalışma, ${o.analiz.length} analiz${tur==='standart'?'':', '+dos.length+' görsel'}.${eks.length?` ${eks.length} görselin dosyası okunamadığı için eklenmedi.`:''}`)}
+    notYaz(`${yer?'Yedek kaydedildi':'Yedek indirildi'}: ${o.veri.wq.length} soru, ${o.veri.qs.length} çalışma, ${o.analiz.length} analiz${tur==='standart'?'':', '+dos.length+' görsel'}.${yer?' Yeri: '+yer+'.':''}${eks.length?` ${eks.length} görselin dosyası okunamadığı için eklenmedi.`:''}`)}
   catch(e){notYaz('Yedek hazırlanamadı. Hiçbir kayıt değişmedi.')}}
 
 /* ---- okuma ve denetim: dosyadaki hiçbir değere güvenilmez; her kayıt alan alan yeniden kurulur ---- */
