@@ -1,0 +1,14 @@
+/* Hayat sayfasının dış kabuğu: yalnız hangi alanın göründüğü ve Hayat tarafındaki alan seçici */
+html[data-alan=ofis] body{padding:0!important;background:#04070d}
+html[data-alan=ofis] body>*:not(#ofis):not(#ptr){display:none!important}
+html:not([data-alan=ofis]) #ofis{display:none}
+html[data-alan=ofis] #ptr{--card:#122544;--g:#80b5ff;--line:#202d42;--gold:#68dad4}
+#logo,#yan .lg{cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+#logo:focus-visible,#yan .lg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.alanok{width:16px!important;height:16px!important;display:inline-block!important;margin:0 0 0 5px!important;vertical-align:middle;flex:none;color:var(--mut)}
+:root:not([data-skin^=hayat]) #logo{display:flex;align-items:center;font-weight:700;--gun:#f58a35}
+@media(max-width:359px){#logo b{display:block!important;font-size:19px}#logo>svg:first-child{display:none}}
+#alansec{position:fixed;z-index:19;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;width:min(290px,calc(100vw - 24px));box-shadow:0 18px 50px rgba(43,23,16,.28);animation:alangel .18s ease-out}
+#alansec[hidden]{display:none}#alansec button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;min-height:56px;font-weight:700}
+#alansec button small{display:block;font-weight:400;color:var(--mut);font-size:14px}#alansec button[aria-checked=true]{background:var(--soft,var(--gs));color:var(--g)}
+@keyframes alangel{from{opacity:0;transform:translateY(-6px)}}
