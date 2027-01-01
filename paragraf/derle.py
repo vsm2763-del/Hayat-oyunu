@@ -30,7 +30,7 @@ def guclendir(css):
 def uret():
     css = re.sub(r'/\*.*?\*/', '', oku('paragraf.css'), flags=re.S)
     css = guclendir(re.sub(r'\n\s*', '\n', css).strip())
-    js = '\n'.join(oku(a).strip() for a in ('sabit.js', 'veri.js', 'demo.js', 'cizim.js', 'ekran.js'))
+    js = '\n'.join(oku(a).strip() for a in ('sabit.js', 'veri.js', 'demo.js', 'cizim.js', 'rota.js', 'ekran.js'))
     assert '</script' not in js.lower() and '</style' not in css.lower()
     t = (KOK / 'android/index.template.html').read_text(encoding='utf-8')
     t = yerlestir(t, 'STIL', f'<style>\n{css}\n</style>')

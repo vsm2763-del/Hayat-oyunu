@@ -29,13 +29,27 @@ Yalnız ek alan. Alanı tanımayan 8.5 sürümü de eşitlemede bunları korur (
 | `gv, ok, sn, bs, dg, kk` | güven, okuma sayısı, saniye, süre baskısı, değiştirdim (1/-1), olumsuz kök |
 | `h{b,i}` | birincil ve ikincil hata; `b:'bel'` belirsiz |
 | `am, om, tk, zr` | analiz modu, öğretmen, teknik, zorluk |
-| `gm, fv, et` | talimat kopyalandı, favori, modülün yazdığı eski neden |
+| `gm, fv, et` | talimat kopyalandı, favori, modülün `type` alanına yazdığı neden (elle yazılanda yoktur) |
+| `tr` | 1: doğru yaptım ama emin değildim (10.1) |
+| `esk` | 1: kayıt Yanlış defterinden geldiği için yanlış olduğu biliniyor (10.1) |
+| `gec` | önceki analizler `{id,d,ba,dc,b,i}`, son 10, hesaba girmez (10.1) |
 
 `S.wq[].rv.gc`: tekrar geçmişi `{id,d,ok}`. `S.pl.ay.hd`: günlük hedef.
 
 **Yalnız cihazda** (eşitlenmez): `hayat-oyun-pl-tercih` (son bölüm, dönem, mod), `hayat-oyun-pl-taslak` (masadaki yazılar, görsel yok).
 
 ## Sayım kuralları
+| `ba` | `dc` | Sonuç |
+|---|---|---|
+| yok | herhangi | Yanlış (eski defter kaydı) |
+| `-` | herhangi | Boş |
+| şık | aynı şık | Doğru |
+| şık | başka şık | Yanlış |
+| şık | yok | Doğrulanmadı; `esk` varsa Yanlış |
+
+- Sonuç saklanmaz, her açılışta hesaplanır. 10.0 ile yazılmış kayıtlar toplu değiştirilmedi.
+- Doğru, boş ve doğrulanmamış sorular hata dağılımına ve önerilere girmez.
+- "Öğrenildi" yalnız tekrarlarla olur, doğru cevapla olmaz.
 - Her soru birincil hatasıyla bir kez sayılır; ikincil hata ayrı gösterilir.
 - Genel başarı yalnız `S.qs` toplamından hesaplanır, yanlış defterinden değil.
 - Ortalama süreye yalnız süresi yazılmış çalışmalar girer. Net = doğru − yanlış ÷ 4.

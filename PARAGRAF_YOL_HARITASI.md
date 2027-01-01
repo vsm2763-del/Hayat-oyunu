@@ -2,8 +2,11 @@
 
 Her aşama, önceki onaylandıktan sonra başlar.
 
-## 1. aşama: mimari ve arayüz (bu sürüm)
+## 1. aşama: mimari ve arayüz (10.0)
 Beş ekran, çalışma ve soru kaydı, tekrar bağlantısı, demo, belgeler.
+
+## Aşama 1.1: bağımsız denetim düzeltmeleri (10.1, bu sürüm)
+Dört cevap durumu, etiket tutarlılığı, odak modu, yeni Zirve Rotası, kontrast. Ayrıntı: `PARAGRAF_ASAMA_1.1_RAPORU.md`.
 
 ## 2. aşama: kalıcı görsel ve Gemini raporu
 1. IndexedDB katmanı, sıkıştırma, depolama alanı bilgisi, elle temizlik

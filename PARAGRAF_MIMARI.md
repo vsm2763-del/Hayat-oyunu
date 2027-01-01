@@ -1,6 +1,6 @@
 # Paragraf Laboratuvarı: mimari
 
-Sürüm 10.0, dal `paragraf-10.0` (`ofis-9.0` üstüne kurulu, yayınlanmadı).
+Sürüm 10.1, dal `paragraf-10.1` (`paragraf-10.0` ve `ofis-9.0` üstüne kurulu, yayınlanmadı).
 
 ## Yer ve akış
 Akademi → Paragraf → Günlük Bakış, Çözüm Masası, Hata Haritası, Zirve Rotası, Tekrar Defteri. Hayat'ın `LAYOUT.ders.subs` listesine tek satır ve `<section id="paragraf">` eklendi. Son açılan bölüm cihazda hatırlanır.
@@ -12,10 +12,11 @@ Akademi → Paragraf → Günlük Bakış, Çözüm Masası, Hata Haritası, Zir
 | `veri.js` | Hesaplar, doğrulama ve tek veri kapısı `VK` |
 | `demo.js` | Yalnız bellekte duran örnek veri |
 | `cizim.js` | SVG simgeler, özgün illüstrasyonlar, grafikler |
+| `rota.js` | Zirve Rotası sahnesi (yatay ve dikey), yol, öğrenci çizimi |
 | `ekran.js` | Beş ekran, pencereler, olaylar |
 | `paragraf.css` | Açık ve koyu renk değişkenleri, kapsayıcı sorgulu düzen |
 | `derle.py` | Parçaları `android/index.template.html` ve `index.html` içine yerleştirir |
-| `test/` | `hesap.test.cjs` (tarayıcısız), `ekran.test.cjs` (Chrome) |
+| `test/` | `hesap.test.cjs` (tarayıcısız), `ekran.test.cjs` ve `asama11.test.cjs` (Chrome) |
 
 `index.html` içindeki PARAGRAF bölümleri elle değiştirilmez: `python3 paragraf/derle.py`. Ofis bölümleri `ofis/derle.py` ile üretilir; iki araç birbirinin bölümüne dokunmaz.
 
@@ -31,6 +32,14 @@ Modül kendi kapsamında çalışır ve Hayat'a yalnız `KPL` nesnesinden ulaş�
 | Aşağı çekip yenileme | Pencere ve görsel alanında devre dışı. |
 
 Yazmalar Hayat'ın `change()` yolundan geçer; bu yüzden XP, yedek, geri yükleme, profil ve GitHub eşitlemesi ek iş gerektirmeden çalışır. Veri sürümü (DV=6) değişmedi, geçiş adımı yok.
+
+## 1.1 ile gelen parçalar
+- **Tek sonuç kuralı.** `sonuc(w)` dört durum döndürür: `dogru`, `yanlis`, `bos`, `belirsiz` (Doğrulanmadı). Hata dağılımı, öneri ve rota yalnız buna bakar. Yanlış defteri, plan ve koç aynı kuralı `wqYan` ile uygular; eşitliği test denetler.
+- **Etiket sahipliği.** Modülün yazdığı neden `pl.et` ile işaretlidir ve cevap değişince temizlenir. Elle yazılan nedene dokunulmaz.
+- **Masa taslağı.** Her soru kendi başlangıç imzasıyla (`k0`) karşılaştırılır; fark varsa "kaydedilmemiş" görünür ve kaldırırken onay istenir.
+- **Odak modu.** `html.pl-odak` sınıfı menüleri gizler; cihaz izin verirse tam ekrana geçer, vermezse yalnız menüler gizlenir.
+- **Klavye.** `visualViewport` ve pencere boyu izlenir; yazılan alan görünür yere kaydırılır.
+- **Rota etiketleri.** Sabit piksel yok. Her etiketin gerçek boyutu ölçülür, çevresindeki aday yerler denenir, çakışmayan en düşük maliyetli düzen seçilir (`yerBul`). Sığmazsa önce etiketler kısalır; yine sığmazsa o etiket gizlenir, durak düğmesi ve alttaki liste kalır.
 
 ## Bilinçli kararlar
 - **Tek kayıt.** Çalışma `S.qs`, soru `S.wq` içinde durur. İkinci bir depo açılsaydı aynı test iki kez sayılırdı.
