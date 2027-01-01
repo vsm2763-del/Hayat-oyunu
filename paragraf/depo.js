@@ -45,8 +45,8 @@ function depoKur(ad){
     }).then(x=>{o.hata='';return x},e=>{o.hata=e&&e.message||'Görsel deposu açılamadı.';throw e}).finally(()=>{acilis=null});
     return acilis};
   /* f içindeki bütün istekler tek işlemdir: biri olmazsa hiçbiri yazılmaz. Yalnız işlem tamamlanınca başarılı sayılır. */
-  o.islem=async(adlar,mod,f)=>{const d=await o.ac();
-    return new Promise((ok,no)=>{let t,s,h;try{t=d.transaction(adlar,mod)}catch(e){return no(e)}
+  o.islem=async(adlar,mod,f,siki)=>{const d=await o.ac();
+    return new Promise((ok,no)=>{let t,s,h;try{t=siki?d.transaction(adlar,mod,{durability:'strict'}):d.transaction(adlar,mod)}catch(e){return no(e)}
       t.oncomplete=()=>ok(s);t.onabort=()=>no(h||t.error||new Error('İşlem yarıda kaldı.'));
       Promise.resolve().then(()=>f(t)).then(x=>{s=x},e=>{h=e;try{t.abort()}catch(x){no(e)}})})};
   /* bellekteki dizinler: yalnız bu profilin kayıtları, dosyalar hariç */
@@ -82,8 +82,10 @@ function depoKur(ad){
       for(const k of['gorsel','analiz']){const s=t.objectStore(k);for(const x of await istek(s.index('soru').getAll(soru)))if(x.pid===PID){s.delete(x.id);if(k==='gorsel')t.objectStore('dosya').delete(x.id)}}
       const m=await istek(t.objectStore('metin').get(soru));if(m&&m.pid===PID)t.objectStore('metin').delete(soru)});
     for(const g of o.hepsi(soru))urlBirak(g.id);for(const[k,x]of o.G)if(x.soru===soru)o.G.delete(k);for(const[k,x]of o.A)if(x.soru===soru)o.A.delete(k);o.M.delete(soru);o.sira=null;duyur()};
-  o.profilSil=pid=>o.islem(['gorsel','dosya','metin','analiz'],'readwrite',async t=>{for(const k of['gorsel','metin','analiz']){const s=t.objectStore(k);for(const x of await istek(s.getAll()))if(x.pid===pid){s.delete(x[s.keyPath]);if(k==='gorsel')t.objectStore('dosya').delete(x.id)}}});
+  o.profilSil=pid=>o.islem(['gorsel','dosya','metin','analiz','ayar'],'readwrite',async t=>{t.objectStore('ayar').delete('geriYukleme@'+pid);for(const k of['gorsel','metin','analiz']){const s=t.objectStore(k);for(const x of await istek(s.getAll()))if(x.pid===pid){s.delete(x[s.keyPath]);if(k==='gorsel')t.objectStore('dosya').delete(x.id)}}});
   o.ayar=async(id,f)=>o.islem(['ayar'],f?'readwrite':'readonly',async t=>{const s=t.objectStore('ayar'),x=await istek(s.get(id));if(!f)return x;const y=f(x);if(y===null)s.delete(id);else if(y)s.put({...y,id});return y});
+  /* geri yükleme ve kurtarma: bütün tablolar tek işlemde, tarayıcıdan diske indiği onayı istenerek */
+  o.toplu=async f=>{const r=await o.islem(['gorsel','dosya','metin','analiz','ayar'],'readwrite',f,true);duyur();return r};
   const duyur=()=>{if(kanal)try{kanal.postMessage({ad,pid:PID,s:SEKME})}catch(e){}};
   o.kapat=()=>{if(db){db.close();db=null}};
   return o}
@@ -130,6 +132,8 @@ const KORUMA={
   onay:['metin henüz kontrol edilmediği için','Metni kontrol ettiğini onaylamadın'],
   cozum:['bu görselin içeriği yazıya aktarılmadığı için','İçeriği yalnız bu görselde'],
   analiz:['analiz tamamlanmadığı için','Analiz tamamlanmadığı için görsel saklanıyor'],
+  yedek:['yedekten geri geldiği ve temizlemeyi onaylamadığın için','Yedekten geldi, temizleme onayını bekliyor'],
+  bilgi:['yedekte saklama süresi yazmadığı için','Yedekte saklama süresi yazmıyor'],
   saat:['cihazın tarihi doğrulanamadığı için','Cihazın tarihi doğrulanamadı']};
 /* Tek karar yeri. g: görsel bilgisi; c: {w: soru kaydı, taslak, m: metin, analiz: kayıtlı analiz var mı}; t: şimdi.
    Yalnız k==='uygun' silinebilir. Emin olunamayan her durum korumaya düşer. */
@@ -142,6 +146,8 @@ function gorselKarar(g,c,t){const r=k=>({k,doldu:!!g.bitis&&t>=g.bitis,koru:k in
   const e=metinEksik(c.m);if(e)return r(e);
   if((g.rol==='cozum'||g.rol==='diger')&&!g.izin)return r('cozum');
   if(x.bekler||x.p.gm&&!c.analiz)return r('analiz');
+  /* yedekten süresi geçmiş ya da süre bilgisi eksik gelen görsel: kullanıcı karar verene kadar silinmez */
+  if(g.ony)return r(g.ony==='bilgi'?'bilgi':'yedek');
   if(!g.bitis)return r('suresiz');
   if(!Number.isFinite(g.ct)||!Number.isFinite(g.bitis)||g.ct>t+10*DKMS||g.bitis<g.ct)return r('saat');
   return r(t>=g.bitis?'uygun':'bekle')}
@@ -154,7 +160,7 @@ function kararYazi(g,k,t){const gun=g.sure?g.sure+' gün doldu':'Süresi doldu';
   if(k.koru)return k.doldu?(k.k==='analiz'?KORUMA.analiz[1]+'.':`${gun} — ${KORUMA[k.k][0]} korundu.`):KORUMA[k.k][1]+(k.k==='analiz'?'.':'. Otomatik silinmez.');
   if(k.k==='suresiz')return'Süresiz saklanıyor.';if(k.k==='uygun')return gun+'. İlk kontrolde temizlenecek, soru ve analiz kalacak.';
   return`Otomatik temizlemeye ${kalanYazi(g.bitis-t)}.`}
-const masaTaslaklari=()=>new Set((DEMO?(MASA.d||{l:[]}):MASA.g).l.filter(q=>!q.id).map(q=>q.yid));
+const masaTaslaklari=()=>new Set([...(DEMO?(MASA.d||{l:[]}):MASA.g).l.filter(q=>!q.id),...(DEMO?[]:kuyruk())].map(q=>q.yid));
 const baglam=(dp,S,soru,tas)=>({w:(S.wq||[]).find(w=>w.id===soru)||null,taslak:tas.has(soru),m:dp.M.get(soru),analiz:dp.analizler(soru).length>0});
 /* bir sorunun bütün görselleri için kararlar; W: kimlikten kayda dizin (uzun listelerde) */
 function gorselKararlari(t=Date.now()){const dp=DP(),S=D(),W=new Map((S.wq||[]).map(w=>[w.id,w])),tas=masaTaslaklari();
@@ -178,6 +184,7 @@ const KONTROL='hayat-oyun-pl-kontrol';
 try{const o=JSON.parse(localStorage.getItem(KONTROL)||'{}');if(o&&Number.isFinite(o.t))temizlikSonu={t:o.t,n:o.n|0,neden:String(o.neden||'')}}catch(e){}
 async function temizle(elle=false,grup=5){if(temizlikSuruyor)return null;temizlikSuruyor=true;const dp=DP(),demo=!!DEMO,t0=Date.now(),sil=[];let neden='';
   try{await dp.ac();
+    if(!demo&&await yarimVar())return{n:0,neden:'yukleme'};
     const al=await dp.ayar('kilit',k=>k&&k.kim!==SEKME&&Math.abs(Date.now()-k.t)<KILIT?undefined:{kim:SEKME,t:Date.now()});
     if(!al)return{n:0,neden:'baska'};
     await bellekKoru(dp);

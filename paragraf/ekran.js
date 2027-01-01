@@ -17,10 +17,11 @@ let OZ={bas:'',son:''};
 const dk2=()=>T.e==='harita'?'fh':'f',suz=()=>donem(T[dk2()],OZ.bas,OZ.son);
 const donemSec=()=>`<div class="pl-don"><label class="pl-sec">${sim('takvim')}<select data-dg="donem" aria-label="Dönem">${secenek(DONEM,T[dk2()])}</select></label>${T[dk2()]==='ozel'?`<div class="pl-oz"><label>Başlangıç<input type="date" data-dg="bas" max="${K.TK}" value="${OZ.bas}"></label><label>Bitiş<input type="date" data-dg="son" max="${K.TK}" value="${OZ.son}"></label>${OZ.bas&&OZ.son&&OZ.bas>OZ.son?'<p class="pl-ht" role="alert">Başlangıç, bitişten sonra olamaz. Şimdilik tüm zamanlar gösteriliyor.</p>':!OZ.bas||!OZ.son?'<p class="pl-mut">İki tarihi de seç. Şimdilik tüm zamanlar gösteriliyor.</p>':''}</div>`:''}</div>`;
 /* --- pencere --- */
-let penKapan=null;
+let penKapan=null,penKilit=false;/* geri yükleme sürerken pencere kapanmaz, arkadaki kayıtlar değiştirilemez */
 function ac(h,c=''){pen.className='pl pl-pen '+c;pen.innerHTML=`<button type="button" class="pl-x" data-pl="kapat" aria-label="Kapat">${sim('carpi')}</button>${h}`;if(!pen.open){ipu.hidden=true;pen.showModal();pen.focus({preventScroll:true})}pen.scrollTop=0}
 /* kapanış olayı gecikmeli gelir; arada yeni pencere açıldıysa ona dokunmaz */
-const penTemiz=()=>{pen.innerHTML='';const f=penKapan;penKapan=null;if(f)f()},kapa=()=>{if(pen.open){pen.close();penTemiz()}};
+const penTemiz=()=>{pen.innerHTML='';const f=penKapan;penKapan=null;if(f)f()},kapa=()=>{if(pen.open&&!penKilit){pen.close();penTemiz()}};
+pen.addEventListener('cancel',e=>{if(penKilit)e.preventDefault()});
 pen.addEventListener('close',()=>{if(!pen.open)penTemiz()});
 let basPen=false;pen.addEventListener('pointerdown',e=>{basPen=e.target===pen});pen.addEventListener('click',e=>{if(e.target===pen&&basPen&&!pen.querySelector('form'))kapa()});
 /* ---------- üst gezinme ---------- */
@@ -91,6 +92,23 @@ const esle=(q,w)=>{q.k0=imza(q.f);q.n0=w&&w.note||''};
 const masaEsle=()=>DP().hazir&&M().l.forEach(q=>{const w=q.id&&VK.bul(q.id);if(w&&!kirli(q)){const{am,om}=q.f;q.f={...pToF(w),am,om};esle(q,w)}});
 let yazilamadi=false;
 const dolu=q=>['ba','dc','nd','ne','st','not','hb','no','sn','ok','gv','tl','mt','mk','sA','sB','sC','sD','sE'].some(k=>q.f[k]);
+/* --- bekleme kuyruğu: yedekten gelip masaya sığmayan taslaklar. Ayrı anahtarda durur, eşitlenmez; masadaki 20 sınırı değişmez --- */
+const TB='hayat-oyun-pl-bekleyen',TKIM=/^w[\w-]{5,40}$/;let kyHam=null,kyL=[];
+const taslakOku=x=>{const q=yeniQ(x&&x.f||{});return x&&TKIM.test(x.yid||'')?{f:q.f,yid:x.yid}:null};
+function kuyruk(){let h='';try{h=localStorage.getItem(TB)||''}catch(e){}if(h!==kyHam){kyHam=h;try{const o=JSON.parse(h||'[]');kyL=Array.isArray(o)?o.map(taslakOku).filter(Boolean):[]}catch(e){kyL=[]}}return kyL.filter(q=>!MASA.g.l.some(x=>x.yid===q.yid))}
+function kuyrukYaz(l){try{if(l.length){const h=JSON.stringify(l.map(({f,yid})=>({f,yid})));localStorage.setItem(TB,h);return localStorage.getItem(TB)===h}localStorage.removeItem(TB);return true}catch(e){return false}}
+const bosYer=()=>20-MASA.g.l.length+MASA.g.l.filter(q=>!q.id&&!doluQ(q)).length;
+/* taslakları masaya, sığmayanı kuyruğa koyar; hepsi yazılamadıysa false. Zaten olan kimlik ikinci kez eklenmez */
+function taslakYerles(l){const m=MASA.g,k=kuyruk().slice(),var2=new Set([...m.l,...k].map(q=>q.yid)),yeni=new Set;let masa=0,sira=0;
+  for(const q of l){if(var2.has(q.yid))continue;var2.add(q.yid);const b=m.l.findIndex(x=>!x.id&&!doluQ(x)&&!yeni.has(x.yid)),y=yeniQ(q.f,{yid:q.yid});if(b>=0)m.l[b]=y;else if(m.l.length<20)m.l.push(y);else{k.push({f:y.f,yid:y.yid});sira++;continue}yeni.add(y.yid);masa++}
+  if(masa)taslak();return{ok:!(masa&&yazilamadi)&&(!sira||kuyrukYaz(k)),masa,sira}}
+/* kuyruktan masaya: önce masa yazılır, sonra kuyruk; arada kesilirse taslak iki yerde de durur, açılışta tekilleşir */
+function kuyrukAl(){if(akisSur())return K.toast('Görsel aktarımı sürüyor, bitmesini bekle');const fr=ic.querySelector('[data-f=masa]');if(fr)masaOku(fr);const m=MASA.g,k=kuyruk(),eski=m.l,ei=m.i;
+  /* defterde kayıtlı ve değişmemiş sorular masadan iner; defterde durur */if(bosYer()<k.length)m.l=m.l.filter(q=>!q.id||kirli(q));if(!m.l.length)m.l=[yeniQ()];
+  const n=Math.min(bosYer(),k.length);if(n<1){m.l=eski;m.i=ei;return K.toast('Masa dolu. Önce birkaç soruyu deftere kaydet ya da masadan kaldır.')}
+  const al=k.slice(0,n);for(const q of al){const y=yeniQ(q.f,{yid:q.yid}),b=m.l.findIndex(x=>!x.id&&!doluQ(x)&&!al.some(a=>a.yid===x.yid)),v=m.l.findIndex(x=>x.yid===q.yid);if(v>=0)continue;if(b>=0)m.l[b]=y;else m.l.push(y)}
+  m.i=Math.max(0,m.l.findIndex(x=>x.yid===al[0].yid));taslak();if(yazilamadi){m.l=eski;m.i=ei;taslak();return K.toast('Yer yok, taslaklar sırada duruyor')}
+  kuyrukYaz(k.slice(n));ciz(1);K.toast(`${n} taslak masaya alındı${k.length>n?`, ${k.length-n} taslak hâlâ sırada`:''}`)}
 function taslak(){if(VK.demo())return;const m=MASA.g;try{if(m.l.length===1&&!m.l[0].id&&GERCEK.hazir&&!doluQ(m.l[0]))localStorage.removeItem(TS);else localStorage.setItem(TS,JSON.stringify({l:m.l.map(q=>({f:q.f,id:q.id,yid:q.yid,tp:q.tp||'',k0:q.k0||'',n0:q.n0||''})),i:m.i}));yazilamadi=false}catch(e){yazilamadi=true;const n=kok.querySelector('.pl-tsl');if(n)n.textContent='Taslak saklanamadı, depolama alanı dolu. Soruyu kaydetmeden sayfadan çıkma.'}}
 const siklar=(k,a,v,cok,bos)=>`<fieldset class="pl-sk" data-k="${k}"><legend>${a}</legend>${[...SIK,...(bos?['-']:[])].map(x=>`<label><input type="${cok?'checkbox':'radio'}" name="${k}" value="${x}"${(cok?(v||[]).includes(x):v===x)?' checked':''}><span>${x==='-'?'Boş':x}</span></label>`).join('')}</fieldset>`;
 const ikili=(k,a,v)=>`<fieldset class="pl-sk iki"><legend>${a}</legend>${[['1','Evet'],['0','Hayır']].map(([x,t])=>`<label><input type="radio" name="${k}" value="${x}"${v===x?' checked':''}><span>${t}</span></label>`).join('')}</fieldset>`;
@@ -106,7 +124,7 @@ ${gl.length>1?`<div class="pl-ks" role="group" aria-label="Bu sorunun görseller
    :VK.demo()&&m.i===0?`<article class="pl-ors"><span class="pl-et">Örnek soru</span><p>${ORNEK.p.map((t,i)=>i===2?`<mark>${t}</mark>`:t).join(' ')}</p><b>${ORNEK.s}</b><ol>${ORNEK.k.map((t,i)=>`<li class="${f.ba===SIK[i]?'sec':''}"><i>${SIK[i]}${f.ba===SIK[i]?DAIRE:''}</i>${t}</li>`).join('')}</ol></article>`
    :gorselsizE(q,sid);
   return baslik(kutu('deney'),AD[1],1,KITAPLAR)+`<div class="pl-blm" role="group" aria-label="Masa bölümü">${dg('bolum:sol',sim('resim')+'Soru','',` aria-pressed="${mB==='sol'}"`)}${dg('bolum:sag',sim('defter')+'Cevabım','',` aria-pressed="${mB==='sag'}"`)}</div>
-${tp.length>1?`<div class="pl-tpb" role="status"><b>${tp.indexOf(q)+1} / ${tp.length} soru</b><span>Kaydedilenler: ${tp.filter(x=>x.id).length}</span><span>Bekleyenler: ${tp.filter(x=>!x.id&&x!==q).length}</span><span>Aktif soru: ${tp.indexOf(q)+1}</span></div>`:''}<div class="pl-ms" data-b="${mB}"><section class="pl-sol"><div class="pl-sb"><div class="pl-sr2">${dg('sira:-1',sim('sol'),'ikon',` aria-label="Önceki soru"${m.i?'':' disabled'}`)}<b>Soru ${m.i+1} / ${n}</b>${dg('sira:1',sim('sag'),'ikon',` aria-label="Sonraki soru"${m.i<n-1?'':' disabled'}`)}</div>${q.id?'<span class="pl-p iyi">Defterde</span>':''}<span class="pl-bo"></span>${od?(VK.demo()?'<span class="pl-p pl-dmk">Demo<span> verisi</span></span>':'')+dg('odak',sim('carpi')+'Çık','pl-odc',' aria-label="Odak modundan çık" title="Odak modundan çık"'):dg('genis',sim('genis')+'<span>'+(kl.contains('pl-genis')?'Menüyü göster':'Geniş masa')+'</span>','hafif gns',' title="Uygulama menüsünü gizler"')+dg('odak',sim('sigdir')+'<span>Odak modu</span>','hafif ods',' aria-label="Odak modu" title="Yalnız soru ve cevap alanı kalır"')}</div>
+${tp.length>1?`<div class="pl-tpb" role="status"><b>${tp.indexOf(q)+1} / ${tp.length} soru</b><span>Kaydedilenler: ${tp.filter(x=>x.id).length}</span><span>Bekleyenler: ${tp.filter(x=>!x.id&&x!==q).length}</span><span>Aktif soru: ${tp.indexOf(q)+1}</span></div>`:''}${!VK.demo()&&kuyruk().length?`<div class="pl-dgm" data-kuyruk>${sim('saat')}<p><b>${kuyruk().length} taslak sırada bekliyor.</b> Yedekten geldiler, masada yer olmadığı için ayrı tutuluyorlar. Görselleri de duruyor.</p>${dg('kuyrukal','Masaya al')}</div>`:''}<div class="pl-ms" data-b="${mB}"><section class="pl-sol"><div class="pl-sb"><div class="pl-sr2">${dg('sira:-1',sim('sol'),'ikon',` aria-label="Önceki soru"${m.i?'':' disabled'}`)}<b>Soru ${m.i+1} / ${n}</b>${dg('sira:1',sim('sag'),'ikon',` aria-label="Sonraki soru"${m.i<n-1?'':' disabled'}`)}</div>${q.id?'<span class="pl-p iyi">Defterde</span>':''}<span class="pl-bo"></span>${od?(VK.demo()?'<span class="pl-p pl-dmk">Demo<span> verisi</span></span>':'')+dg('odak',sim('carpi')+'Çık','pl-odc',' aria-label="Odak modundan çık" title="Odak modundan çık"'):dg('genis',sim('genis')+'<span>'+(kl.contains('pl-genis')?'Menüyü göster':'Geniş masa')+'</span>','hafif gns',' title="Uygulama menüsünü gizler"')+dg('odak',sim('sigdir')+'<span>Odak modu</span>','hafif ods',' aria-label="Odak modu" title="Yalnız soru ve cevap alanı kalır"')}</div>
 ${gor}
 <div class="pl-dz pl-yd">${ekle(g?'Görsel ekle':'Ekran görüntüsü seç',g||VK.demo()?'':'ana')}${KAMERA?ekle('Fotoğraf çek','',' capture="environment"'):''}${PANO?dg('yapistir',sim('pano')+'Yapıştır'):''}${dg('yenisoru',sim('artik')+'Görselsiz soru')}${n>1?dg('masadan',sim('cop')+'Masadan kaldır','hafif'):''}</div>
 <details class="pl-ac"><summary>İşaretleme araçları</summary><div class="pl-ar">${arac.map(([s,a])=>`<button type="button" disabled aria-label="${a}" title="${a}">${sim(s)}</button>`).join('')}</div>${sonra()}</details></section>
@@ -307,6 +325,7 @@ const EY={kapat:kapa,git,calis:()=>calisAc(),plan:planAc,demo:a=>demoAc(a==='1')
   hedef:()=>ac(`<form class="pl-f" data-f="hedef" novalidate><h3>Günlük hedefin</h3><label>Günde kaç paragraf sorusu?<input name="hd" inputmode="numeric" maxlength="3" value="${VK.hedef()}"></label>${VK.hedefVar()?'':'<p class="pl-mut">20 yalnız bir başlangıç değeri. Kendi düzenine göre değiştir.</p>'}<p class="pl-ht" role="alert" hidden></p><div class="pl-dz son">${dg('kapat','Vazgeç')}<button class="pl-b ana">Kaydet</button></div></form>`),
   csil:(a,b)=>emin(b,()=>VK.calismaSil(a)),
   masac:()=>{kapa();const q=Q();if(masaKaynak&&!dolu(q))Object.assign(q.f,kaynakF(masaKaynak),{st:masaKaynak.st||''});git('masa')},
+  kuyrukal:()=>kuyrukAl(),
   sira:a=>{const m=M(),fr=ic.querySelector('[data-f=masa]');if(fr)masaOku(fr);m.i=Math.min(m.l.length-1,Math.max(0,m.i+ +a));taslak();ciz(1)},masaya:a=>{kapa();M().i=+a;taslak();ciz(1)},
   yenisoru:()=>{const m=M(),fr=ic.querySelector('[data-f=masa]');if(fr)masaOku(fr);if(m.l.length>=20)return K.toast('Masada en fazla 20 soru durabilir');m.l.push(yeniQ(kaynakF(Q().f)));m.i=m.l.length-1;taslak();ciz(1)},
   temiz:()=>{kapa();const m=M(),f=kaynakF(Q().f);m.l=[...m.l.filter(kirli).slice(0,19),yeniQ(f)];m.i=m.l.length-1;taslak();ciz(1)},

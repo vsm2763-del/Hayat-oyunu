@@ -2,7 +2,7 @@
    Ortam: CHROME (tarayıcı yolu), PW (playwright modülü), VERI (isteğe bağlı Hayat yedeği), ESKI (isteğe bağlı eski index.html), CIKTI (ekran görüntüsü klasörü) */
 const {chromium}=require(process.env.PW||'playwright'),fs=require('fs'),P=require('path'),A=require('assert');
 /* Sayfalar yerel sunucudan açılır: Chromium file:// yenilemelerinin bir kısmında localStorage'ın eski halini okuyor (boş sayfada da oluyor), http'de olmuyor. */
-const KAPI=21000+process.pid%20000,YEREL='http://127.0.0.1:'+KAPI+'/',DOSYA=P.resolve(__dirname,'../../index.html'),sayfalar={'index.html':DOSYA};
+const KAPI=21000+process.pid%20000,YEREL='http://127.0.0.1:'+KAPI+'/',DOSYA=P.resolve(process.env.SINANAN||P.join(__dirname,'../../index.html')),sayfalar={'index.html':DOSYA};
 const ver=(ad,yol)=>{sayfalar[ad]=yol;return YEREL+ad};
 const SAYFA=YEREL+'index.html',CIKTI=process.env.CIKTI,VERI=process.env.VERI&&fs.readFileSync(process.env.VERI,'utf8');
 let b,gecen=0,kalan=0;

@@ -1036,7 +1036,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='11.0';
+const APPV='11.1';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -2991,6 +2991,7 @@ color:var(--i1);font-family:var(--fb,inherit);font-size:16px;line-height:1.45}
 @container (max-width:619px){:root:root .pl-sb{flex-wrap:nowrap;gap:5px}:root:root .pl-odc{padding:0 11px}}
 :root:root .pl-dpb{min-height:46px}:root:root .pl-ga>.pl-b:not(.ikon){padding:0 13px}:root:root .pl-uy{align-items:center}:root:root .pl-uy>.pl-i{flex:none;color:var(--v)}:root:root .pl-uy.hata,:root:root .pl-uy.hata b{color:var(--kot)}:root:root .pl-uy .pl-b{margin-left:auto}:root:root .pl-uy>span{flex:1;min-width:0}
 :root:root .pl-ks{display:flex;gap:8px;overflow-x:auto;padding:2px}:root:root .pl-ks button{flex:none;display:grid;gap:3px;justify-items:center;padding:5px;border:2px solid var(--c0);border-radius:12px;background:var(--z);color:var(--i1);font:600 14px var(--fb,inherit);cursor:pointer;box-shadow:none}:root:root .pl-ks button[aria-pressed=true]{border-color:var(--v);background:var(--ks)}:root:root .pl-ks canvas,:root:root .pl-dpl canvas{border-radius:7px;background:#fff;display:block}
+:root:root [data-kuyruk]{margin-bottom:10px}
 :root:root .pl-tpb{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-bottom:10px;padding:9px 16px;border-radius:14px;background:var(--ks);font-size:15px}:root:root .pl-tpb b{font:700 18px var(--fd,serif)}
 :root:root .pl-kay.cift{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}:root:root .pl-kay.cift p{grid-column:1/-1}:root:root .pl-kay.cift .pl-b{padding:9px 10px}
 :root:root .pl-sm{display:grid!important;grid-template-columns:30px minmax(0,1fr);align-items:center}:root:root .pl-sm b{font:700 18px var(--fd,serif);color:var(--v)}:root:root .pl .pl-sm textarea{margin-top:0;min-height:46px}:root:root .pl-mts>*:not(summary)+*{margin-top:10px}:root:root .pl-tik{cursor:pointer}:root:root .pl-tik b{font-weight:700}
@@ -3231,8 +3232,8 @@ function depoKur(ad){
     }).then(x=>{o.hata='';return x},e=>{o.hata=e&&e.message||'Görsel deposu açılamadı.';throw e}).finally(()=>{acilis=null});
     return acilis};
   /* f içindeki bütün istekler tek işlemdir: biri olmazsa hiçbiri yazılmaz. Yalnız işlem tamamlanınca başarılı sayılır. */
-  o.islem=async(adlar,mod,f)=>{const d=await o.ac();
-    return new Promise((ok,no)=>{let t,s,h;try{t=d.transaction(adlar,mod)}catch(e){return no(e)}
+  o.islem=async(adlar,mod,f,siki)=>{const d=await o.ac();
+    return new Promise((ok,no)=>{let t,s,h;try{t=siki?d.transaction(adlar,mod,{durability:'strict'}):d.transaction(adlar,mod)}catch(e){return no(e)}
       t.oncomplete=()=>ok(s);t.onabort=()=>no(h||t.error||new Error('İşlem yarıda kaldı.'));
       Promise.resolve().then(()=>f(t)).then(x=>{s=x},e=>{h=e;try{t.abort()}catch(x){no(e)}})})};
   /* bellekteki dizinler: yalnız bu profilin kayıtları, dosyalar hariç */
@@ -3268,8 +3269,10 @@ function depoKur(ad){
       for(const k of['gorsel','analiz']){const s=t.objectStore(k);for(const x of await istek(s.index('soru').getAll(soru)))if(x.pid===PID){s.delete(x.id);if(k==='gorsel')t.objectStore('dosya').delete(x.id)}}
       const m=await istek(t.objectStore('metin').get(soru));if(m&&m.pid===PID)t.objectStore('metin').delete(soru)});
     for(const g of o.hepsi(soru))urlBirak(g.id);for(const[k,x]of o.G)if(x.soru===soru)o.G.delete(k);for(const[k,x]of o.A)if(x.soru===soru)o.A.delete(k);o.M.delete(soru);o.sira=null;duyur()};
-  o.profilSil=pid=>o.islem(['gorsel','dosya','metin','analiz'],'readwrite',async t=>{for(const k of['gorsel','metin','analiz']){const s=t.objectStore(k);for(const x of await istek(s.getAll()))if(x.pid===pid){s.delete(x[s.keyPath]);if(k==='gorsel')t.objectStore('dosya').delete(x.id)}}});
+  o.profilSil=pid=>o.islem(['gorsel','dosya','metin','analiz','ayar'],'readwrite',async t=>{t.objectStore('ayar').delete('geriYukleme@'+pid);for(const k of['gorsel','metin','analiz']){const s=t.objectStore(k);for(const x of await istek(s.getAll()))if(x.pid===pid){s.delete(x[s.keyPath]);if(k==='gorsel')t.objectStore('dosya').delete(x.id)}}});
   o.ayar=async(id,f)=>o.islem(['ayar'],f?'readwrite':'readonly',async t=>{const s=t.objectStore('ayar'),x=await istek(s.get(id));if(!f)return x;const y=f(x);if(y===null)s.delete(id);else if(y)s.put({...y,id});return y});
+  /* geri yükleme ve kurtarma: bütün tablolar tek işlemde, tarayıcıdan diske indiği onayı istenerek */
+  o.toplu=async f=>{const r=await o.islem(['gorsel','dosya','metin','analiz','ayar'],'readwrite',f,true);duyur();return r};
   const duyur=()=>{if(kanal)try{kanal.postMessage({ad,pid:PID,s:SEKME})}catch(e){}};
   o.kapat=()=>{if(db){db.close();db=null}};
   return o}
@@ -3316,6 +3319,8 @@ const KORUMA={
   onay:['metin henüz kontrol edilmediği için','Metni kontrol ettiğini onaylamadın'],
   cozum:['bu görselin içeriği yazıya aktarılmadığı için','İçeriği yalnız bu görselde'],
   analiz:['analiz tamamlanmadığı için','Analiz tamamlanmadığı için görsel saklanıyor'],
+  yedek:['yedekten geri geldiği ve temizlemeyi onaylamadığın için','Yedekten geldi, temizleme onayını bekliyor'],
+  bilgi:['yedekte saklama süresi yazmadığı için','Yedekte saklama süresi yazmıyor'],
   saat:['cihazın tarihi doğrulanamadığı için','Cihazın tarihi doğrulanamadı']};
 /* Tek karar yeri. g: görsel bilgisi; c: {w: soru kaydı, taslak, m: metin, analiz: kayıtlı analiz var mı}; t: şimdi.
    Yalnız k==='uygun' silinebilir. Emin olunamayan her durum korumaya düşer. */
@@ -3328,6 +3333,8 @@ function gorselKarar(g,c,t){const r=k=>({k,doldu:!!g.bitis&&t>=g.bitis,koru:k in
   const e=metinEksik(c.m);if(e)return r(e);
   if((g.rol==='cozum'||g.rol==='diger')&&!g.izin)return r('cozum');
   if(x.bekler||x.p.gm&&!c.analiz)return r('analiz');
+  /* yedekten süresi geçmiş ya da süre bilgisi eksik gelen görsel: kullanıcı karar verene kadar silinmez */
+  if(g.ony)return r(g.ony==='bilgi'?'bilgi':'yedek');
   if(!g.bitis)return r('suresiz');
   if(!Number.isFinite(g.ct)||!Number.isFinite(g.bitis)||g.ct>t+10*DKMS||g.bitis<g.ct)return r('saat');
   return r(t>=g.bitis?'uygun':'bekle')}
@@ -3340,7 +3347,7 @@ function kararYazi(g,k,t){const gun=g.sure?g.sure+' gün doldu':'Süresi doldu';
   if(k.koru)return k.doldu?(k.k==='analiz'?KORUMA.analiz[1]+'.':`${gun} — ${KORUMA[k.k][0]} korundu.`):KORUMA[k.k][1]+(k.k==='analiz'?'.':'. Otomatik silinmez.');
   if(k.k==='suresiz')return'Süresiz saklanıyor.';if(k.k==='uygun')return gun+'. İlk kontrolde temizlenecek, soru ve analiz kalacak.';
   return`Otomatik temizlemeye ${kalanYazi(g.bitis-t)}.`}
-const masaTaslaklari=()=>new Set((DEMO?(MASA.d||{l:[]}):MASA.g).l.filter(q=>!q.id).map(q=>q.yid));
+const masaTaslaklari=()=>new Set([...(DEMO?(MASA.d||{l:[]}):MASA.g).l.filter(q=>!q.id),...(DEMO?[]:kuyruk())].map(q=>q.yid));
 const baglam=(dp,S,soru,tas)=>({w:(S.wq||[]).find(w=>w.id===soru)||null,taslak:tas.has(soru),m:dp.M.get(soru),analiz:dp.analizler(soru).length>0});
 /* bir sorunun bütün görselleri için kararlar; W: kimlikten kayda dizin (uzun listelerde) */
 function gorselKararlari(t=Date.now()){const dp=DP(),S=D(),W=new Map((S.wq||[]).map(w=>[w.id,w])),tas=masaTaslaklari();
@@ -3364,6 +3371,7 @@ const KONTROL='hayat-oyun-pl-kontrol';
 try{const o=JSON.parse(localStorage.getItem(KONTROL)||'{}');if(o&&Number.isFinite(o.t))temizlikSonu={t:o.t,n:o.n|0,neden:String(o.neden||'')}}catch(e){}
 async function temizle(elle=false,grup=5){if(temizlikSuruyor)return null;temizlikSuruyor=true;const dp=DP(),demo=!!DEMO,t0=Date.now(),sil=[];let neden='';
   try{await dp.ac();
+    if(!demo&&await yarimVar())return{n:0,neden:'yukleme'};
     const al=await dp.ayar('kilit',k=>k&&k.kim!==SEKME&&Math.abs(Date.now()-k.t)<KILIT?undefined:{kim:SEKME,t:Date.now()});
     if(!al)return{n:0,neden:'baska'};
     await bellekKoru(dp);
@@ -3703,10 +3711,11 @@ let OZ={bas:'',son:''};
 const dk2=()=>T.e==='harita'?'fh':'f',suz=()=>donem(T[dk2()],OZ.bas,OZ.son);
 const donemSec=()=>`<div class="pl-don"><label class="pl-sec">${sim('takvim')}<select data-dg="donem" aria-label="Dönem">${secenek(DONEM,T[dk2()])}</select></label>${T[dk2()]==='ozel'?`<div class="pl-oz"><label>Başlangıç<input type="date" data-dg="bas" max="${K.TK}" value="${OZ.bas}"></label><label>Bitiş<input type="date" data-dg="son" max="${K.TK}" value="${OZ.son}"></label>${OZ.bas&&OZ.son&&OZ.bas>OZ.son?'<p class="pl-ht" role="alert">Başlangıç, bitişten sonra olamaz. Şimdilik tüm zamanlar gösteriliyor.</p>':!OZ.bas||!OZ.son?'<p class="pl-mut">İki tarihi de seç. Şimdilik tüm zamanlar gösteriliyor.</p>':''}</div>`:''}</div>`;
 /* --- pencere --- */
-let penKapan=null;
+let penKapan=null,penKilit=false;/* geri yükleme sürerken pencere kapanmaz, arkadaki kayıtlar değiştirilemez */
 function ac(h,c=''){pen.className='pl pl-pen '+c;pen.innerHTML=`<button type="button" class="pl-x" data-pl="kapat" aria-label="Kapat">${sim('carpi')}</button>${h}`;if(!pen.open){ipu.hidden=true;pen.showModal();pen.focus({preventScroll:true})}pen.scrollTop=0}
 /* kapanış olayı gecikmeli gelir; arada yeni pencere açıldıysa ona dokunmaz */
-const penTemiz=()=>{pen.innerHTML='';const f=penKapan;penKapan=null;if(f)f()},kapa=()=>{if(pen.open){pen.close();penTemiz()}};
+const penTemiz=()=>{pen.innerHTML='';const f=penKapan;penKapan=null;if(f)f()},kapa=()=>{if(pen.open&&!penKilit){pen.close();penTemiz()}};
+pen.addEventListener('cancel',e=>{if(penKilit)e.preventDefault()});
 pen.addEventListener('close',()=>{if(!pen.open)penTemiz()});
 let basPen=false;pen.addEventListener('pointerdown',e=>{basPen=e.target===pen});pen.addEventListener('click',e=>{if(e.target===pen&&basPen&&!pen.querySelector('form'))kapa()});
 /* ---------- üst gezinme ---------- */
@@ -3777,6 +3786,23 @@ const esle=(q,w)=>{q.k0=imza(q.f);q.n0=w&&w.note||''};
 const masaEsle=()=>DP().hazir&&M().l.forEach(q=>{const w=q.id&&VK.bul(q.id);if(w&&!kirli(q)){const{am,om}=q.f;q.f={...pToF(w),am,om};esle(q,w)}});
 let yazilamadi=false;
 const dolu=q=>['ba','dc','nd','ne','st','not','hb','no','sn','ok','gv','tl','mt','mk','sA','sB','sC','sD','sE'].some(k=>q.f[k]);
+/* --- bekleme kuyruğu: yedekten gelip masaya sığmayan taslaklar. Ayrı anahtarda durur, eşitlenmez; masadaki 20 sınırı değişmez --- */
+const TB='hayat-oyun-pl-bekleyen',TKIM=/^w[\w-]{5,40}$/;let kyHam=null,kyL=[];
+const taslakOku=x=>{const q=yeniQ(x&&x.f||{});return x&&TKIM.test(x.yid||'')?{f:q.f,yid:x.yid}:null};
+function kuyruk(){let h='';try{h=localStorage.getItem(TB)||''}catch(e){}if(h!==kyHam){kyHam=h;try{const o=JSON.parse(h||'[]');kyL=Array.isArray(o)?o.map(taslakOku).filter(Boolean):[]}catch(e){kyL=[]}}return kyL.filter(q=>!MASA.g.l.some(x=>x.yid===q.yid))}
+function kuyrukYaz(l){try{if(l.length){const h=JSON.stringify(l.map(({f,yid})=>({f,yid})));localStorage.setItem(TB,h);return localStorage.getItem(TB)===h}localStorage.removeItem(TB);return true}catch(e){return false}}
+const bosYer=()=>20-MASA.g.l.length+MASA.g.l.filter(q=>!q.id&&!doluQ(q)).length;
+/* taslakları masaya, sığmayanı kuyruğa koyar; hepsi yazılamadıysa false. Zaten olan kimlik ikinci kez eklenmez */
+function taslakYerles(l){const m=MASA.g,k=kuyruk().slice(),var2=new Set([...m.l,...k].map(q=>q.yid)),yeni=new Set;let masa=0,sira=0;
+  for(const q of l){if(var2.has(q.yid))continue;var2.add(q.yid);const b=m.l.findIndex(x=>!x.id&&!doluQ(x)&&!yeni.has(x.yid)),y=yeniQ(q.f,{yid:q.yid});if(b>=0)m.l[b]=y;else if(m.l.length<20)m.l.push(y);else{k.push({f:y.f,yid:y.yid});sira++;continue}yeni.add(y.yid);masa++}
+  if(masa)taslak();return{ok:!(masa&&yazilamadi)&&(!sira||kuyrukYaz(k)),masa,sira}}
+/* kuyruktan masaya: önce masa yazılır, sonra kuyruk; arada kesilirse taslak iki yerde de durur, açılışta tekilleşir */
+function kuyrukAl(){if(akisSur())return K.toast('Görsel aktarımı sürüyor, bitmesini bekle');const fr=ic.querySelector('[data-f=masa]');if(fr)masaOku(fr);const m=MASA.g,k=kuyruk(),eski=m.l,ei=m.i;
+  /* defterde kayıtlı ve değişmemiş sorular masadan iner; defterde durur */if(bosYer()<k.length)m.l=m.l.filter(q=>!q.id||kirli(q));if(!m.l.length)m.l=[yeniQ()];
+  const n=Math.min(bosYer(),k.length);if(n<1){m.l=eski;m.i=ei;return K.toast('Masa dolu. Önce birkaç soruyu deftere kaydet ya da masadan kaldır.')}
+  const al=k.slice(0,n);for(const q of al){const y=yeniQ(q.f,{yid:q.yid}),b=m.l.findIndex(x=>!x.id&&!doluQ(x)&&!al.some(a=>a.yid===x.yid)),v=m.l.findIndex(x=>x.yid===q.yid);if(v>=0)continue;if(b>=0)m.l[b]=y;else m.l.push(y)}
+  m.i=Math.max(0,m.l.findIndex(x=>x.yid===al[0].yid));taslak();if(yazilamadi){m.l=eski;m.i=ei;taslak();return K.toast('Yer yok, taslaklar sırada duruyor')}
+  kuyrukYaz(k.slice(n));ciz(1);K.toast(`${n} taslak masaya alındı${k.length>n?`, ${k.length-n} taslak hâlâ sırada`:''}`)}
 function taslak(){if(VK.demo())return;const m=MASA.g;try{if(m.l.length===1&&!m.l[0].id&&GERCEK.hazir&&!doluQ(m.l[0]))localStorage.removeItem(TS);else localStorage.setItem(TS,JSON.stringify({l:m.l.map(q=>({f:q.f,id:q.id,yid:q.yid,tp:q.tp||'',k0:q.k0||'',n0:q.n0||''})),i:m.i}));yazilamadi=false}catch(e){yazilamadi=true;const n=kok.querySelector('.pl-tsl');if(n)n.textContent='Taslak saklanamadı, depolama alanı dolu. Soruyu kaydetmeden sayfadan çıkma.'}}
 const siklar=(k,a,v,cok,bos)=>`<fieldset class="pl-sk" data-k="${k}"><legend>${a}</legend>${[...SIK,...(bos?['-']:[])].map(x=>`<label><input type="${cok?'checkbox':'radio'}" name="${k}" value="${x}"${(cok?(v||[]).includes(x):v===x)?' checked':''}><span>${x==='-'?'Boş':x}</span></label>`).join('')}</fieldset>`;
 const ikili=(k,a,v)=>`<fieldset class="pl-sk iki"><legend>${a}</legend>${[['1','Evet'],['0','Hayır']].map(([x,t])=>`<label><input type="radio" name="${k}" value="${x}"${v===x?' checked':''}><span>${t}</span></label>`).join('')}</fieldset>`;
@@ -3792,7 +3818,7 @@ ${gl.length>1?`<div class="pl-ks" role="group" aria-label="Bu sorunun görseller
    :VK.demo()&&m.i===0?`<article class="pl-ors"><span class="pl-et">Örnek soru</span><p>${ORNEK.p.map((t,i)=>i===2?`<mark>${t}</mark>`:t).join(' ')}</p><b>${ORNEK.s}</b><ol>${ORNEK.k.map((t,i)=>`<li class="${f.ba===SIK[i]?'sec':''}"><i>${SIK[i]}${f.ba===SIK[i]?DAIRE:''}</i>${t}</li>`).join('')}</ol></article>`
    :gorselsizE(q,sid);
   return baslik(kutu('deney'),AD[1],1,KITAPLAR)+`<div class="pl-blm" role="group" aria-label="Masa bölümü">${dg('bolum:sol',sim('resim')+'Soru','',` aria-pressed="${mB==='sol'}"`)}${dg('bolum:sag',sim('defter')+'Cevabım','',` aria-pressed="${mB==='sag'}"`)}</div>
-${tp.length>1?`<div class="pl-tpb" role="status"><b>${tp.indexOf(q)+1} / ${tp.length} soru</b><span>Kaydedilenler: ${tp.filter(x=>x.id).length}</span><span>Bekleyenler: ${tp.filter(x=>!x.id&&x!==q).length}</span><span>Aktif soru: ${tp.indexOf(q)+1}</span></div>`:''}<div class="pl-ms" data-b="${mB}"><section class="pl-sol"><div class="pl-sb"><div class="pl-sr2">${dg('sira:-1',sim('sol'),'ikon',` aria-label="Önceki soru"${m.i?'':' disabled'}`)}<b>Soru ${m.i+1} / ${n}</b>${dg('sira:1',sim('sag'),'ikon',` aria-label="Sonraki soru"${m.i<n-1?'':' disabled'}`)}</div>${q.id?'<span class="pl-p iyi">Defterde</span>':''}<span class="pl-bo"></span>${od?(VK.demo()?'<span class="pl-p pl-dmk">Demo<span> verisi</span></span>':'')+dg('odak',sim('carpi')+'Çık','pl-odc',' aria-label="Odak modundan çık" title="Odak modundan çık"'):dg('genis',sim('genis')+'<span>'+(kl.contains('pl-genis')?'Menüyü göster':'Geniş masa')+'</span>','hafif gns',' title="Uygulama menüsünü gizler"')+dg('odak',sim('sigdir')+'<span>Odak modu</span>','hafif ods',' aria-label="Odak modu" title="Yalnız soru ve cevap alanı kalır"')}</div>
+${tp.length>1?`<div class="pl-tpb" role="status"><b>${tp.indexOf(q)+1} / ${tp.length} soru</b><span>Kaydedilenler: ${tp.filter(x=>x.id).length}</span><span>Bekleyenler: ${tp.filter(x=>!x.id&&x!==q).length}</span><span>Aktif soru: ${tp.indexOf(q)+1}</span></div>`:''}${!VK.demo()&&kuyruk().length?`<div class="pl-dgm" data-kuyruk>${sim('saat')}<p><b>${kuyruk().length} taslak sırada bekliyor.</b> Yedekten geldiler, masada yer olmadığı için ayrı tutuluyorlar. Görselleri de duruyor.</p>${dg('kuyrukal','Masaya al')}</div>`:''}<div class="pl-ms" data-b="${mB}"><section class="pl-sol"><div class="pl-sb"><div class="pl-sr2">${dg('sira:-1',sim('sol'),'ikon',` aria-label="Önceki soru"${m.i?'':' disabled'}`)}<b>Soru ${m.i+1} / ${n}</b>${dg('sira:1',sim('sag'),'ikon',` aria-label="Sonraki soru"${m.i<n-1?'':' disabled'}`)}</div>${q.id?'<span class="pl-p iyi">Defterde</span>':''}<span class="pl-bo"></span>${od?(VK.demo()?'<span class="pl-p pl-dmk">Demo<span> verisi</span></span>':'')+dg('odak',sim('carpi')+'Çık','pl-odc',' aria-label="Odak modundan çık" title="Odak modundan çık"'):dg('genis',sim('genis')+'<span>'+(kl.contains('pl-genis')?'Menüyü göster':'Geniş masa')+'</span>','hafif gns',' title="Uygulama menüsünü gizler"')+dg('odak',sim('sigdir')+'<span>Odak modu</span>','hafif ods',' aria-label="Odak modu" title="Yalnız soru ve cevap alanı kalır"')}</div>
 ${gor}
 <div class="pl-dz pl-yd">${ekle(g?'Görsel ekle':'Ekran görüntüsü seç',g||VK.demo()?'':'ana')}${KAMERA?ekle('Fotoğraf çek','',' capture="environment"'):''}${PANO?dg('yapistir',sim('pano')+'Yapıştır'):''}${dg('yenisoru',sim('artik')+'Görselsiz soru')}${n>1?dg('masadan',sim('cop')+'Masadan kaldır','hafif'):''}</div>
 <details class="pl-ac"><summary>İşaretleme araçları</summary><div class="pl-ar">${arac.map(([s,a])=>`<button type="button" disabled aria-label="${a}" title="${a}">${sim(s)}</button>`).join('')}</div>${sonra()}</details></section>
@@ -3993,6 +4019,7 @@ const EY={kapat:kapa,git,calis:()=>calisAc(),plan:planAc,demo:a=>demoAc(a==='1')
   hedef:()=>ac(`<form class="pl-f" data-f="hedef" novalidate><h3>Günlük hedefin</h3><label>Günde kaç paragraf sorusu?<input name="hd" inputmode="numeric" maxlength="3" value="${VK.hedef()}"></label>${VK.hedefVar()?'':'<p class="pl-mut">20 yalnız bir başlangıç değeri. Kendi düzenine göre değiştir.</p>'}<p class="pl-ht" role="alert" hidden></p><div class="pl-dz son">${dg('kapat','Vazgeç')}<button class="pl-b ana">Kaydet</button></div></form>`),
   csil:(a,b)=>emin(b,()=>VK.calismaSil(a)),
   masac:()=>{kapa();const q=Q();if(masaKaynak&&!dolu(q))Object.assign(q.f,kaynakF(masaKaynak),{st:masaKaynak.st||''});git('masa')},
+  kuyrukal:()=>kuyrukAl(),
   sira:a=>{const m=M(),fr=ic.querySelector('[data-f=masa]');if(fr)masaOku(fr);m.i=Math.min(m.l.length-1,Math.max(0,m.i+ +a));taslak();ciz(1)},masaya:a=>{kapa();M().i=+a;taslak();ciz(1)},
   yenisoru:()=>{const m=M(),fr=ic.querySelector('[data-f=masa]');if(fr)masaOku(fr);if(m.l.length>=20)return K.toast('Masada en fazla 20 soru durabilir');m.l.push(yeniQ(kaynakF(Q().f)));m.i=m.l.length-1;taslak();ciz(1)},
   temiz:()=>{kapa();const m=M(),f=kaynakF(Q().f);m.l=[...m.l.filter(kirli).slice(0,19),yeniQ(f)];m.i=m.l.length-1;taslak();ciz(1)},
@@ -4194,6 +4221,7 @@ function gsec(id){const g=DP().G.get(id);if(!g)return;const w=VK.bul(g.soru),x=w
 <div class="pl-g2"><label>Bu görselde ne var?<select data-dg="grol" data-id="${esc(id)}">${secenek(ROL,g.rol)}</select></label><label>Süreyi uzat<select data-dg="guzat" data-id="${esc(id)}"><option value="">Süre seç</option>${[3,7,14,30].map(n=>`<option value="${n}">${n} gün daha</option>`).join('')}<option value="0">Süresiz sakla</option></select></label></div>
 <label class="pl-tik"><input type="checkbox" data-dg="gkoru" data-id="${esc(id)}"${g.koru?' checked':''}><span><b>Görseli sakla.</b> Süresi dolsa da otomatik silinmez.</span></label>
 ${g.rol==='cozum'||g.rol==='diger'?`<label class="pl-tik"><input type="checkbox" data-dg="gizin" data-id="${esc(id)}"${g.izin?' checked':''}><span><b>Otomatik temizlemeye izin ver.</b> Bu görselde yazıya aktarmam gereken bir şey kalmadı.</span></label>`:k.koru&&!g.koru?`<p class="pl-mut">Otomatik temizlemeye izin vermek için masada “Metin ve seçenekler” bölümünü doldurup kontrol ettiğini işaretle.</p>`:''}
+${k.k==='yedek'?`<div class="pl-dgm">${sim('saat')}<p>Yedekten geldiğinde süresi geçmişti. Silinmesini istiyorsan onayla, istemiyorsan süreyi uzat.</p>${dg('gony:'+esc(id),'Temizlemeyi onayla')}</div>`:''}
 <div class="pl-dz">${l.length>1?dg('gsira:'+esc(id)+'|-1',sim('sol')+'Öne al','',i?'':' disabled')+dg('gsira:'+esc(id)+'|1','Arkaya al'+sim('sag'),'',i<l.length-1?'':' disabled'):''}<label class="pl-b">${sim('tekrar')}Değiştir<input type="file" accept="image/*,.heic,.heif" data-dg="gdegis" data-id="${esc(id)}"></label>${dg('indir:'+esc(id),sim('indir')+'İndir')}</div>
 <div class="pl-dcv"><b>Görseli şimdi sil</b><p class="${tek&&w?'pl-ht':'pl-mut'}">${!w?'Bu görsel kaydedilmemiş bir taslağa ait; geri getirilemez.':tek?'Dikkat: soru metni eksik. Bu görsel sorunun tek içeriği olabilir; silersen soruyu yeniden göremezsin. Cevapların ve analizin yine de kalır.':'Soru, metni, cevapların, notların ve analizlerin silinmez; yalnız görsel gider.'}</p><div class="pl-dz">${dg('gsil:'+esc(id),sim('cop')+'Görseli sil')}<span class="pl-bo"></span>${x?dg(panel?'depo:gorseller':'soru:'+esc(x.id),panel?'Listeye dön':'Soruya dön','hafif'):''}${dg('kapat','Tamam','ana')}</div></div><p class="pl-mut" data-gmn role="status"></p>`)}
 const gorselAyar=async(ids,f,m)=>{try{const y=await DP().gorselDegis(ids,f);if(!y.length)K.toast('Bu görsel henüz kaydedilmedi; önce “Yeniden dene”ye bas');else if(m)K.toast(m);return y}catch(e){K.toast('Değişiklik kaydedilemedi');return[]}finally{ciz(1)}};
@@ -4215,12 +4243,13 @@ const SAATY={ileri:'Cihazın tarihi bir anda 14 günden fazla ilerlemiş görün
 function depOzet(v){const kt=(a,d,n='')=>`<div><dt>${a}</dt><dd>${d}</dd>${n?`<small>${n}</small>`:''}</div>`,ub=v.uy.reduce((a,x)=>a+x.g.boyut,0);
   return`<dl class="pl-dpo">${kt('Saklanan görsel',v.v.length)}${kt('Kapladığı alan',boyutYazi(v.b))}${kt('Korunan',v.kor.length)}${kt('Temizlenmeyi bekleyen',v.uy.length)}${kt('Bugün süresi dolacak',v.bug.length)}${kt('7 gün içinde dolacak',v.haf.length)}${kt('Metni eksik, korunuyor',v.met.length)}${kt('Sıkıştırma kazancı',boyutYazi(v.kaz))}${kt('Temizlemeyle açılan yer',boyutYazi(v.tem))}${kt('Son kontrol',temizlikSonu.t&&!VK.demo()?`<span>${zamanYazi(temizlikSonu.t)}</span>`:'<span>Henüz yapılmadı</span>')}</dl>
 ${!VK.demo()&&SAATY[temizlikSonu.neden]?`<div class="pl-dgm">${sim('saat')}<p>${SAATY[temizlikSonu.neden]}</p>${temizlikSonu.neden==='hata'?'':dg('temizle:saat','Tarih doğru, denetle')}</div>`:''}
+${(n=>n?`<div class="pl-dgm">${sim('kalkan')}<p><b>Yedekten gelen ${n} görselin süresi geçmiş.</b> Sen onaylamadan silinmezler.</p>${dg('depsuz:yedek','İncele')}${dg('yedekonay','Temizlemeyi onayla')}</div>`:'')(v.v.filter(x=>x.k.k==='yedek').length)}
 <div class="pl-dz">${v.uy.length?dg('temizle',sim('cop')+`Süresi dolan ${v.uy.length} görseli temizle (${boyutYazi(ub)})`,'ana'):dg('temizle',sim('tekrar')+'Şimdi kontrol et')}${v.kor.length?dg('depsuz:koru',sim('kalkan')+`Korunan ${v.kor.length} görseli incele`):''}${v.yet.length?dg('depsuz:yetim',sim('soru')+`Sorusu bulunamayan ${v.yet.length} görsel`):''}</div>
 <p class="pl-mut">Temizleme yalnız görseli siler. Soru, cevap, not, analiz, istatistik ve tekrar tarihi hiç değişmez. Kontrol, uygulama açıkken yapılır: açılışta, laboratuvara girince, uygulamaya dönünce ve yarım saatte bir. Uygulama kapalıyken silme yapılmaz; süresi dolanlar sonraki açılışta ele alınır.</p>
 <h4>Tarayıcıdaki yer</h4><p>${depTah&&depTah.quota?`Uygulamanın tamamı bu tarayıcıda yaklaşık ${boyutYazi(depTah.usage)} kullanıyor; tarayıcının verebileceği üst sınır yaklaşık ${boyutYazi(depTah.quota)}. Bunun ${boyutYazi(v.b)} kadarı laboratuvar görselleri. Bu sayılar tarayıcının tahminidir.`:'Tarayıcı toplam alan bilgisini vermiyor.'}</p>
 ${depKal===null?'':depKal?`<p class="pl-dpm">${sim('ok')} Kalıcı saklama açık: tarayıcı yer açmak için bu verileri kendiliğinden silmez.</p>`:`<div class="pl-dgm">${sim('kalkan')}<p><b>Kalıcı saklama kapalı.</b> Cihazda yer azalınca tarayıcı bu verileri silebilir. İstersen kalıcı saklama iste; tarayıcı sorabilir ya da reddedebilir.</p>${dg('kalici','Kalıcı saklama iste')}</div>`}
 <p class="pl-ht">Görseller yalnız bu cihazda, bu tarayıcıda durur. Tarayıcı verilerini temizlersen, uygulamayı kaldırırsan ya da cihaz değiştirirsen kaybolur. Korumak için “Yedek” bölümünden görselli yedek al.</p>`}
-const DSUZ=[['koru','Korunanlar'],['uygun','Süresi dolanlar'],['bekle','Süresi işleyenler'],['metin','Metni eksik olanlar'],['yetim','Sorusu bulunamayanlar'],['taslak','Taslaklar']],DSIR=[['yeni','En yeni'],['eski','En eski'],['buyuk','En büyük'],['yakin','Süresi en yakın']];
+const DSUZ=[['koru','Korunanlar'],['yedek','Yedekten gelip onay bekleyenler'],['uygun','Süresi dolanlar'],['bekle','Süresi işleyenler'],['metin','Metni eksik olanlar'],['yetim','Sorusu bulunamayanlar'],['taslak','Taslaklar']],DSIR=[['yeni','En yeni'],['eski','En eski'],['buyuk','En büyük'],['yakin','Süresi en yakın']];
 function depListe(v){const s=DE.suz,f=x=>!s||(s==='koru'?x.k.koru:s==='metin'?['metin','kok','secenek','onay'].includes(x.k.k):x.k.k===s),gk2=x=>K.key(new Date(x.g.ct));
   return v.v.filter(x=>f(x)&&(!DE.bas||gk2(x)>=DE.bas)&&(!DE.son||gk2(x)<=DE.son)).sort({yeni:(a,b)=>b.g.ct-a.g.ct,eski:(a,b)=>a.g.ct-b.g.ct,buyuk:(a,b)=>b.g.boyut-a.g.boyut,yakin:(a,b)=>(a.g.bitis||9e15)-(b.g.bitis||9e15)}[DE.sir])}
 function depGorsel(v){const l=depListe(v),sb=v.v.filter(x=>DE.sec.has(x.g.id)),tek=sb.filter(x=>metinEksik(DP().M.get(x.g.soru))).length;
@@ -4238,16 +4267,19 @@ ${tik('esM','Soru metnini ve şıkları da eşitle.','Kendi özel deponda durur.
 const izinSor=async()=>{let o=false;try{o=await navigator.storage.persist()}catch(e){}await depoOlc();depMesaj=o?'':'Tarayıcı şimdilik kalıcı saklamayı vermedi. Uygulamayı ana ekrana ekler ve sık kullanırsan sonra yeniden isteyebilirsin.';depCiz()};
 Object.assign(EY,{gsec,depolama:()=>depolamaAc(),depo:k=>{DE.s=k;depMesaj='';depCiz()},depsuz:k=>{DE.s='gorseller';DE.suz=k;DE.bas=DE.son='';DE.sec.clear();depCiz()},kalici:izinSor,
   async temizle(a,b){const el=async()=>{const r=await temizle(true);depMesaj=!r?'Kontrol zaten sürüyor.':r.neden==='baska'?'Başka bir sekme şu an temizliyor.':r.neden==='hata'?'Temizleme tamamlanamadı, hiçbir soru kaydı değişmedi. '+(r.hata||''):r.n?`${r.n} görsel temizlendi, ${boyutYazi(r.b)} yer açıldı. Sorular ve analizler duruyor.`:'Kontrol edildi, şu an temizlenecek görsel yok.';await depoOlc();ciz(1);depCiz()};depVeri().uy.length?emin(b,el,`${depVeri().uy.length} görsel silinsin mi?`):el()},
+  /* yalnız yedekten gelip onay bekleyenler; favori, metni eksik gibi başka bir koruması olan görsel yine kalır */
+  yedekonay:(a,b)=>{const ids=depVeri().v.filter(x=>x.k.k==='yedek').map(x=>x.g.id);emin(b,async()=>{await gorselAyar(ids,g=>{g.ony=''});const r=await temizle(true);depMesaj=r&&r.n?`${r.n} görsel temizlendi, ${boyutYazi(r.b)} yer açıldı. Sorular ve analizler duruyor.`:'Onaylandı. Görseller sonraki kontrolde temizlenecek.';await depoOlc();ciz(1);depCiz()},`${ids.length} görsel silinsin mi?`)},
+  gony:async id=>{await gorselAyar([id],g=>{g.ony=''},'Onaylandı, sonraki kontrolde temizlenecek');gsec(id)},
   dtum:()=>{const l=depListe(depVeri());if(l.every(x=>DE.sec.has(x.g.id)))DE.sec.clear();else l.forEach(x=>DE.sec.add(x.g.id));depCiz()},dhepsi:()=>{DE.n+=60;depCiz()},
   dkoru:async()=>{await gorselAyar([...DE.sec],g=>{g.koru=1},'Seçilenler saklanacak');DE.sec.clear();depCiz()},
   dsil:(a,b)=>emin(b,async()=>{try{const r=await gorselSilEl([...DE.sec]);depMesaj=`${r.n} görsel silindi, ${boyutYazi(r.b)} yer açıldı. Soru kayıtları duruyor.`}catch(e){depMesaj='Görseller silinemedi, hiçbir şey değişmedi.'}DE.sec.clear();await depoOlc();ciz(1);depCiz()},`${DE.sec.size} görsel silinsin mi?`),
-  eskisure:(a,b)=>emin(b,async()=>{const t=Date.now(),ids=depVeri().v.filter(x=>x.g.durum==='hazir'&&!x.g.bellek).map(x=>x.g.id);/* süresi geçmişte kalanlara bir gün tanınır: ayar değiştirmek anında silme başlatmaz */await gorselAyar(ids,g=>{g.sure=GA.gun;g.bitis=GA.gun?Math.max(bitisHesap(g.ct,GA.gun),t+GUNMS):0});depMesaj='Eski görsellerin süresi de değişti. Süresi zaten dolmuş olanlara en az bir gün tanındı.';depCiz()},'Uygulansın mı?'),
+  eskisure:(a,b)=>emin(b,async()=>{const t=Date.now(),ids=depVeri().v.filter(x=>x.g.durum==='hazir'&&!x.g.bellek).map(x=>x.g.id);/* süresi geçmişte kalanlara bir gün tanınır: ayar değiştirmek anında silme başlatmaz */await gorselAyar(ids,g=>{if(g.ony==='bilgi')g.ony='';g.sure=GA.gun;g.bitis=GA.gun?Math.max(bitisHesap(g.ct,GA.gun),t+GUNMS):0});depMesaj='Eski görsellerin süresi de değişti. Süresi zaten dolmuş olanlara en az bir gün tanındı.';depCiz()},'Uygulansın mı?'),
   gsira:async a=>{const[id,y]=a.split('|'),g=DP().G.get(id),l=DP().gorseller(g.soru).map(x=>x.id),i=l.indexOf(id),j=i+ +y;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];await gorselAyar(l,x=>{x.sira=l.indexOf(x.id)});const q=Q();if(q&&soruK(q)===g.soru){q.gi=l.indexOf(id);ciz(1)}gsec(id)},
   gsil:(id,b)=>emin(b,async()=>{const panel=DE.acik;try{await gorselSilEl([id])}catch(e){const n=pen.querySelector('[data-gmn]');if(n)n.textContent='Silinemedi, görsel duruyor.';return}kapa();Q().gi=0;taslak();ciz(1);K.toast('Görsel silindi, soru kaydı duruyor');if(panel)depCiz()},'Görsel silinsin mi?'),
   eskifoto:async id=>{const f=K.foto(id);if(!f)return;try{const b=await(await fetch(f)).blob();await tekEkle(new File([b],'Yanlış defteri fotoğrafı',{type:b.type}),Q())}catch(e){uyari('Kopyalanamadı','Fotoğraf okunamadı. Yanlış defterindeki hali duruyor.')}},
   indir:gorselIndir,gkopya:gorselKopya});
 Object.assign(DEG,{grol:async t=>{await gorselAyar([t.dataset.id],g=>{g.rol=ROL.some(r=>r[0]===t.value)?t.value:'soru'});gsec(t.dataset.id)},gkoru:async t=>{await gorselAyar([t.dataset.id],g=>{g.koru=t.checked?1:0});gsec(t.dataset.id)},gizin:async t=>{await gorselAyar([t.dataset.id],g=>{g.izin=t.checked?1:0});gsec(t.dataset.id)},
-  guzat:async t=>{if(t.value==='')return;const n=+t.value;await gorselAyar([t.dataset.id],g=>{g.bitis=n?Math.max(Date.now(),g.bitis||Date.now())+n*GUNMS:0;g.sure=n?Math.round((g.bitis-g.ct)/GUNMS):0},n?`Süre ${n} gün uzadı`:'Süresiz saklanacak');gsec(t.dataset.id)},
+  guzat:async t=>{if(t.value==='')return;const n=+t.value;await gorselAyar([t.dataset.id],g=>{g.ony='';g.bitis=n?Math.max(Date.now(),g.bitis||Date.now())+n*GUNMS:0;g.sure=n?Math.round((g.bitis-g.ct)/GUNMS):0},n?`Süre ${n} gün uzadı`:'Süresiz saklanacak');gsec(t.dataset.id)},
   gdegis:async t=>{const f=t.files[0],id=t.dataset.id,g=DP().G.get(id);t.value='';if(!f||!g)return;kapa();/* eski görsel, yenisi kaydedilmeden silinmez */await tekEkle(f,Q()&&soruK(Q())===g.soru?Q():null,g.soru,async y=>{if(y.bellek)return;await DP().gorselDegis([y.id],x=>{x.rol=g.rol;x.sira=g.sira;x.koru=g.koru});await DP().gorselSil([id]);const q=Q();if(soruK(q)===g.soru)q.gi=gorL(q).findIndex(x=>x.id===y.id);ciz(1)})},
   sgorsel:async t=>{const f=t.files[0],id=t.dataset.id;t.value='';if(f){kapa();await tekEkle(f,null,id,async()=>izYaz())}},
   dsuz:t=>{DE.suz=t.value;DE.n=30;depCiz()},dsir:t=>{DE.sir=t.value;depCiz()},dbas:t=>{DE.bas=gunMu(t.value)?t.value:'';depCiz()},dson:t=>{DE.son=gunMu(t.value)?t.value:'';depCiz()},dsec:t=>{t.checked?DE.sec.add(t.dataset.id):DE.sec.delete(t.dataset.id);depCiz()},
@@ -4269,7 +4301,7 @@ const kopyaO=o=>JSON.parse(JSON.stringify(o));
 async function yedekKur(tur,ids){const S=D(),dp=DP(),ham=[];if(!dp.hazir&&!VK.demo())await dp.yukle();for(const a of dp.A.values())ham.push(await dp.analizOku(a.id)||a);
   const wq=(S.wq||[]).filter(paragrafMi).map(w=>{const x=kopyaO(w);if(x.pl)delete x.pl.gr;return x}),gl=tur==='standart'?[]:[...dp.G.values()].filter(g=>g.durum==='hazir'&&!g.bellek&&(!ids||ids.has(g.id)));
   const o={bicim:YB,surum:YS,tur,uygulama:K.uyg,t:new Date().toISOString(),not:'Bu dosya kişisel öğrenci verisi içerir.',veri:{wq,qs:(S.qs||[]).filter(x=>x&&x.d===DERS&&x.t===KONU),hedef:VK.hedefVar()?VK.hedef():0},metin:[...dp.M.values()].map(({pid,...x})=>x),analiz:ham.map(({pid,...x})=>x),ayar:{gun:GA.gun,kal:GA.kal},
-    taslak:M().l.filter(q=>!q.id&&(dolu(q)||gl.some(g=>g.soru===q.yid))).map(q=>({f:q.f,yid:q.yid,tp:q.tp||''})),gorsel:gl.map(({pid,...g})=>({...g,dosya:`gorseller/${g.id}.${UZANTI[g.tur]||'jpg'}`}))};
+    taslak:[...M().l,...(VK.demo()?[]:kuyruk())].filter(q=>!q.id&&(dolu(q)||gl.some(g=>g.soru===q.yid))).map(q=>({f:q.f,yid:q.yid,tp:q.tp||''})),gorsel:gl.map(({pid,...g})=>({...g,dosya:`gorseller/${g.id}.${UZANTI[g.tur]||'jpg'}`}))};
   return{o,gl}}
 async function yedekAl(tur){const ids=tur==='secili'?new Set(DE.sec):null;notYaz('Yedek hazırlanıyor…');
   try{const{o,gl}=await yedekKur(tur==='standart'?'standart':'tam',ids),ad=`hayat-paragraf-${tur==='standart'?'yedek':'gorselli-yedek'}-${K.TK}`,dp=DP();
@@ -4290,8 +4322,13 @@ function temizSoru(w){if(!w||typeof w!=='object'||!KIM.test(w.id||'')||!paragraf
   return y}
 function temizCalisma(x){if(!x||!KIM.test(x.id||'')||x.d!==DERS||x.t!==KONU||!gunMu(x.dk)||x.dk>K.TK||![x.c,x.w,x.b].every(n=>Number.isInteger(n)&&n>=0&&n<=500)||!(x.c+x.w+x.b))return null;const p=x.pl||{};return{id:x.id,dk:x.dk,c:x.c,w:x.w,b:x.b,min:tamS(x.min,0,600),n:uzun(x.n,600),pl:x.pl?plTemiz({v:1,ky:metin(p.ky,60),kt:metin(p.kt,80),ts:metin(p.ts,20),sn:tamS(p.sn,0,36059),zr:tamS(p.zr,0,5),od:tamS(p.od,0,5),tk:teknikAd(p.tk)?p.tk:'',st:turAd(p.st)?p.st:''}):undefined}}
 function temizMetin(m){if(!m||!KIM.test(m.soru||''))return null;const s=m.s&&typeof m.s==='object'?m.s:{},r=metinDenetle({mt:m.m,mk:m.k,...Object.fromEntries(SIK.map(k=>['s'+k,s[k]])),mg:m.g,mo:m.o});return r&&{...r,soru:m.soru}}
-function temizGorsel(g){if(!g||!KIM.test(g.id||'')||!KIM.test(g.soru||'')||!UZANTI[g.tur]||!/^gorseller\/[\w-]+\.(webp|png|jpg)$/.test(g.dosya||''))return null;return{id:g.id,soru:g.soru,ct:sayi(g.ct,1,9e15),tur:g.tur,en:tamS(g.en,0,SINIR.kenar),boy:tamS(g.boy,0,SINIR.kenar),ilkBoyut:tamS(g.ilkBoyut,0,1e9),boyut:tamS(g.boyut,0,1e9),koru:g.koru?1:0,izin:g.izin?1:0,rol:ROL.some(r=>r[0]===g.rol)?g.rol:'soru',sira:tamS(g.sira,0,1e4),durum:'hazir',oz:/^[a-f0-9]{16,80}$/.test(g.oz||'')?g.oz:'',silT:0,dosya:g.dosya}}
+/* saklama bilgisi yedekteki gibi kalır, bu cihazın varsayılan süresi uygulanmaz. Bilgi eksik ya da tutarsızsa görsel korunur (ony 'bilgi'),
+   süresi geçmişse kullanıcı onaylayana kadar silinmez (ony 'gecmis') */
+function sureOku(g,t=Date.now()){const s=g.sure,b=g.bitis,ctv=Number.isFinite(g.ct)&&g.ct>0&&g.ct<=t+10*DKMS,ok=ctv&&g.ony!=='bilgi'&&[0,1].includes(g.koru)&&Number.isInteger(s)&&s>=0&&s<=36500&&Number.isFinite(b)&&b>=0&&b<9e15&&(s===0)===(b===0)&&(!b||b>=g.ct);
+  return ok?{ct:g.ct,sure:s,bitis:b,ony:b&&(b<=t||g.ony==='gecmis')?'gecmis':''}:{ct:ctv?g.ct:t,sure:0,bitis:0,ony:'bilgi'}}
+function temizGorsel(g){if(!g||!KIM.test(g.id||'')||!KIM.test(g.soru||'')||!UZANTI[g.tur]||!/^gorseller\/[\w-]+\.(webp|png|jpg)$/.test(g.dosya||''))return null;return{id:g.id,soru:g.soru,...sureOku(g),tur:g.tur,en:tamS(g.en,0,SINIR.kenar),boy:tamS(g.boy,0,SINIR.kenar),ilkBoyut:tamS(g.ilkBoyut,0,1e9),boyut:tamS(g.boyut,0,1e9),koru:g.koru?1:0,izin:g.izin?1:0,rol:ROL.some(r=>r[0]===g.rol)?g.rol:'soru',sira:tamS(g.sira,0,1e4),durum:'hazir',oz:/^[a-f0-9]{16,80}$/.test(g.oz||'')?g.oz:'',silT:0,dosya:g.dosya}}
 class YedekHata extends Error{}
+const TASLAK_SINIR=500;
 async function yedekOku(f){if(f.size>600*1048576)throw new YedekHata('Dosya çok büyük (en fazla 600 MB).');const bas=new Uint8Array(await f.slice(0,4).arrayBuffer());let o,al=null,zip=null;
   const json=t=>{try{return JSON.parse(t.replace(/^\uFEFF/,''))}catch(e){throw new YedekHata('Yedek dosyası bozuk ya da eksik inmiş; okunamadı.')}};
   if(bas[0]===0x50&&bas[1]===0x4b){try{zip=await zipOku(f);const j=await zip.al('yedek.json',60*1048576);if(!j)throw new YedekHata('Bu ZIP bir Paragraf yedeği değil: içinde yedek.json yok.');o=json(new TextDecoder().decode(j))}catch(e){throw e instanceof YedekHata?e:new YedekHata(e.message)}al=g=>zip.al(g.dosya,SINIR.dosya)}
@@ -4302,51 +4339,117 @@ async function yedekOku(f){if(f.size>600*1048576)throw new YedekHata('Dosya çok
   if(o.bicim!==YB)throw new YedekHata('Bu dosya bir Paragraf yedeği değil.');if(!Number.isInteger(o.surum)||o.surum<1)throw new YedekHata('Yedeğin sürümü okunamadı.');if(o.surum>YS)throw new YedekHata('Bu yedek daha yeni bir uygulama sürümüyle alınmış. Önce uygulamayı güncelle.');
   const v=o.veri&&typeof o.veri==='object'?o.veri:{},y={tur:o.tur,uyg:metin(o.uygulama,10),t:metin(o.t,30),bozuk:0,wq:[],qs:[],metin:[],analiz:[],gorsel:[],taslak:[],al};const el=(l,f,a,an)=>{const g=new Set;for(const x of dizi(l)){const z=f(x);if(!z){y.bozuk++;continue}const k=an(z);if(g.has(k))continue;g.add(k);y[a].push(z)}};
   el(dizi(v.wq).filter(w=>o.tur!=='hayat'||paragrafMi(w)),temizSoru,'wq',x=>x.id);el(dizi(v.qs).filter(x=>o.tur!=='hayat'||x&&x.d===DERS&&x.t===KONU),temizCalisma,'qs',x=>x.id);el(o.metin,temizMetin,'metin',x=>x.soru);el(o.analiz,temizAnaliz,'analiz',x=>x.id);el(o.gorsel,temizGorsel,'gorsel',x=>x.id);
-  y.taslak=dizi(o.taslak).filter(q=>q&&KIM.test(q.yid||'')&&q.f&&typeof q.f==='object').slice(0,20).map(q=>{const f={};for(const k in bosDolu)if(typeof q.f[k]==='string')f[k]=q.f[k].slice(0,6000);f.ar=dizi(q.f.ar).filter(x=>SIK.includes(x));return{f,yid:q.yid}});
+  const tl=dizi(o.taslak);if(tl.length>TASLAK_SINIR)throw new YedekHata(`Yedekte ${tl.length} taslak var; bir seferde en fazla ${TASLAK_SINIR} taslak geri yüklenebilir.`);
+  el(tl,q=>{if(!q||!TKIM.test(q.yid||'')||!q.f||typeof q.f!=='object')return null;const f={};for(const k in bosDolu)if(typeof q.f[k]==='string')f[k]=q.f[k].slice(0,6000);f.ar=dizi(q.f.ar).filter(x=>SIK.includes(x));return{f,yid:q.yid}},'taslak',x=>x.yid);
   if(v.hedef)y.hedef=tam(v.hedef,1,300);return y}
 const bosDolu=Object.fromEntries('ba dc nd st hb ne dg ic gv sn bs ok kk tr zr tk hi ky kt ts no not tl ko td mt mk sA sB sC sD sE mg mo'.split(' ').map(k=>[k,1]));
 const ozKayit=w=>{const{gt,gr,mt,oz,...p}=w.pl||{};return JSON.stringify([w.src,w.note,w.cz,w.st,w.rv&&[w.rv.st,w.rv.ok,w.rv.fail,w.rv.due,w.rv.last],Object.keys(p).sort().map(k=>[k,p[k]])])};
 /* neyin ekleneceği, neyin zaten olduğu; hiçbir şey yazmaz */
-async function yedekPlan(y){const S=D(),dp=DP(),W=new Map((S.wq||[]).map(w=>[w.id,w])),QS=new Map((S.qs||[]).map(x=>[x.id,x])),P={yeni:[],ayni:0,farkli:[],kimlik:new Map,qs:[],qsAyni:0,qsSup:0,metin:[],metinFark:[],analiz:[],gorsel:[],gorselAyni:0,eksik:[],yetim:0,taslak:[],bozuk:y.bozuk,y};
+async function yedekPlan(y){const S=D(),dp=DP(),W=new Map((S.wq||[]).map(w=>[w.id,w])),QS=new Map((S.qs||[]).map(x=>[x.id,x])),P={yeni:[],ayni:0,farkli:[],kimlik:new Map,qs:[],qsAyni:0,qsSup:0,metin:[],metinFark:[],analiz:[],gorsel:[],gorselAyni:0,eksik:[],yetim:0,taslak:[],taslakAyni:0,taslakFark:0,taslakDefter:0,taslakBos:0,bozuk:y.bozuk,y};
   for(const w of y.wq){const e=W.get(w.id);if(!e){P.yeni.push(w);continue}const t=temizSoru(e);
     /* aynı kimlik, başka kayıt: ikisi de korunur, yedektekine yeni kimlik verilir */
     if(!paragrafMi(e)||e.pl&&w.pl&&e.pl.ct!==w.pl.ct||e.t!==w.t&&!(e.pl&&w.pl)){const id=kimlikUret('w');P.kimlik.set(w.id,id);P.yeni.push({...w,id});continue}
     if(t&&ozKayit(t)===ozKayit(w))P.ayni++;else P.farkli.push(w)}
   for(const x of y.qs){const e=QS.get(x.id);if(e){const ay=['dk','c','w','b'].every(k=>e[k]===x[k])&&e.d===DERS&&e.t===KONU;if(ay){P.qsAyni++;continue}if(ayniCalisma(S,{...x,...x.pl})){P.qsSup++;continue}P.qs.push({...x,id:kimlikUret('q')});continue}if(ayniCalisma(S,{ky:'',kt:'',ts:'',...x,...x.pl}))P.qsSup++;else P.qs.push(x)}
   const kid=s=>P.kimlik.get(s)||s,var2=new Set([...W.keys(),...P.yeni.map(w=>w.id),...masaTaslaklari()]);
-  for(const q of y.taslak)if(!var2.has(q.yid)&&!MASA.g.l.some(x=>x.yid===q.yid)){P.taslak.push(q);var2.add(q.yid)}
+  /* eklenmeyen her taslağın nedeni sayılır ve ekranda yazılır */
+  const cihaz=new Map([...kuyruk(),...MASA.g.l].map(q=>[q.yid,q]));
+  for(const q of y.taslak){const e=cihaz.get(q.yid);if(e&&!e.id)imza(e.f)===imza(q.f)?P.taslakAyni++:P.taslakFark++;else if(e||var2.has(q.yid))P.taslakDefter++;else{P.taslak.push(q);var2.add(q.yid)}}
   for(const m of y.metin){const s=kid(m.soru),e=dp.M.get(s);if(!var2.has(s)){P.yetim++;continue}if(!e)P.metin.push({...m,soru:s});else if(JSON.stringify(metinOz(e))!==JSON.stringify(metinOz(m)))P.metinFark.push({...m,soru:s})}
   for(const a of y.analiz){const s=kid(a.soru);if(!var2.has(s)){P.yetim++;continue}const e=dp.A.get(a.id);if(!e)P.analiz.push({...a,soru:s});else if(e.soru!==s||e.ct!==a.ct)P.analiz.push({...a,id:kimlikUret('a'),soru:s})}
   for(const g of y.gorsel){const s=kid(g.soru),e=dp.G.get(g.id);if(!var2.has(s)){P.yetim++;continue}if(e&&e.soru===s&&(e.durum==='hazir'||e.durum==='ham')||g.oz&&dp.gorseller(s).some(x=>x.oz===g.oz)){P.gorselAyni++;continue}
     let b=null;try{b=await y.al(g);if(b){const t=gorselDenetle(b);if(t.tur!==g.tur)b=null}}catch(x){b=null}if(!b){P.eksik.push(g);continue}P.gorsel.push({...g,soru:s,id:e&&e.soru!==s?kimlikUret('g'):g.id})}
+  /* yazısı olmayan ve görselinin dosyası da yedekte bulunmayan taslaktan geriye bir şey kalmaz */
+  P.taslak=P.taslak.filter(q=>{const v=dolu(q)||P.gorsel.some(g=>g.soru===q.yid)||dp.gorseller(q.yid).length;if(!v)P.taslakBos++;return v});
   return P}
 let YP=null;
 const depYedek=()=>`<p>Yedek dosyasında düşüncelerin, notların ve cevapların açık biçimde durur; kişisel bir dosya gibi sakla. Eşitleme anahtarı, takvim adresi ve PIN yedeğe girmez. İndirdiğin yedekler otomatik temizlemeden etkilenmez.</p>
 <div class="pl-dpy"><div><b>Standart yedek</b><p>Sorular, metinler, çalışmalar, analizler, tekrar durumları. Görsel yok, küçük dosya.</p>${dg('yedekal:standart',sim('indir')+'Standart yedek al')}</div><div><b>Görseller dahil tam yedek</b><p>Hepsi ve ${depVeri().v.filter(x=>x.g.durum==='hazir').length} görsel, soru bağlantılarıyla birlikte. ${APK()?'Telefon uygulamasında en fazla 20 MB.':'ZIP dosyası iner.'}</p>${dg('yedekal:tam',sim('indir')+'Tam yedek al','ana')}</div></div><p class="pl-mut" data-gmn role="status"></p>
 <h4>Yedekten geri yükle</h4><p class="pl-mut">Önce neyin ekleneceği gösterilir. Sen onaylamadan hiçbir kayıt değişmez, mevcut kayıtların üzerine yazılmaz. Hayat’ın kendi yedeğindeki Paragraf kayıtları da okunur.${APK()?' Telefon uygulamasının dosya seçicisi yalnız görsel gösterebiliyor; geri yüklemeyi tarayıcı sürümünden yap.':''}</p>
 ${VK.demo()?'<p class="pl-mut">Önizlemede geri yükleme kapalı.</p>':`<label class="pl-b">${sim('yukle')}Yedek dosyası seç<input type="file" accept=".zip,.json,application/zip,application/json" data-dg="yedekdosya"></label>`}`;
-function planCiz(){const P=YP,s=(n,t,c='ok')=>n?`<li class="${c}">${sim(c==='ok'?'artik':c==='eks'?'carpi':'eksi')}<span>${t}</span><em>${n}</em></li>`:'',ek=P.yeni.length+P.qs.length+P.metin.length+P.analiz.length+P.gorsel.length+P.taslak.length,fr=P.farkli.length+P.metinFark.length;
-  ac(`<h3>Yedekte bulunanlar</h3><p class="pl-mut">${esc([P.y.tur==='hayat'?'Hayat yedeği':P.y.tur==='tam'?'Görselli tam yedek':'Standart yedek',P.y.uyg&&'sürüm '+P.y.uyg,gunMu(P.y.t.slice(0,10))?gu(P.y.t.slice(0,10)):''].filter(Boolean).join(' · '))}</p><ul class="pl-go">${s(P.yeni.length,'Eklenecek soru')}${s(P.qs.length,'Eklenecek çalışma')}${s(P.metin.length,'Eklenecek soru metni')}${s(P.analiz.length,'Eklenecek analiz')}${s(P.gorsel.length,'Eklenecek görsel')}${s(P.taslak.length,'Masaya dönecek taslak')}${s(P.ayni+P.qsAyni+P.gorselAyni,'Zaten var, atlanacak','atla')}${s(P.qsSup,'Aynı sayılı çalışma var, ikinci kez eklenmeyecek','atla')}${s(P.kimlik.size,'Kimliği çakışan soru; ikisi de kalacak','atla')}${s(P.eksik.length,'Dosyası eksik ya da bozuk görsel, eklenemeyecek','eks')}${s(P.bozuk,'Okunamayan bozuk kayıt, atlanacak','eks')}${s(P.yetim,'Sorusu yedekte olmayan metin, analiz ya da görsel','eks')}</ul>
+function planCiz(){const P=YP,tm=Math.min(P.taslak.length,bosYer()),tb=P.taslak.length-tm,gc=P.gorsel.filter(g=>g.ony==='gecmis').length,bl=P.gorsel.filter(g=>g.ony==='bilgi').length,s=(n,t,c='ok')=>n?`<li class="${c}">${sim(c==='ok'?'artik':c==='eks'?'carpi':'eksi')}<span>${t}</span><em>${n}</em></li>`:'',ek=P.yeni.length+P.qs.length+P.metin.length+P.analiz.length+P.gorsel.length+P.taslak.length,fr=P.farkli.length+P.metinFark.length;
+  ac(`<h3>Yedekte bulunanlar</h3><p class="pl-mut">${esc([P.y.tur==='hayat'?'Hayat yedeği':P.y.tur==='tam'?'Görselli tam yedek':'Standart yedek',P.y.uyg&&'sürüm '+P.y.uyg,gunMu(P.y.t.slice(0,10))?gu(P.y.t.slice(0,10)):''].filter(Boolean).join(' · '))}</p><ul class="pl-go">${s(P.yeni.length,'Eklenecek soru')}${s(P.qs.length,'Eklenecek çalışma')}${s(P.metin.length,'Eklenecek soru metni')}${s(P.analiz.length,'Eklenecek analiz')}${s(P.gorsel.length,'Eklenecek görsel')}${s(tm,'Masaya dönecek taslak')}${s(tb,'Masaya sığmayan, sırada bekleyecek taslak')}${s(gc,'Süresi geçmiş görsel; sen onaylamadan silinmeyecek','atla')}${s(bl,'Saklama süresi yazmayan görsel; korunacak','atla')}${s(P.taslakFark,'Masadaki hali farklı taslak; masadaki kalacak','atla')}${s(P.taslakDefter,'Zaten deftere kaydedilmiş taslak','atla')}${s(P.taslakBos,'Görselinin dosyası eksik, içi boş taslak','eks')}${s(P.ayni+P.qsAyni+P.gorselAyni+P.taslakAyni,'Zaten var, atlanacak','atla')}${s(P.qsSup,'Aynı sayılı çalışma var, ikinci kez eklenmeyecek','atla')}${s(P.kimlik.size,'Kimliği çakışan soru; ikisi de kalacak','atla')}${s(P.eksik.length,'Dosyası eksik ya da bozuk görsel, eklenemeyecek','eks')}${s(P.bozuk,'Okunamayan bozuk kayıt, atlanacak','eks')}${s(P.yetim,'Sorusu yedekte olmayan metin, analiz ya da görsel','eks')}</ul>
+${tb?`<p class="pl-uy">${sim('saat')}<span>Masada en fazla 20 soru durur, şu an ${bosYer()} boş yer var. ${tm?`${tm} taslak masaya, kalan`:'Gelen'} ${tb} taslak görselleriyle birlikte sıraya alınacak. Masada yer açınca “Masaya al” ile getirirsin.</span></p>`:''}
 ${fr?`<label class="pl-tik"><input type="checkbox" id="plustune"><span>${fr} kayıt cihazdakinden farklı. İşaretlersen yedekteki hali yazılır; işaretlemezsen cihazdaki hali kalır (önerilen).</span></label>`:''}
-<p class="pl-mut">${ek||fr?'Başlamadan önce şimdiki kayıtlarının otomatik kopyası alınır. Yarıda kesilirse eklenenler geri alınır. Geri yüklenen görsellerin süresi bugünden başlar.':'Eklenecek yeni bir şey yok.'}</p><p class="pl-ht" data-yh hidden></p><div class="pl-dz son">${dg('depo:yedek','Vazgeç')}${ek||fr?dg('geriyukle',sim('yukle')+(ek?'Eksikleri ekle':'Uygula'),'ana'):''}</div>`)}
-const GUNLUK='geriYukleme';
-/* kesinti güvenliği: önce ne ekleneceği günlüğe yazılır, sonra depo, en son soru kayıtları. Günlük duruyorsa işlem bitmemiştir */
-async function geriAl(j){const dp=GERCEK;await dp.gorselSil(dizi(j.gorsel));await dp.kayitSil('metin',dizi(j.metin));await dp.kayitSil('analiz',dizi(j.analiz));await dp.ayar(GUNLUK,()=>null)}
-async function yarimYukleme(){const j=await GERCEK.ayar(GUNLUK);if(!j||Date.now()-j.t<6e4&&j.kim!==SEKME)return;/* kayıtlar yazılmışsa iş bitmiş, yalnız günlük kalmıştır */const S=K.S(),w=new Set((S.wq||[]).map(x=>x.id)),q=new Set((S.qs||[]).map(x=>x.id)),n=dizi(j.wq).length+dizi(j.qs).length;if(n?dizi(j.wq).every(x=>w.has(x))&&dizi(j.qs).every(x=>q.has(x)):j.son)return GERCEK.ayar(GUNLUK,()=>null);await geriAl(j);K.toast('Yarım kalan geri yükleme geri alındı')}
-async function geriYukle(P,ustune){const dp=GERCEK,ct=Date.now(),j={t:ct,kim:SEKME,wq:P.yeni.map(x=>x.id),qs:P.qs.map(x=>x.id),metin:P.metin.map(x=>x.soru),analiz:P.analiz.map(x=>x.id),gorsel:P.gorsel.map(x=>x.id)};
-  if(!K.kopyaAl('Paragraf yedeği geri yüklenmeden önce'))throw new YedekHata('Önce güvenlik kopyası alınamadı; yer yok. Hiçbir şey değişmedi.');
-  const eskiM=new Map(P.metinFark.map(m=>[m.soru,dp.M.get(m.soru)])),S=K.S(),eskiW=new Map(P.farkli.map(w=>[w.id,kopyaO((S.wq||[]).find(x=>x.id===w.id)||null)]));let yazildi=[];
-  await dp.ayar(GUNLUK,()=>j);
-  try{for(const g of P.gorsel){const{dosya,...m}=g,b=await P.y.al(g);await dp.gorselYaz({...m,ct,bitis:bitisHesap(ct,GA.gun),sure:GA.gun},new Blob([b],{type:g.tur}))}
-    for(const m of P.metin)await dp.metinYaz(m.soru,m);for(const a of P.analiz)await dp.analizYaz(a);
-    if(ustune)for(const m of P.metinFark){yazildi.push(m.soru);await dp.metinYaz(m.soru,m)}
-    const n0=(S.qs||[]).length,ok=K.degistir(()=>{const S=K.S();S.wq=S.wq||[];for(const w of P.yeni)S.wq.push(kopyaO(w));for(const x of P.qs){K.calismaEkle(DERS,KONU,x.c,x.w,x.b,x.min,x.n,x.dk,x.pl);S.qs[S.qs.length-1].id=x.id}if(ustune)for(const w of P.farkli){const i=S.wq.findIndex(x=>x.id===w.id);if(i>=0){const e=S.wq[i];S.wq[i]=kopyaO(w);if(e.pl&&e.pl.gr&&S.wq[i].pl)S.wq[i].pl.gr=e.pl.gr}}if(P.y.hedef&&!VK.hedefVar()){const p=S.pl=S.pl||{};p.ay={...p.ay,hd:P.y.hedef}}},'Yedekten geri yüklendi');
-    if(!ok){K.degistir(()=>{const S=K.S(),w=new Set(j.wq),q=new Set(j.qs);S.wq=S.wq.filter(x=>!w.has(x.id));S.qs.filter(x=>q.has(x.id)).forEach(x=>K.calismaSil(x.id));for(const[id,e]of eskiW){const i=S.wq.findIndex(x=>x.id===id);if(i>=0&&e)S.wq[i]=e}});throw new YedekHata('Kayıtlar cihaza yazılamadı; yer dolu olabilir.')}
-    await dp.ayar(GUNLUK,()=>null);
-    for(const q of P.taslak){const m=MASA.g,b=m.l.findIndex(x=>!x.id&&!doluQ(x)),y=yeniQ(q.f,{yid:q.yid});if(b>=0)m.l[b]=y;else if(m.l.length<20)m.l.push(y)}taslak();izYaz();esitAlanlari()}
-  catch(e){try{for(const s of yazildi)if(eskiM.get(s))await dp.metinYaz(s,eskiM.get(s));await geriAl(j)}catch(x){/* günlük durur, sonraki açılışta yeniden denenir */}throw e}}
-Object.assign(EY,{yedekal:yedekAl,async geriyukle(a,b){const u=pen.querySelector('#plustune'),P=YP;if(!P||b.disabled)return;b.disabled=true;b.textContent='Geri yükleniyor…';try{await geriYukle(P,!!(u&&u.checked));YP=null;const n=P.yeni.length,g=P.gorsel.length;depMesaj=`Geri yükleme bitti: ${n} soru, ${P.qs.length} çalışma, ${P.analiz.length} analiz, ${g} görsel eklendi.${P.eksik.length?` ${P.eksik.length} görselin dosyası yedekte eksik ya da bozuktu.`:''}`;DE.s='yedek';ciz(1);depCiz()}catch(e){const h=pen.querySelector('[data-yh]');b.disabled=false;b.textContent='Yeniden dene';if(h){h.hidden=false;h.textContent=`Geri yükleme tamamlanamadı: ${e instanceof YedekHata?e.message:hataYaz(e)} Eklenenler geri alındı, eski kayıtların duruyor.`}ciz(1)}}});
-DEG.yedekdosya=async t=>{const f=t.files[0];t.value='';if(!f)return;notYaz('Yedek inceleniyor…');try{const y=await yedekOku(f);if(!GERCEK.hazir)await GERCEK.yukle();YP=await yedekPlan(y);planCiz()}catch(e){uyari('Yedek okunamadı',(e instanceof YedekHata||e instanceof GorselHata?e.message:'Dosya okunamadı ya da görsel deposu açılamadı.')+' Hiçbir kayıt değişmedi.',dg('depo:yedek','Geri dön'))}};
+<p class="pl-mut">${ek||fr?'Başlamadan önce şimdiki kayıtlarının otomatik kopyası alınır. Yarıda kesilirse sonraki açılışta kendiliğinden toparlanır, eski kayıtların kaybolmaz. Görseller yedekteki saklama süresiyle gelir.':'Eklenecek yeni bir şey yok.'}</p><p class="pl-ht" data-yh hidden></p><div class="pl-dz son">${dg('depo:yedek','Vazgeç')}${ek||fr?dg('geriyukle',sim('yukle')+(ek?'Eksikleri ekle':'Uygula'),'ana'):''}</div>`)}
+/* ===== kapanmaya dayanıklı geri yükleme =====
+   İki depo var ve tek işlemde yazılamazlar: IndexedDB (görsel, metin, analiz) ve localStorage (soru, çalışma, taslak).
+   1. hazirlik: değişecek her kaydın eski hali ve yapılacak işin tamamı GUNLUK kaydına yazılır. Hiçbir şey değişmeden önce diske iner.
+   2. IndexedDB yazılır: görseller tek tek, metin ve analizler son işlemde; aynı işlem günlüğü 'uygula' aşamasına geçirir.
+   3. localStorage yazılır, en son GERI anahtarına günlüğün kimliği konur.
+   Açılışta: 'hazirlik' görülürse eski haller geri yazılır ve günlük aynı işlemde silinir. 'uygula' görülürse 3. adım günlükten tamamlanır.
+   Günlük, başarıdan sonra da durur: tarayıcı localStorage'ı diske gecikmeli indirir, uygulama o arada öldürülürse iş günlükten yeniden yapılır.
+   Sonraki açılışta GERI anahtarı günlükle eşleşirse yazılanların diske indiği anlaşılır ve günlük silinir. */
+const GUNLUK='geriYukleme@'+PID,ESKI_GUNLUK='geriYukleme',GERI='hayat-oyun-pl-geri',MESGUL='mesgul';
+const izsiz=w=>{if(!w)return'';const{pl,...x}=w,{gr,...p}=pl||{};return JSON.stringify([x,p])};
+const geriIz=()=>{try{return localStorage.getItem(GERI)||''}catch(e){return''}};
+const yarimMi=j=>!!j&&!(j.faz==='uygula'&&geriIz()===j.kimlik);
+const yarimVar=async()=>yarimMi(await GERCEK.ayar(GUNLUK))||!!await GERCEK.ayar(ESKI_GUNLUK);
+/* aynı anda tek geri yükleme ya da kurtarma. Kilit, sekme kapanınca tarayıcı tarafından hemen bırakılır; f(false): tarayıcıda kilit yok */
+async function geriKilit(f){let girdi=false;if(navigator.locks&&navigator.locks.request)try{return await navigator.locks.request('hayat-paragraf-geri@'+PID,{ifAvailable:true},l=>{girdi=true;return l?f(true):MESGUL})}catch(e){if(girdi)throw e}return f(false)}
+/* her yazma, günlüğün hâlâ bu sekmenin olduğunu aynı işlemde denetler */
+const gunlukle=f=>GERCEK.toplu(async t=>{const s=t.objectStore('ayar'),j=await istek(s.get(GUNLUK));if(!j||j.kim!==SEKME)throw new YedekHata('İşlem başka bir sekmede sonlandırıldı.');return f(t,j,s)});
+/* eski halleri geri yazar; eklenenleri siler; günlük aynı işlemde gider. Biri olmazsa hiçbiri olmaz ve günlük durur */
+async function geriAl(kimlik){await GERCEK.toplu(async t=>{const s=t.objectStore('ayar'),j=await istek(s.get(GUNLUK));if(!j||j.kimlik!==kimlik)return;
+    for(const k of['gorsel','metin','analiz'])for(const[id,e]of j.eski[k])e?t.objectStore(k).put(e):t.objectStore(k).delete(id);
+    for(const[id]of j.eski.gorsel){t.objectStore('dosya').delete(id);urlBirak(id)}s.delete(GUNLUK)});
+  await bellekKoru(GERCEK)}
+/* localStorage adımı; tek solukta çalışır. Tekrarlanabilir: var olan kimlik yeniden eklenmez. Yazılamazsa S ve masa eski haline döner */
+function kayitUygula(j,kurtarma){const S=K.S(),S0=JSON.stringify(S),ts0=localStorage.getItem(TS),tb0=localStorage.getItem(TB),m=MASA.g,l0=m.l.slice(),i0=m.i;let y={ok:true,masa:0,sira:0},ok=true;
+  const W=new Map((S.wq||[]).map(w=>[w.id,w]));if(!kurtarma)for(const[e]of j.wqF)if(izsiz(W.get(e.id))!==izsiz(e))throw new YedekHata('Kayıtlar bu sırada değişti. Dosyayı yeniden seç.');
+  const q=new Set((S.qs||[]).map(x=>x.id)),wy=j.wq.filter(w=>!W.has(w.id)),qy=j.qs.filter(x=>!q.has(x.id)),wf=j.wqF.filter(([e])=>izsiz(W.get(e.id))===izsiz(e)),hd=j.hedef&&!((S.pl||{}).ay||{}).hd;
+  if(wy.length||qy.length||wf.length||hd)ok=K.degistir(()=>{S.wq=S.wq||[];for(const w of wy)S.wq.push(kopyaO(w));for(const x of qy){K.calismaEkle(DERS,KONU,x.c,x.w,x.b,x.min,x.n,x.dk,x.pl);S.qs[S.qs.length-1].id=x.id}
+    for(const[e,w]of wf){const i=S.wq.findIndex(x=>x.id===e.id),g=(S.wq[i].pl||{}).gr;S.wq[i]=kopyaO(w);if(g&&S.wq[i].pl)S.wq[i].pl.gr=g}if(hd){const p=S.pl=S.pl||{};p.ay={...p.ay,hd:j.hedef}}});
+  if(ok&&j.taslak.length){const t=new Set(S.wq.map(w=>w.id));y=taslakYerles(j.taslak.filter(x=>!t.has(x.yid)))}
+  if(ok&&y.ok)try{localStorage.setItem(GERI,j.kimlik);if(geriIz()===j.kimlik)return y}catch(e){}
+  const koy=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};m.l=l0;m.i=i0;koy(TB,tb0);koy(TS,ts0);const o=JSON.parse(S0);K.degistir(()=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,o)});
+  throw new YedekHata('Kayıtlar cihaza yazılamadı; yer dolu olabilir.')}
+/* tamamlanamayan kurtarmada, önceki oturumdan kalmış olabilecek kayıtlar çıkarılır: yalnız yedekten gelen haliyle aynı duranlar */
+function kayitGeri(j){const S=K.S(),y=new Map(j.wq.map(w=>[w.id,izsiz(w)])),f=new Map(j.wqF.map(([e,w])=>[w.id,[e,izsiz(w)]])),q=new Set(j.qs.map(x=>x.id)),t=new Map(j.taslak.map(x=>[x.yid,imza(x.f)])),kal=x=>!!x.id||t.get(x.yid)!==imza(x.f);
+  const ok=K.degistir(()=>{S.wq=(S.wq||[]).filter(w=>y.get(w.id)!==izsiz(w)).map(w=>{const e=f.get(w.id);return e&&e[1]===izsiz(w)?kopyaO(e[0]):w});(S.qs||[]).filter(x=>q.has(x.id)).forEach(x=>K.calismaSil(x.id))});
+  const m=MASA.g;m.l=m.l.filter(kal);if(!m.l.length)m.l=[yeniQ()];m.i=Math.min(m.i,m.l.length-1);taslak();kuyrukYaz(kuyruk().filter(kal));return ok}
+/* açılışta: yarım iş varsa toparlar. true: toparlanamadı ya da başka sekmede sürüyor; günlük durur, sonra yeniden denenir */
+async function yarimYukleme(){if(VK.demo())return true;const r=await geriKilit(async kilitli=>{const j=await GERCEK.ayar(GUNLUK);if(!j)return eskiGunluk();
+    if(!yarimMi(j)){await GERCEK.ayar(GUNLUK,()=>null);return eskiGunluk()}
+    if(!kilitli&&j.kim!==SEKME&&Date.now()-j.t<6e4)return MESGUL;
+    if(j.faz==='uygula')try{kayitUygula(j,true);await bellekKoru(GERCEK);masaDuyur();K.toast('Yarım kalan geri yükleme tamamlandı');return eskiGunluk()}catch(e){/* yer yoksa eski hale dönülür */if(!kayitGeri(j))return MESGUL}
+    await geriAl(j.kimlik);K.toast('Yarım kalan geri yükleme geri alındı, eski kayıtların duruyor');return eskiGunluk()});return r===MESGUL}
+/* 11.0 sürümünün günlüğünde yalnız eklenen kimlikler vardır; bu profilin kayıtlarıyla sınırlı geri alınır */
+async function eskiGunluk(){const j=await GERCEK.ayar(ESKI_GUNLUK);if(!j)return;if(j.kim!==SEKME&&Date.now()-j.t<6e4)return MESGUL;const S=K.S(),w=new Set((S.wq||[]).map(x=>x.id)),q=new Set((S.qs||[]).map(x=>x.id)),n=dizi(j.wq).length+dizi(j.qs).length,dp=GERCEK;
+  if(n&&dizi(j.wq).every(x=>w.has(x))&&dizi(j.qs).every(x=>q.has(x)))return void await dp.ayar(ESKI_GUNLUK,()=>null);
+  const l={gorsel:dizi(j.gorsel).filter(x=>dp.G.has(x)),metin:dizi(j.metin).filter(x=>dp.M.has(x)),analiz:dizi(j.analiz).filter(x=>dp.A.has(x))};
+  await dp.toplu(t=>{for(const k in l)for(const id of l[k]){t.objectStore(k).delete(id);if(k==='gorsel')t.objectStore('dosya').delete(id)}t.objectStore('ayar').delete(ESKI_GUNLUK)});await bellekKoru(dp);K.toast('Yarım kalan geri yükleme geri alındı')}
+/* öteki açık sekmeler masaya yeni gelen taslakları kendi belleğine katar; yoksa eski masayı yazıp bunları silebilirler */
+const masaDuyur=()=>{if(kanal)try{kanal.postMessage({masa:1,pid:PID})}catch(e){}};
+function masaKat(){let t=null;try{t=JSON.parse(localStorage.getItem(TS)||'null')}catch(e){}const l=dizi(t&&t.l).filter(x=>x&&!x.id).map(taslakOku).filter(q=>q&&dolu(q)||q&&GERCEK.hazir&&GERCEK.gorseller(q.yid).length);if(l.length)taslakYerles(l.filter(q=>!(K.S().wq||[]).some(w=>w.id===q.yid)));if(!VK.demo()&&!pen.open)depoTazele()}
+/* yer denetimi: iş başlamadan. Tarayıcı tahmin vermiyorsa yazma sırasındaki hata günlükle geri alınır */
+async function yerDenetle(j,P){const n=P.gorsel.reduce((a,g)=>a+(g.boyut||0),0)+JSON.stringify(j).length*3+1048576;let e=null;try{e=navigator.storage&&navigator.storage.estimate&&await navigator.storage.estimate()}catch(x){}
+  if(e&&e.quota&&e.quota-(e.usage||0)<n)throw new YedekHata(`Cihazda yeterli yer yok: yaklaşık ${boyutYazi(n)} gerekiyor. İşlem başlatılmadı.`);
+  const d='hayat-oyun-pl-deneme',b=JSON.stringify([j.wq,j.qs,j.wqF.map(x=>x[1]),j.taslak]).length+4000;let ok=false;try{localStorage.setItem(d,'x'.repeat(b));ok=true}catch(x){}try{localStorage.removeItem(d)}catch(x){}if(!ok)throw new YedekHata('Uygulamanın kayıt alanında yeterli yer yok. İşlem başlatılmadı.')}
+const geriYukle=async(P,ustune)=>{const r=await geriKilit(()=>geriYukleK(P,ustune));if(r===MESGUL)throw new YedekHata('Başka bir sekmede geri yükleme sürüyor. İşlem başlatılmadı.');return r};
+async function geriYukleK(P,ustune){const dp=GERCEK,S=K.S(),W=new Map((S.wq||[]).map(w=>[w.id,w])),mt=ustune?[...P.metin,...P.metinFark]:P.metin;let basladi=false;
+  const j={id:GUNLUK,v:2,kimlik:kimlikUret('y'),kim:SEKME,t:Date.now(),faz:'hazirlik',wq:P.yeni,qs:P.qs,wqF:ustune?P.farkli.map(w=>[kopyaO(W.get(w.id)),w]):[],taslak:P.taslak,hedef:P.y.hedef||0,eski:null};
+  if(yarimMi(await dp.ayar(GUNLUK)))throw new YedekHata('Önceki geri yükleme henüz toparlanamadı. İşlem başlatılmadı.');
+  if(!K.kopyaAl('Paragraf yedeği geri yüklenmeden önce'))throw new YedekHata('Önce güvenlik kopyası alınamadı; yer yok. İşlem başlatılmadı.');
+  await yerDenetle(j,P);
+  try{/* 1. eski haller diskten okunur ve günlükle aynı işlemde yazılır */
+    await dp.toplu(async t=>{const al=async(k,l)=>{const r=[];for(const id of l)r.push([id,await istek(t.objectStore(k).get(id))||null]);return r};
+      const eski={gorsel:await al('gorsel',P.gorsel.map(g=>g.id)),metin:await al('metin',mt.map(m=>m.soru)),analiz:await al('analiz',P.analiz.map(a=>a.id))},yeniM=new Set(P.metin.map(m=>m.soru));
+      if(eski.gorsel.some(([,e])=>e&&(e.pid!==PID||e.durum==='hazir'||e.durum==='ham'))||eski.metin.some(([id,e])=>e&&(e.pid!==PID||yeniM.has(id)))||eski.analiz.some(([,e])=>e))throw new YedekHata('Kayıtlar bu sırada değişti. Dosyayı yeniden seç.');
+      j.eski=eski;t.objectStore('ayar').put(j)});basladi=true;
+    /* 2. */
+    for(const g of P.gorsel){const{dosya,...m}=g,b=await P.y.al(g);if(!b)throw new YedekHata('Yedekteki bir görsel okunamadı.');const blob=new Blob([b],{type:g.tur});await gunlukle(t=>{t.objectStore('gorsel').put({...m,pid:PID,v:1,gt:Date.now()});t.objectStore('dosya').put({id:g.id,blob})})}
+    await gunlukle((t,x,s)=>{const n=Date.now(),e=new Map(x.eski.metin);for(const m of mt)t.objectStore('metin').put({...m,pid:PID,ct:(e.get(m.soru)||{}).ct||n,gt:n,v:1});for(const a of P.analiz)t.objectStore('analiz').put({...a,pid:PID,v:1});s.put({...x,faz:'uygula',t:n})});
+    await bellekKoru(dp);
+    /* 3. */
+    const y=kayitUygula(j);masaDuyur();try{izYaz();esitAlanlari()}catch(e){}return y}
+  catch(e){if(basladi)try{await geriAl(j.kimlik)}catch(x){e.yarim=true}e.baslamadi=!basladi;throw e}}
+Object.assign(EY,{yedekal:yedekAl,async geriyukle(a,b){const u=pen.querySelector('#plustune'),P=YP;if(!P||b.disabled||penKilit)return;b.disabled=true;b.textContent='Geri yükleniyor…';penKilit=true;let y,h;
+  try{y=await geriYukle(P,!!(u&&u.checked))}catch(e){h=e}finally{penKilit=false}
+  if(h){const n=pen.querySelector('[data-yh]');b.disabled=false;b.textContent='Yeniden dene';if(n){n.hidden=false;n.textContent=`Geri yükleme tamamlanamadı: ${h instanceof YedekHata?h.message:hataYaz(h)} ${h.baslamadi?'Hiçbir kayıt değişmedi.':h.yarim?'Geri alma da tamamlanamadı; eski kayıtların kurtarma günlüğünde duruyor ve uygulama bunu kendiliğinden yeniden deneyecek.':'Eklenenler geri alındı, eski kayıtların duruyor.'}`}if(h.yarim){hazirlik=null;setTimeout(hazirla,15e3)}ciz(1);return}
+  YP=null;const gc=P.gorsel.filter(g=>g.ony==='gecmis').length;depMesaj=`Geri yükleme bitti: ${P.yeni.length} soru, ${P.qs.length} çalışma, ${P.analiz.length} analiz, ${P.gorsel.length} görsel eklendi.${y.masa?` ${y.masa} taslak masaya döndü.`:''}${y.sira?` ${y.sira} taslak masada yer olmadığı için sırada bekliyor.`:''}${P.eksik.length?` ${P.eksik.length} görselin dosyası yedekte eksik ya da bozuktu.`:''}${gc?` ${gc} görselin süresi geçmişti; sen onaylamadan silinmeyecek.`:''}`;DE.s='yedek';ciz(1);depCiz()}});
+addEventListener('beforeunload',e=>{if(penKilit){e.preventDefault();e.returnValue=''}});
+DEG.yedekdosya=async t=>{const f=t.files[0];t.value='';if(!f)return;notYaz('Yedek inceleniyor…');try{const y=await yedekOku(f);if(!GERCEK.hazir)await GERCEK.yukle();if(await yarimYukleme())throw new YedekHata('Yarım kalan bir geri yükleme var ve henüz toparlanamadı. Biraz sonra yeniden dene.');await bellekKoru(GERCEK);YP=await yedekPlan(y);planCiz()}catch(e){uyari('Yedek okunamadı',(e instanceof YedekHata||e instanceof GorselHata?e.message:'Dosya okunamadı ya da görsel deposu açılamadı.')+' Hiçbir kayıt değişmedi.',dg('depo:yedek','Geri dön'))}};
 /* ===== Gemini ile elle aktarım. Ağ isteği, anahtar ve otomatik gönderim yok: kullanıcı talimatı kopyalar, yanıtı yapıştırır, alan alan onaylar ===== */
 const GB='hayat-paragraf-analiz',GSUR=1,GSINIR=100*1024;
 /* [anahtar, ekranda adı, en çok karakter] */
@@ -4433,19 +4536,23 @@ let hazirlik=null;
 const mesgul=()=>{const a=document.activeElement;return !!a&&a.matches('textarea,select,input:not([type=radio],[type=checkbox],[type=file])')&&(ic.contains(a)||pen.contains(a))};
 /* ekranda yazı yazılıyorsa form yeniden çizilmez; yalnız görsel alanı tazelenir */
 function depoTazele(){if(!gorunur()||E)return;if(T.e==='masa'&&mesgul()){const q=Q(),s=ic.querySelector('[data-sakla]'),g=gorA(q);if(s&&g)s.innerHTML=saklaYazi(g);ertele=true;return}ciz(1)}
-function hazirla(){return hazirlik=hazirlik||GERCEK.yukle().then(async()=>{await yarimYukleme().catch(()=>{});await esitAl();izYaz();esitAlanlari();if(!VK.demo())depoTazele();hamSurdur()},()=>{hazirlik=null;if(!VK.demo())depoTazele()})}
+function hazirla(){return hazirlik=hazirlik||GERCEK.yukle().then(async()=>{if(await yarimYukleme().catch(()=>1)){/* toparlanma bitmeden depo ve kayıt üstünde başka iş yapılmaz */hazirlik=null;setTimeout(hazirla,15e3);if(!VK.demo())depoTazele();return}await esitAl();izYaz();esitAlanlari();if(!VK.demo())depoTazele();hamSurdur()},()=>{hazirlik=null;if(!VK.demo())depoTazele()})}
 let sonDenet=0;
 async function denetle(zorla){if(VK.demo()||document.hidden||akisSur()||E||!zorla&&Date.now()-sonDenet<6e4)return;sonDenet=Date.now();await hazirla();if(!GERCEK.hazir)return;const r=await temizle();if(r&&r.neden==='baska')setTimeout(()=>denetle(1),KILIT+2e3);if(r&&r.n){K.toast(`Süresi dolan ${r.n} görsel temizlendi, sorular duruyor`);depoTazele()}}
 /* uygulama açılışı; laboratuvar açılmasa da çalışır */
 setTimeout(()=>denetle(1),4000);
+/* yarım kalmış geri yükleme varsa beklemeden toparlanır */
+yarimVar().then(v=>{if(v)hazirla()},()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(denetle,1500)});
 addEventListener('appresume',()=>setTimeout(denetle,1500));setInterval(()=>denetle(1),30*DKMS);
 /* başka sekme depoyu değiştirdi: dizin yeniden okunur */
-let kn=0;if(kanal)kanal.onmessage=e=>{const m=e.data;if(!m||m.ad!==DEPO_AD||m.pid!==PID||!GERCEK.hazir)return;clearTimeout(kn);kn=setTimeout(()=>bellekKoru(GERCEK).then(()=>{for(const id of[...URLS.keys()]){const g=GERCEK.G.get(id);if(!VK.demo()&&(!g||g.durum!=='hazir'&&g.durum!=='ham'))urlBirak(id)}if(!VK.demo()&&!pen.open)depoTazele()}).catch(()=>{}),150)};
+let kn=0;if(kanal)kanal.onmessage=e=>{const m=e.data;if(m&&m.masa&&m.pid===PID){masaKat();return}if(!m||m.ad!==DEPO_AD||m.pid!==PID||!GERCEK.hazir)return;clearTimeout(kn);kn=setTimeout(()=>bellekKoru(GERCEK).then(()=>{for(const id of[...URLS.keys()]){const g=GERCEK.G.get(id);if(!VK.demo()&&(!g||g.durum!=='hazir'&&g.durum!=='ham'))urlBirak(id)}if(!VK.demo()&&!pen.open)depoTazele()}).catch(()=>{}),150)};
 /* Hayat’ın geri kalanından gelen haberler */
 K.soruSilindi=id=>{GERCEK.soruSil(id).catch(()=>{})};K.profilSil=id=>{GERCEK.profilSil(id).catch(()=>{})};K.depolama=()=>{hazirla().finally?.(()=>depolamaAc('ozet'))};
 /* demo: gerçek depodan ayrı, kapanınca silinen küçük bir veritabanı; görseller bu cihazda çizilir */
 demoDepoSil();
+/* masaya alınırken kesilmiş taslak kuyrukta ikinci kez durmasın */
+{const k=kuyruk();if(k.length!==kyL.length)kuyrukYaz(k)}
 async function demoGorsel(){const dp=DEMODEPO=depoKur(DEMO_AD),d=DEMO,t=Date.now(),gorev=(demoPlan(d));
   await dp.yukle().catch(()=>{dp.hazir=true});
   for(const[soru,no,o]of gorev){if(DEMO!==d)return;const c=ornekSayfa(no),png=await kodla(c,'image/png'),b=await kodla(c,'image/webp',.88)||png;const ct=t-(o.gun||0)*GUNMS,g={id:'demo-g'+soru+(o.rol||''),soru,ct,bitis:o.suresiz?0:ct+7*GUNMS+(o.ek||0),sure:o.suresiz?0:7,tur:b.type,en:c.width,boy:c.height,ilkBoyut:png.size,boyut:b.size,koru:o.koru||0,izin:0,rol:o.rol||'soru',sira:o.rol?1:0,durum:o.sil||'hazir',oz:'',silT:o.sil?t-GUNMS:0};c.width=c.height=0;
