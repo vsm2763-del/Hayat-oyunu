@@ -49,7 +49,7 @@ textarea{resize:vertical;min-height:76px}.iki2{display:grid;grid-template-column
 .metin{white-space:pre-wrap;font-size:14px;line-height:1.55}
 dialog{width:min(480px,92%);max-height:88vh;max-height:88dvh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:23px;border-radius:19px;font:15px/1.45 Arial,sans-serif;overflow-wrap:anywhere}dialog::backdrop{background:#02050bb8}
 dialog .dug{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
-.fark{background:var(--soft);color:var(--ink);border-radius:13px;padding:10px 14px;margin:0 0 18px;font-size:13px}
+.fark .pills{margin:10px 0 0}.fark{background:var(--soft);color:var(--ink);border-radius:13px;padding:10px 14px;margin:0 0 18px;font-size:13px}
 footer{margin-top:26px;color:var(--mut);font-size:12px;text-align:center}
 .bildiri{position:fixed;left:50%;bottom:30px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .3s;z-index:9;max-width:90vw;text-align:center;visibility:hidden}.bildiri.on{transform:translate(-50%,0);visibility:visible}
 :host([data-tema=acik]) .night{display:none}:host(:not([data-tema=acik])) .ay{filter:drop-shadow(0 0 13px #ffffff55)}:host(:not([data-tema=acik])){--glint:var(--cfff1b4)}

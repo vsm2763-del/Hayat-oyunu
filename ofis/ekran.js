@@ -10,7 +10,7 @@ const DAG_GENIS=(()=>{const y=DAG.slice(DAG.indexOf('<path fill="var(--cea9159)'
 const KIYI=`<svg class="art" viewBox="0 0 480 207" aria-hidden="true"><defs><linearGradient id="gok" x2="0" y2="1"><stop stop-color="var(--cef9458)"/><stop offset="1" stop-color="var(--cffdfae)"/></linearGradient></defs><path fill="url(#gok)" d="M0 0h480v110H0z"/><g class="night" fill="white" opacity=".78">${[18,65,112,159,206,253,300,347,394,441].map((x,i)=>`<circle cx="${x}" cy="${[7,34,9,36,11,38,13,40,15,42][i]}" r="${[.7,1,1.45][i%3]}"/><circle cx="${x+9}" cy="${[20,47,22,49,24,51,26,53,28,55][i]}" r="${[1,1.45,.7][i%3]}"/>`).join('')}</g><circle class="ay" fill="var(--cfff1b4)" cx="327" cy="79" r="50"/><path fill="var(--cb45d38)" d="M0 27l61 23 25 18 29-2 37 20 56 13H0"/><path fill="var(--c164f51)" d="M0 54l68 21 22 19 64 9H0"/><path fill="var(--c2a8580)" d="M0 98h480v109H0z"/><path fill="var(--cf9bd82)" d="M0 118Q240 114 480 198v10H0z"/><path fill="var(--cfcedcb)" d="M0 114q184 5 293 28t187 28v30q-74-20-200-49T0 120"/><path fill="var(--c65b4a0)" d="M0 110q240 2 480 49v22Q233 118 0 117"/><path stroke="var(--glint,#ffe2a7)" stroke-width="3" d="M287 103h77m-70 6h52m-34 7h46m-62 6h33m-9 8h23m-124-23h39m132 3h68m-88 16h40"/><path stroke="var(--c483122)" stroke-width="2" fill="none" d="M174 46q9-2 14 5 4-8 14-9m13-13q7-1 11 4 3-6 9-6"/><g fill="var(--cae5934)" transform="rotate(-16 180 175)">${[0,1,2,3,4].map(i=>`<ellipse cx="${80+i*29}" cy="${161+25*(i%2)}" rx="11" ry="5"/><circle cx="${94+i*29}" cy="${161+25*(i%2)}" r="3"/>`).join('')}</g></svg>`;
 
 const PID=window.__PID||'p1',ALAN=ofisAnahtar('alan',PID);
-const VERI=veriKur({depo:localStorage,pid:PID,getir:(...a)=>fetch(...a),demo:DEMO});
+const VERI=veriKur({depo:localStorage,pid:PID,getir:(...a)=>fetch(...a),demo:DEMO,kimlik:null});
 const ev=document.createElement('div');ev.id='ofis';
 const golge=ev.attachShadow({mode:'open'});
 golge.innerHTML='<style>'+OFIS_CSS+'</style><div id="kok"></div><dialog id="kutu"></dialog><div class="bildiri" role="status"></div>';
@@ -19,6 +19,10 @@ const kok=golge.getElementById('kok'),kutu=golge.getElementById('kutu'),bildiriE
 let sayfa='bugun',sira=0,bz;
 const sz={nisTur:'hepsi',nisDurum:'aktif',nisAra:'',nisSon:20,arSek:'nisler',rakAra:'',rakSon:30,fDurum:'hepsi',fAra:'',fSira:'puan',raSek:'gunluk'};
 const bildir=m=>{bildiriE.textContent=m;bildiriE.classList.add('on');clearTimeout(bz);bz=setTimeout(()=>bildiriE.classList.remove('on'),2600)};
+/* kaydedilemeyen değişiklik varken her ekranın üstünde durur */
+const depoNot=()=>VERI.bekleyen?`<div class="fark" id="depo" role="alert"><b>Son değişikliğin kaydedilemedi.</b> Tarayıcının depolama alanı dolu olabilir. Değişiklik silinmedi, ama sayfayı kapatırsan kaybolur.<div class="pills"><button class="pill" data-e="yedekAl">Yedeği indir</button><button class="pill" data-e="depoTekrar">Yeniden dene</button></div></div>`:'';
+const yaz=f=>{const r=VERI.yaz(f);if(!r){ciz();bildir('Kaydedilemedi. Değişiklik bekletiliyor.')}return r};
+const YAZ_HATA='Kaydedilemedi, depolama alanı dolu olabilir. Yazdıkların duruyor: yer açıp yeniden dene veya yedeği indir.';
 const tarih=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'—'};
 const sayi=n=>typeof n==='number'&&isFinite(n)?n.toLocaleString('tr-TR'):'—';
 const ad=(l,k)=>(l.find(x=>x[0]===k)||[,k])[1];
@@ -113,8 +117,8 @@ const BOLUMLER=[
    <article class="card"><h2>Araştırma tercihleri</h2><p class="mut">Yeni niş eklerken hazır gelen değerler.</p><label>Dil<select data-c="arastirma.dil">${ot(DILLER,k.arastirma.dil)}</select></label><label>Video biçimi<select data-c="arastirma.format">${ot([['short','Shorts'],['long','Uzun video']],k.arastirma.format)}</select></label><label>Takip sıklığı<select data-c="arastirma.siklik">${ot(SIKLIK,k.arastirma.siklik)}</select></label></article>`,
   `<article class="card"><h2>Ofis görünümü</h2>${haplar([['koyu','Koyu Okyanus'],['acik','Açık Okyanus']],k.tema,'tema')}<p class="mut">Yalnız Ofis değişir. Hayat'ın görünümü aynı kalır.</p></article>
    <article class="card"><h2>Bildirim tercihleri</h2>${[['gunluk_telegram','Günlük rapor · Telegram'],['gunluk_eposta','Günlük rapor · E-posta'],['haftalik_telegram','Haftalık rapor · Telegram'],['haftalik_eposta','Haftalık rapor · E-posta']].map(([a,b])=>`<label class="sec">${b}<input type="checkbox" data-c="bildirim.${a}"${k.bildirim[a]?' checked':''}></label>`).join('')}<p class="mut">Şimdilik yalnız tercihin saklanır. Gönderim bağlı olmadığı için bildirim gelmez.</p></article>
-   <article class="card"><h2>Sistem sağlığı</h2>${bilgi([['Tarayıcı kaydı',kayitSaglam()?'Çalışıyor':'Yazılamıyor'],['Ofis kaydı',VERI.bozuk?'Okunamadı, kopyası saklandı':Math.max(1,Math.round(JSON.stringify(k).length/1024))+' KB'],['Araştırma sistemi',bag],['Otomasyon',VERI.tur==='canli'&&d.d==='tamam'&&nesne(d.v)?(d.v.durduruldu?'Durduruldu':'Açık'):'Bilinmiyor'],['Son hatalar',VERI.tur==='canli'&&h.d==='tamam'&&Array.isArray(h.v)?h.v.length+' kayıt':'Bilinmiyor']])}</article>
-   <article class="card"><h2>Ofis yedeği</h2><p class="mut">Hayat yedeği ve eşitlemesi Ofis'i içermez. Ofis ayarların ve taslak nişlerin için ayrı yedek al.</p><div class="pills"><button class="cta iki" data-e="yedekAl">Yedeği indir</button><button class="cta iki" data-e="yedekSec">Yedekten dön</button></div><input type="file" accept=".json,application/json" data-c="yedek" hidden></article>`)}}];
+   <article class="card"><h2>Sistem sağlığı</h2>${bilgi([['Tarayıcı kaydı',kayitSaglam()&&!VERI.bekleyen?'Çalışıyor':'Yazılamıyor'],['Ofis kaydı',VERI.bozuk?'Bir kısmı okunamadı ('+VERI.sorun.length+'), özgün hali saklandı':Math.max(1,Math.round(JSON.stringify(k).length/1024))+' KB'],['Araştırma sistemi',bag],['Değişiklik gönderme',VERI.tur==='canli'?VERI.yazabilir?'Açık':'Kapalı, güvenli giriş yok':'Bağlantı yok'],['Otomasyon',VERI.tur==='canli'&&d.d==='tamam'&&nesne(d.v)?(d.v.durduruldu?'Durduruldu':'Açık'):'Bilinmiyor'],['Son hatalar',VERI.tur==='canli'&&h.d==='tamam'&&Array.isArray(h.v)?h.v.length+' kayıt':'Bilinmiyor']])}</article>
+   <article class="card"><h2>Ofis yedeği</h2><p class="mut">Hayat yedeği ve eşitlemesi Ofis'i içermez. Ofis ayarların ve taslak nişlerin için ayrı yedek al.</p><div class="pills"><button class="cta iki" data-e="yedekAl">Yedeği indir</button><button class="cta iki" data-e="yedekSec">Yedekten dön</button>${VERI.onceki()?'<button class="cta iki" data-e="oncekiSec">Önceki kayda dön</button>':''}</div><input type="file" accept=".json,application/json" data-c="yedek" hidden></article>`)}}];
 
 const depSatir=d=>duz(d.simge,d.ad,d.is,d.durum==='planlaniyor'?'Planlanıyor':VERI.tur==='canli'?(VERI.bak('durum').d==='tamam'?'Bağlı':'Bağlantı hatası'):VERI.tur==='demo'?'Örnek veri':'Bağlı değil');
 const ajanListe=()=>{const s=VERI.bak('ajanlar'),v=s.d==='tamam'&&Array.isArray(s.v)?s.v:[];return [...AJANLAR,...v.filter(x=>x.ajan&&!AJANLAR.some(a=>a.id===x.ajan)).map(x=>({id:String(x.ajan),ad:String(x.ajan),is:''}))]};
@@ -143,7 +147,7 @@ function ciz(gir){const B=BOLUMLER.find(b=>b.id===sayfa)||BOLUMLER[0],[ec,ea]=et
   ev.dataset.tema=VERI.k.tema;temaRengi();
   const marka=`<button class="brand" data-e="alanlar" aria-haspopup="dialog" aria-label="Çalışma alanı: Ofis. Değiştir">${LOGO_O}<span>Ofis</span>${simge('ok','ok')}</button>`,t=taslaklar().length;
   kok.innerHTML=`<aside>${marka}<nav aria-label="Ofis menüsü">${BOLUMLER.map(b=>`<button class="${[b.id===B.id&&'active',b.genis&&'genis'].filter(Boolean).join(' ')}"${b.id===B.id?' aria-current="page"':''} data-e="git:${b.id}">${simge(b.simge)}${b.ad}</button>`).join('')}</nav><div class="info"><h3>Çalışma alanı</h3><b>YouTube</b><p>${VERI.tur==='yok'?t?t+' taslak niş':'Niş yok':say('nisler',v=>v.length)+' alan'} · ${AJANLAR.length} uzman</p><button class="link" data-e="hayat">Hayat’a geç ↗</button></div><div class="scenery">${DAG}</div></aside>
-  <main><section><header>${marka}<b class="date">${simge('takvim')}${BUGUN()}</b><div class="inline"><button class="tag ${ec}" data-e="kaynak">${ea}</button><button class="sym" aria-label="Ofis temasını değiştir" data-e="temaCevir">${simge('ay')}</button><button class="sym masa" aria-label="Raporlar" data-e="git:raporlar">${simge('posta')}</button><button class="sym mob" aria-label="Diğer bölümler" data-e="diger">${simge('diger')}</button></div></header>${VERI.tur==='demo'?'<p class="fark"><b>Örnek veri açık.</b> Aşağıdaki sayı, fikir ve raporlar uydurmadır.</p>':''}<div${gir?' class="gir"':''}>${B.ciz()}</div><footer>${{yok:'Araştırma sistemi bağlı değil',demo:'Örnek veri · Gerçek ölçüm değildir',canli:'Araştırma sistemine bağlı adres: '+kacis(VERI.k.adres)}[VERI.tur]}</footer></section></main>`;
+  <main><section><header>${marka}<b class="date">${simge('takvim')}${BUGUN()}</b><div class="inline"><button class="tag ${ec}" data-e="kaynak">${ea}</button><button class="sym" aria-label="Ofis temasını değiştir" data-e="temaCevir">${simge('ay')}</button><button class="sym masa" aria-label="Raporlar" data-e="git:raporlar">${simge('posta')}</button><button class="sym mob" aria-label="Diğer bölümler" data-e="diger">${simge('diger')}</button></div></header>${VERI.tur==='demo'?'<p class="fark"><b>Örnek veri açık.</b> Aşağıdaki sayı, fikir ve raporlar uydurmadır.</p>':''}${depoNot()}<div${gir?' class="gir"':''}>${B.ciz()}</div><footer>${{yok:'Araştırma sistemi bağlı değil',demo:'Örnek veri · Gerçek ölçüm değildir',canli:'Araştırma sistemine bağlı adres: '+kacis(VERI.k.adres)}[VERI.tur]}</footer></section></main>`;
   if(odak){const y=[...kok.querySelectorAll('[data-e]')].find(x=>x.dataset.e===odak&&x.offsetParent);if(y)y.focus({preventScroll:true})}}
 /* Çizer, eksik veriyi okur, gelince aynı sayfadaysak yeniden çizer. Yazı yazılırken sayfa yenilenmez. */
 async function goster(gir,taze){if(!acik())return;const n=++sira;if(taze)VERI.yenile();ciz(gir);const B=BOLUMLER.find(b=>b.id===sayfa);
@@ -161,7 +165,7 @@ async function nisAc(id,yerel){let n=yerel?VERI.k.nisler.find(x=>x.nis_id===id):
   if(!yerel){ac('<div class="bekle" role="status" aria-label="Yükleniyor"></div>');const s=await VERI.oku('nis',{nis_id:id});if(!kutu.open)return;if(s.d!=='tamam'){ac(`<h2>Niş açılamadı</h2><p>${kacis(s.m)}</p><div class="dug">${kapat}</div>`);return}n=s.v}
   if(!n)return;const y=yerel?'taslak':'kaynak',k=n.kanallar||[];
   ac(`<h2>${kacis(n.ad)}</h2>${yerel?'<p class="mut">Taslak. Bu cihazda durur, araştırma sistemi henüz takip etmiyor.</p>':VERI.tur==='demo'?'<p class="mut">Örnek veri</p>':''}${bilgi([['Durum',NIS_DURUM[n.durum]||n.durum],['Tür',n.tur==='kesif'?'Keşif':'İzleme'],['Dil',ad(DILLER,n.dil)],['Ülke',(n.ulke||[]).join(', ')],['Kitle',n.kitle],['Biçim',n.format==='long'?'Uzun video':'Shorts'],['Öncelik',n.oncelik],['Sıklık',ad(SIKLIK,n.siklik)],['Anahtar kelimeler',(n.anahtar_kelimeler||[]).join(', ')||'—'],['Hariç konular',(n.haric_konular||[]).join(', ')||'—'],['Rakip kanallar',k.slice(0,12).map(kanalAnahtar).join(', ')+(k.length>12?' ve '+(k.length-12)+' kanal daha':'')||'—']])}
-  <div class="dug">${yerel&&VERI.tur==='canli'&&n.durum!=='arsiv'?dugme('aktar:'+id,'Sisteme ekle',0):''}${dugme('nisDuz:'+y+':'+id,'Düzenle')}${n.durum==='aktif'?dugme('nisD:'+y+':duraklatildi:'+id,'Durdur'):dugme('nisD:'+y+':aktif:'+id,n.durum==='arsiv'?'Arşivden çıkar':'Sürdür')}${n.durum!=='arsiv'?dugme('nisD:'+y+':arsiv:'+id,'Arşivle'):yerel?dugme('nisSil:'+id,'Taslağı sil'):''}${kapat}</div>`)}
+  ${yerel||VERI.yazabilir?'':'<p class="mut">Salt okunur. Değişiklik göndermek için gereken güvenli giriş araştırma sisteminde henüz yok.</p>'}<div class="dug">${yerel&&VERI.tur==='canli'&&VERI.yazabilir&&n.durum!=='arsiv'?dugme('aktar:'+id,'Sisteme ekle',0):''}${yerel||VERI.yazabilir?dugme('nisDuz:'+y+':'+id,'Düzenle')+(n.durum==='aktif'?dugme('nisD:'+y+':duraklatildi:'+id,'Durdur'):dugme('nisD:'+y+':aktif:'+id,n.durum==='arsiv'?'Arşivden çıkar':'Sürdür'))+(n.durum!=='arsiv'?dugme('nisD:'+y+':arsiv:'+id,'Arşivle'):yerel?dugme('nisSil:'+id,'Taslağı sil'):''):''}${kapat}</div>`)}
 let form=null;
 function nisForm(n,yerel){const a=VERI.k.arastirma,y=!n;form={yeni:y,yerel,eski:n};n=n||{ad:'',tur:'izleme',dil:a.dil,ulke:[],kitle:'',format:a.format,oncelik:5,siklik:a.siklik,anahtar_kelimeler:[],haric_konular:[],kanallar:[]};
   const o=(l,s)=>(l.some(x=>x[0]===s)?l:[[s,s],...l]).map(([k,b])=>`<option value="${kacis(k)}"${k===s?' selected':''}>${kacis(b)}</option>`).join(''),bl=x=>x==='bilinmiyor'?'':x;
@@ -175,7 +179,7 @@ async function nisKaydet(f){const v=Object.fromEntries(new FormData(f)),hk=f.que
   const n=nisTemizle({...v,nis_id:F.yeni?'':F.eski.nis_id,durum:F.yeni?'aktif':F.eski.durum});n.kanallar=kn;
   const h=nisDenetle(n);if(F.yeni&&F.yerel&&VERI.k.nisler.some(x=>x.nis_id===n.nis_id))h.push('Bu adla bir taslak zaten var.');if(h.length){hk.textContent=h[0];return}
   b.disabled=true;hk.textContent='';
-  try{if(F.yerel){if(!VERI.yaz(k=>{if(F.yeni)k.nisler.push(n);else k.nisler=k.nisler.map(x=>x.nis_id===n.nis_id?n:x)}))throw new Error('Tarayıcı kaydı yazılamadı.')}
+  try{if(F.yerel){if(!yaz(k=>{const i=k.nisler.findIndex(x=>x.nis_id===n.nis_id);if(i<0)k.nisler.push(n);else k.nisler[i]=n}))throw new Error(YAZ_HATA)}
     else if(F.yeni)await VERI.yap('nisEkle',{icerik:n});
     else{const {nis_id,durum,...d}=n;await VERI.yap('nisGuncelle',{nis_id,degisiklik:d})}
     kutu.close();sz.nisDurum=n.durum;bildir(F.yerel?'Taslak kaydedildi':VERI.tur==='demo'?'Örnekte değişti':'Niş kaydedildi');goster()}
@@ -192,15 +196,15 @@ const ISLEM={
   diger:()=>ac(`<h2>Diğer bölümler</h2>${BOLUMLER.filter(b=>b.genis).map(b=>satir(b.simge,b.ad,{raporlar:'Günlük, haftalık ve gönderim',performans:'Token, kota ve süreler',ayarlar:'Görünüm, bağlantı ve yedek'}[b.id]||'','git:'+b.id)).join('')}<div class="dug">${kapat}</div>`),
   kaynak:()=>ac(`<h2>Veri kaynağı</h2><p>${{yok:'Araştırma sistemi bağlı değil. Bu yüzden ölçüm ve fikir görünmüyor.',demo:'Örnek veri açık. Gördüklerin gerçek ölçüm değil.',canli:'Adres: '+kacis(VERI.k.adres)}[VERI.tur]}</p>${VERI.tur==='canli'&&VERI.bak('durum').d==='hata'?`<p class="hatam">${kacis(VERI.bak('durum').m)}</p>`:''}<div class="dug">${dugme('demo:'+(VERI.tur==='demo'?0:1),VERI.tur==='demo'?'Örnek veriyi kapat':'Örnek veriyi göster',0)}${VERI.tur==='canli'?dugme('tekrar','Yeniden dene'):''}${dugme('git:ayarlar','Bağlantı ayarı')}${kapat}</div>`),
   tekrar:()=>{kutu.close();goster(false,true)},
-  demo:a=>{if(!VERI.demoSec(a==='1'))bildir('Tarayıcı kaydı yazılamadı');if(kutu.open)kutu.close();goster(true)},
-  temaCevir:()=>{VERI.yaz(k=>{k.tema=k.tema==='acik'?'koyu':'acik'});ciz()},tema:t=>{VERI.yaz(k=>{k.tema=t==='acik'?'acik':'koyu'});ciz()},
-  mod:i=>{VERI.yaz(k=>{k.mod=+i});ciz(true)},
+  demo:a=>{if(!VERI.demoSec(a==='1'))bildir('Seçim kaydedilemedi, depolama alanı dolu olabilir');if(kutu.open)kutu.close();goster(true)},
+  temaCevir:()=>{yaz(k=>{k.tema=k.tema==='acik'?'koyu':'acik'});ciz()},tema:t=>{yaz(k=>{k.tema=t==='acik'?'acik':'koyu'});ciz()},
+  mod:i=>{yaz(k=>{k.mod=+i});ciz(true)},
   plan:()=>ac(`<h2>Sabah planı</h2>${PLAN.map(p=>`<p>${p.saat} · ${p.uzun}</p>`).join('')}<small>${VERI.tur==='canli'?'Araştırma sisteminin planladığı saatler. Başlatma ve durdurma oradan yapılır.':'Planlanan saatler. Ofis araştırma sistemine bağlı olmadığı için çalışıp çalışmadığını bilmiyor.'}</small><div class="dug">${kapat}</div>`),
-  nisYeni:()=>nisForm(null,VERI.tur==='yok'),nis:id=>nisAc(id,false),taslak:id=>nisAc(id,true),nisDaha:()=>{sz.nisSon+=20;ciz()},rakDaha:()=>{sz.rakSon+=30;ciz()},
+  nisYeni:()=>nisForm(null,!VERI.yazabilir),nis:id=>nisAc(id,false),taslak:id=>nisAc(id,true),nisDaha:()=>{sz.nisSon+=20;ciz()},rakDaha:()=>{sz.rakSon+=30;ciz()},
   nisDuz:async a=>{const i=a.indexOf(':'),y=a.slice(0,i)==='taslak',id=a.slice(i+1);if(y)nisForm(VERI.k.nisler.find(x=>x.nis_id===id),true);else{const s=await VERI.oku('nis',{nis_id:id});if(s.d==='tamam')nisForm(s.v,false);else bildir(s.m)}},
-  nisD:async(a,b)=>{const [y,d,id]=a.split(':');b.disabled=true;try{if(y==='taslak'){if(!VERI.yaz(k=>{k.nisler.find(x=>x.nis_id===id).durum=d}))throw new Error('Tarayıcı kaydı yazılamadı.')}else await VERI.yap('nisDurum',{nis_id:id,durum:d});kutu.close();bildir({aktif:'Niş aktif',duraklatildi:'Niş durduruldu',arsiv:'Niş arşivlendi'}[d]);goster()}catch(e){b.disabled=false;bildir(e.message)}},
-  nisSil:(id,b)=>{if(!eminMi(b,'Silinsin mi?'))return;VERI.yaz(k=>{k.nisler=k.nisler.filter(x=>x.nis_id!==id)});kutu.close();bildir('Taslak silindi');goster()},
-  aktar:async(id,b)=>{b.disabled=true;try{await VERI.yap('nisEkle',{icerik:VERI.k.nisler.find(x=>x.nis_id===id)});VERI.yaz(k=>{k.nisler=k.nisler.filter(x=>x.nis_id!==id)});kutu.close();bildir('Niş sisteme eklendi');goster()}catch(e){b.disabled=false;bildir(e.message)}},
+  nisD:async(a,b)=>{const [y,d,id]=a.split(':');b.disabled=true;try{if(y==='taslak'){if(!yaz(k=>{k.nisler.find(x=>x.nis_id===id).durum=d}))throw new Error('Kaydedilemedi. Değişiklik bekletiliyor.')}else await VERI.yap('nisDurum',{nis_id:id,durum:d});kutu.close();bildir({aktif:'Niş aktif',duraklatildi:'Niş durduruldu',arsiv:'Niş arşivlendi'}[d]);goster()}catch(e){b.disabled=false;bildir(e.message)}},
+  nisSil:(id,b)=>{if(!eminMi(b,'Silinsin mi?'))return;const o=yaz(k=>{k.nisler=k.nisler.filter(x=>x.nis_id!==id)});kutu.close();if(!o)return;bildir('Taslak silindi');goster()},
+  aktar:async(id,b)=>{b.disabled=true;try{await VERI.yap('nisEkle',{icerik:VERI.k.nisler.find(x=>x.nis_id===id)});const o=yaz(k=>{k.nisler=k.nisler.filter(x=>x.nis_id!==id)});kutu.close();bildir(o?'Niş sisteme eklendi':'Niş sisteme eklendi, ama bu cihazdaki taslak silinemedi');goster()}catch(e){b.disabled=false;bildir(e.message)}},
   fikir:id=>{const s=VERI.bak('fikirler'),f=s.d==='tamam'&&s.v.find(x=>String(x.id)===id);if(!f)return;const kb=k=>{const u=/^https:\/\//i.test(k.url||'');return `<p>${u?`<a class="link" href="${kacis(k.url)}" target="_blank" rel="noopener noreferrer">${kacis(k.ad)}</a>`:kacis(k.ad)}</p>`};
     ac(`<h2>${kacis(f.baslik)}</h2><p>${kacis(f.ayrinti||f.ozet)}</p>${bilgi([['Durum',FIKIR_DURUM[f.durum]||f.durum],['Puan',f.puan!=null?f.puan+' / 100':'—'],['Güven',GUVEN[f.guven]||'—'],['Niş',f.nis],['Dil',f.dil],['Biçim',f.bicim]])}<h3>Kaynaklar</h3>${(f.kaynaklar||[]).map(kb).join('')||'<p class="mut">Kaynak eklenmemiş.</p>'}<div class="dug">${VERI.tur==='demo'?[['kabul','Kabul et'],['bekletildi','Beklet'],['red','Reddet']].filter(x=>x[0]!==f.durum).map(([d,a],i)=>dugme('karar:'+d+':'+f.id,a,i)).join(''):''}${kapat}</div>${VERI.tur==='demo'?'<p class="mut">Örnek veri. Kararın kaydedilmez.</p>':''}`)},
   karar:async a=>{const [d,id]=a.split(':');try{await VERI.yap('fikirKarar',{id,durum:d});kutu.close();bildir(FIKIR_DURUM[d]);goster()}catch(e){bildir(e.message)}},
@@ -212,14 +216,21 @@ const ISLEM={
   yedekAl:()=>{const j=VERI.yedek(),n='ofis-yedek-'+new Date().toISOString().slice(0,10)+'.json',A=window.AndroidApp;
     if(A){let r='';try{r=A.saveFile?A.saveFile(n,j):''}catch(e){}bildir(r?'Kaydedildi: '+r:'Bu telefonda dosyaya kaydedilemedi');return}
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);bildir('Yedek indirildi')},
-  yedekSec:()=>kok.querySelector('[data-c=yedek]').click()};
+  depoTekrar:()=>{const o=VERI.tekrarDene();ciz();bildir(o?'Bekleyen değişiklik kaydedildi':'Hâlâ kaydedilemiyor')},
+  yedekSec:()=>kok.querySelector('[data-c=yedek]').click(),oncekiSec:()=>yedekSor(VERI.onceki(),'Önceki kayda dön'),
+  yedekUygula:()=>{const h=VERI.yedekYukle(gelenYedek);if(h){yedekRet(h);return}gelenYedek=null;kutu.close();bildir('Ofis kaydı geri yüklendi');goster(true)}};
+/* Geri yükleme: önce denetle, sayıları göster, onay gelmeden hiçbir şey yazma. */
+let gelenYedek=null;
+const yedekRet=h=>ac(`<h2>Geri yüklenmedi</h2><p class="hatam">${kacis(h)}</p><p>Ofis kaydın değiştirilmedi.</p><div class="dug">${kapat}</div>`);
+function yedekSor(s,baslik){const r=VERI.yedekDenetle(s);if(r.hata){yedekRet(r.hata);return}gelenYedek=s;const az=r.gelen.nis<r.simdi.nis;
+  ac(`<h2>${baslik}</h2><p class="mut">Soldaki sayı şimdiki kayıt, sağdaki geri gelecek kayıt.</p>${bilgi([['Niş',r.simdi.nis+' → '+r.gelen.nis],['Rakip kanal',r.simdi.kanal+' → '+r.gelen.kanal],['Yedeğin tarihi',r.t?new Date(r.t).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}):'Bilinmiyor'],['Bağlantı adresi',r.kayit.adres||'Yok']])}${az?'<p class="hatam">Yedekte şimdikinden daha az niş var.</p>':''}<p class="mut">Şimdiki kaydın saklanır, sonra “Önceki kayda dön” ile geri alabilirsin.</p><div class="dug">${dugme('yedekUygula','Geri yükle',0)}${dugme('kapat','Vazgeç')}</div>`)}
 golge.addEventListener('click',e=>{if(e.target===kutu){const r=kutu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kutu.close();return}
   const b=e.target.closest('[data-e]');if(!b||b.disabled)return;const s=b.dataset.e,i=s.indexOf(':'),f=ISLEM[i<0?s:s.slice(0,i)];if(f)f(i<0?'':s.slice(i+1),b)});
 golge.addEventListener('input',e=>{const g=e.target.dataset.g;if(!g)return;sz[g]=e.target.value;const l={nisAra:['nisl',()=>nisListe(false)],rakAra:['rakl',rakipListe],fAra:['fikl',fikirListe],fSira:['fikl',fikirListe]}[g];golge.getElementById(l[0]).innerHTML=l[1]()});
 golge.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;
-  if(c==='yedek'){const d=e.target.files[0];if(!d)return;d.text().then(t=>{const h=VERI.yedekYukle(t);bildir(h||'Ofis yedeği yüklendi');if(!h)goster(true)},()=>bildir('Dosya okunamadı.'));e.target.value='';return}
+  if(c==='yedek'){const d=e.target.files[0];if(!d)return;if(d.size>5e6)yedekRet('Dosya bir Ofis yedeği için çok büyük.');else d.text().then(t=>yedekSor(t,'Yedekten dön'),()=>yedekRet('Dosya okunamadı.'));e.target.value='';return}
   if(c==='demo'){ISLEM.demo(e.target.checked?'1':'0');return}
-  const [a,b]=c.split('.'),v=e.target.type==='checkbox'?e.target.checked:e.target.value;bildir(VERI.yaz(k=>{k[a][b]=v})?'Tercih kaydedildi':'Tarayıcı kaydı yazılamadı')});
+  const [a,b]=c.split('.'),v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(yaz(k=>{k[a][b]=v}))bildir('Tercih kaydedildi')});
 golge.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.dataset.f==='nis'){nisKaydet(f);return}
   const r=VERI.adresSec(f.adres.value);if(r.hata){f.querySelector('.hatam').textContent=r.hata;return}
   f.querySelector('button').focus();goster();bildir(r.adres?'Adres kaydedildi, bağlantı deneniyor':'Adres silindi')});
@@ -237,8 +248,8 @@ function geriKur(){const t=document.getElementById('tabs');if(!t)return;if(acik(
 new MutationObserver(()=>{if(acik()&&!geriB.classList.contains('on'))geriB.classList.add('on')}).observe(geriB,{attributes:true,attributeFilter:['class']});
 addEventListener('click',e=>{if(!acik()||!e.target.closest||!e.target.closest('#tabs'))return;e.stopImmediatePropagation();e.preventDefault();if(kutu.open)kutu.close();else if(sayfa!=='bugun')git('bugun');else alanSec('hayat')},true);
 function alanSec(a){if(a===(acik()?'ofis':'hayat'))return;yer[acik()?'ofis':'hayat']=scrollY;if(kutu.open)kutu.close();menu.hidden=true;
-  H.dataset.alan=a;try{localStorage.setItem(ALAN,a)}catch(e){}geriKur();
-  if(a==='ofis'){document.title='HAYAT · Ofis';goster(true)}
+  H.dataset.alan=a;let hatirla=true;try{localStorage.setItem(ALAN,a)}catch(e){hatirla=false}geriKur();
+  if(a==='ofis'){document.title='HAYAT · Ofis';goster(true);if(!hatirla)bildir('Alan seçimi kaydedilemedi, depolama alanı dolu olabilir')}
   else{document.title='HAYAT';if(meta)meta.content=hayatRenk;try{if(window.__hayatGoster)window.__hayatGoster()}catch(e){console.error(e)}}
   scrollTo(0,yer[a])}
 /* Hayat tarafındaki seçici: mevcut logo ve ad, yanına küçük bir ok */
@@ -256,4 +267,8 @@ document.addEventListener('keydown',e=>{if(!menu.hidden){if(e.key==='Escape')men
   else if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#logo,#yan .lg')){e.preventDefault();menuAc(e.target)}});
 seciciKur();geriKur();
 if(acik()){document.title='HAYAT · Ofis';goster(true)}
+/* kaydedilemeyen Ofis değişikliği varken sayfa sessizce kapanmaz; Hayat'ın kendiliğinden yenilemesi de buna bakar */
+window.__ofisBekleyen=()=>VERI.bekleyen&&!VERI.tekrarDene();
+addEventListener('beforeunload',e=>{if(VERI.bekleyen&&!VERI.tekrarDene()){e.preventDefault();e.returnValue=''}});
+if(VERI.bozuk&&acik())bildir('Ofis kaydının bir kısmı okunamadı, özgün hali saklandı');
 window.__ofisHazir=true;

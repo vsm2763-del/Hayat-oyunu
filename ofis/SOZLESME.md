@@ -15,6 +15,20 @@ Ofis, araştırma sisteminin kodunu veya veritabanını içermez. Yalnız kullan
 
 Sunucu yalnız bu listeye izin vermeli. `yedek_geri_yukle`, `temizle`, `tik`, `gonderim_yeniden` gibi işlemler dışarı açılmamalı.
 
+## Kimlik doğrulama (sunucudan önce tamamlanması gereken)
+
+Bugün kimlik doğrulama yok. Bu yüzden canlı bağlantı **salt okunurdur**: `VERI.yazabilir` false döner, üç yazma işlemi ağa çıkmadan `yetkisiz` hatası verir, düzenleme düğmeleri çizilmez.
+
+- Ofis'in beklediği arayüz, `veriKur({..., kimlik})`: `hazir(): boolean`, `baslik(): Promise<string>` (`Authorization` başlığının değeri), `birak()` (oturumu unutur; adres veya kaynak değişince çağrılır).
+- Oturum kullanıcının o an yaptığı bir eşleştirmeyle alınır (örneğin araştırma bilgisayarında görünen tek kullanımlık kod), kısa ömürlüdür ve yalnız bellekte durur. HTML'e, `localStorage`'a, Ofis yedeğine, adrese veya istek gövdesine yazılmaz.
+- Sunucu yazma işlemlerini oturumsuz kabul etmez, `401` veya `403` döner. Bilgisayar dışından erişilecekse okuma için de oturum ister.
+- Ön yüzdeki kilit tek başına güvenlik sayılmaz; asıl denetim sunucudadır.
+
+## Ofis yedeği
+
+- Biçim: `{"__ofis": 1, "t": ISO tarih, "kayit": {...}}`; `kayit.v` 1'dir. `kayitSorunu` eksik, fazla veya geçersiz tek alanda bütün dosyayı reddeder. Alan eklenirse sürüm artırılır ve eski sürüm için göç yazılır.
+- Geri yükleme sırası: şimdiki kayıt `ofis-onceki`, sonra yeni kayıt `ofis-v1`. Açılışta tam okunamayan kayıt `ofis-bozuk` içinde saklanır.
+
 ## Sunucunun uyması gerekenler
 
 - Yalnız `127.0.0.1` dinlenir.
@@ -33,4 +47,4 @@ Sunucu yalnız bu listeye izin vermeli. `yedek_geri_yukle`, `temizle`, `tik`, `g
 
 - Kaynak `ofis/` klasöründedir. `index.html` ve `android/index.template.html` içindeki OFIS bölümleri elle değiştirilmez: `python3 ofis/derle.py`.
 - Yeni departman veya ajan: `kayit.js`. Yeni ekran: `ekran.js` içindeki `BOLUMLER`. Yeni veri: `veri.js` içindeki `OKUMA` / `YAZMA`.
-- Testler: `node --test ofis/test/veri.test.cjs`, `node ofis/test/ekran.test.cjs`, `python3 ofis/derle.py --denetle`.
+- Testler: `node --test ofis/test/veri.test.cjs`, `node ofis/test/ekran.test.cjs`, `node ofis/test/guvenlik.test.cjs` (`VERI` ile örnek veri ister; ortam değişkenleri `ortak.cjs` başında), `python3 ofis/derle.py --denetle`.
