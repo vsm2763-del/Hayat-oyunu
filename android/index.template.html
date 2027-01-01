@@ -699,7 +699,7 @@ details.tp .tl{padding:0 12px 10px;display:grid;grid-template-columns:repeat(aut
   <h3 style="margin-top:14px">İşaretlenmeyen etkinlikler</h3><p class="mut" style="margin:0 0 6px;font-size:13px">İşaretlemediğin etkinlik kendiliğinden "yapılmadı" olur. Sonradan ✓'ye basarsan düzelir.</p><div class="opts" style="margin:0" id="amopts"></div>
   <h3 style="margin-top:14px">Görünüm</h3><div class="inl"><button data-skinq="hayat">Koyu</button><button data-skinq="hayatacik">Açık</button></div>
   <label class="inl" style="min-height:44px;margin-top:6px"><input type="checkbox" id="simple" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Sade görünüm (sandık, çark, boss gibi oyun bölümlerini gizle)</label>
-  <label class="inl" style="min-height:44px"><input type="checkbox" id="umode" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Üniversite modu (ön sürüm, Hedefler bölümünde görünür)</label>
+  <label class="inl" style="min-height:44px"><input type="checkbox" id="umode" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Üniversite modu (ön sürüm, Durumum → Hedeflerim sayfasında görünür)</label>
   <h3 style="margin-top:14px">Verilerimi sil</h3><p class="mut" style="margin:4px 0">Bu cihazdaki bütün verilerini siler. Silmeden önce otomatik bir güvenlik kopyası alınır; istersen önce JSON dosyası da kaydet. Eşitleme açıksa diğer cihazındaki veriler de silinir.</p><div class="inl"><input id="wipein" placeholder="Onay için SİL yaz" style="flex:1 1 140px"><button class="x" id="wipebtn">Verilerimi sil</button></div>
   <h3 style="margin-top:14px">Otomatik gece modu</h3><label class="inl" style="min-height:44px"><input type="checkbox" id="night" style="width:22px;height:22px;min-height:0;accent-color:var(--g)"> Akşam namazından sonra koyu temaya geç</label>
   <h3>Google Takvim bağlantısı</h3><p class="mut" style="margin:4px 0">Google Takvim → Ayarlar → takvimin → "Takvimi entegre et" → "iCal biçiminde gizli adres"i buraya yapıştır. Uygulama her açılışta takvimini kendisi çeker.</p>
@@ -881,12 +881,24 @@ table.g td.c.half{background:color-mix(in srgb,var(--cc,var(--g)) 30%,var(--card
 .subnav button{flex:none;min-height:40px;border-radius:99px;padding:0 16px;font-size:14px;box-shadow:none;border:2px solid var(--line);background:var(--card)}
 .subnav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sub{display:none}.sub.on{display:block}
+/* 11.3: sekme listesi ve geri çubuğu */
+:root:root:root .subnav{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow:visible;padding:4px 0 16px;margin:0;border:0;background:none}
+:root:root:root .subnav[hidden],:root:root:root .geri[hidden],:root:root:root.pl-genis .geri,:root:root:root.pl-odak .geri{display:none!important}
+.msoru{grid-column:1/-1;margin:4px 2px 6px;font:700 22px/1.25 var(--fd)}
+:root:root:root .subnav button,:root:root:root .subnav button.on{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 40px 12px 14px;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:none;position:relative}
+.subnav button::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid var(--mut);border-width:2.4px 2.4px 0 0;transform:rotate(45deg)}
+.subnav .ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--soft,var(--gs));color:var(--g)}.subnav .ic svg{width:24px;height:24px}.subnav .ma{min-width:0}.subnav .ma b{display:block;font:700 18px/1.25 var(--fb)}.subnav .ma small{display:block;margin-top:3px;font:400 14px/1.35 var(--fb);color:var(--mut)}
+.geri{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-width:0}
+:root:root:root .geri button{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 16px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--g);font:700 16px var(--fb);box-shadow:none}
+.geri svg{width:20px;height:20px}.geri>b{min-width:0;font:700 20px/1.2 var(--fd)}
+@media(min-width:700px){:root:root:root .subnav{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}:root:root:root .subnav button,:root:root:root .subnav button.on{min-height:92px}}
+@media(min-width:1000px){.msoru{font-size:24px;margin-bottom:10px}}
 .tab.on .sub.on>.card,.tab.on>.card,.tab.on .sub.on>.g2,.tab.on>.g2,.tab.on>.hero{animation:up .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 h2::before{display:none}
 h2 .ic{width:30px;height:30px;border-radius:10px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--hc,var(--g)) 16%,transparent);color:var(--hc,var(--g));flex:none}
 h2 .ic svg{width:18px;height:18px}
-.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px;border:2px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.14);grid-template-columns:repeat(5,minmax(0,1fr));padding:5px}
+.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px;border:2px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.14);grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}
 .tabs button{border-radius:16px;font-size:12px;transition:background .2s,color .2s}
 .tabs button.on{background:color-mix(in srgb,var(--g) 16%,transparent)}
 body{padding-bottom:104px}
@@ -1144,7 +1156,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='11.2';
+const APPV='11.3';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1339,7 +1351,7 @@ function showM(){const[h,b]=mq[0];$('mbox').innerHTML=h+'<div style="display:fle
 let lastL=null;
 function change(fn,msg){const b=xp(),bl=lvlOf(b).l;fn();save();render();const a=xp(),al=lvlOf(a).l;
   if(sonHata){toast('');return}
-  if(al>bl){sfx('lvl');confetti();modal(`<div class="big">${al}</div><h2>Seviye atladın!</h2><p>Yeni unvanın: <b>${esc(rankTitle(al))}</b>. Ödüller sekmesinde seni bir sandık bekliyor.</p>`,[['Harika',null]])}
+  if(al>bl){sfx('lvl');confetti();modal(`<div class="big">${al}</div><h2>Seviye atladın!</h2><p>Yeni unvanın: <b>${esc(rankTitle(al))}</b>. Durumum → Ödüller sayfasında seni bir sandık bekliyor.</p>`,[['Harika',null]])}
   else if(msg&&a>b){sfx('ding');floatXP(a-b);toast(msg+' (+'+(a-b)+' XP)')}else if(msg)toast(msg);
   checkMS()}
 function rankTitle(l){return TITLES[Math.min(Math.floor((l-1)/3),TITLES.length-1)]}
@@ -1382,7 +1394,7 @@ function renderAna(){
   $('combotxt').textContent=r?`Şu anki kombon: arka arkaya ${r} etkinlik (${mul}). Bugün kombodan +${comboXP(dk)} XP.`:'Arka arkaya etkinlik tamamlayarak kombo yap.';
   const l=evs(dk);
   $('evs').innerHTML=l.length?l.map(e=>{const ms=!!(S.miss&&S.miss[e.k]),on=done(e),isT=dk===TK,nw=isT&&e[1]<=hm&&hm<e[2],past=dk<TK||(isT&&e[2]<=hm),run=S.timer&&S.timer.k===e.k;
-    return `<div style="--cc:${CC[e.c]}" data-k="${evK(e.c)}" class="ev${on?' on':''}${ms?' missed':''}${nw?' now':''}${past?' past':''}${bb&&bb.k===e.k?' isboss':''}"><span class="tm">${esc(e[1]||'Tüm gün')}<small>${esc(e[2]?'– '+e[2]:'')}</small></span><span class="nm"${acAt(e)}>${esc(e[3])}${acOf(e)?ACI:''}<small style="display:block;font-size:12px;color:var(--mut);text-decoration:none">${e[1]?`<span class="rg">${e[1]} – ${e[2]} · </span>`:''}+${evXP(e)} XP${ms&&S.miss[e.k].a?' · işaretlenmedi':''}</small></span>${on||ms?'':`<button class="play" data-play="${esc(e.k)}" aria-label="Odak sayacını başlat">${run?'■':'▶'}</button>`}<button class="mx${ms?' on':''}" data-miss="${esc(e.k)}" aria-label="Yapamadım" aria-pressed="${ms}">✕</button><button class="box" data-ev="${esc(e.k)}" aria-label="Tamamlandı" aria-pressed="${on}">${on?'✓':''}</button></div>`}).join(''):(CAL.length?'<p class="mut">Bu gün için takviminde etkinlik yok.</p>':'<div class="card" style="background:color-mix(in srgb,var(--acc) 12%,var(--card));margin:0"><b>Bu cihazda takvim yok.</b><p style="margin:6px 0 10px">Diğer cihazındaki <b>Ödüller → Ayarlar ve yedek</b> bölümünden yedek kodunu kopyalayıp burada <b>Geri yükle</b>, ya da Google Takvim gizli adresini buraya yapıştır.</p><button class="pri" id="gotoset">Ayarlara git</button></div>');
+    return `<div style="--cc:${CC[e.c]}" data-k="${evK(e.c)}" class="ev${on?' on':''}${ms?' missed':''}${nw?' now':''}${past?' past':''}${bb&&bb.k===e.k?' isboss':''}"><span class="tm">${esc(e[1]||'Tüm gün')}<small>${esc(e[2]?'– '+e[2]:'')}</small></span><span class="nm"${acAt(e)}>${esc(e[3])}${acOf(e)?ACI:''}<small style="display:block;font-size:12px;color:var(--mut);text-decoration:none">${e[1]?`<span class="rg">${e[1]} – ${e[2]} · </span>`:''}+${evXP(e)} XP${ms&&S.miss[e.k].a?' · işaretlenmedi':''}</small></span>${on||ms?'':`<button class="play" data-play="${esc(e.k)}" aria-label="Odak sayacını başlat">${run?'■':'▶'}</button>`}<button class="mx${ms?' on':''}" data-miss="${esc(e.k)}" aria-label="Yapamadım" aria-pressed="${ms}">✕</button><button class="box" data-ev="${esc(e.k)}" aria-label="Tamamlandı" aria-pressed="${on}">${on?'✓':''}</button></div>`}).join(''):(CAL.length?'<p class="mut">Bu gün için takviminde etkinlik yok.</p>':'<div class="card" style="background:color-mix(in srgb,var(--acc) 12%,var(--card));margin:0"><b>Bu cihazda takvim yok.</b><p style="margin:6px 0 10px">Diğer cihazındaki <b>Ayarlar (⚙) → Ayarlar ve yedek</b> bölümünden yedek kodunu kopyalayıp burada <b>Geri yükle</b>, ya da Google Takvim gizli adresini buraya yapıştır.</p><button class="pri" id="gotoset">Ayarlara git</button></div>');
   // wheel
   const w=S.wheel[TK];let sv='';const n=WHEEL.length;
   for(let i=0;i<n;i++){const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2,am=(a0+a1)/2;sv+=`<path d="M0 0L${55*Math.cos(a0)} ${55*Math.sin(a0)}A55 55 0 0 1 ${55*Math.cos(a1)} ${55*Math.sin(a1)}Z" fill="${WCOL[i]}"/><text x="${36*Math.cos(am)}" y="${36*Math.sin(am)+5}" text-anchor="middle" fill="#fff" font-weight="700" font-size="14" style="font-family:var(--fd)">${i+1}</text>`}
@@ -1514,7 +1526,7 @@ setInterval(()=>{if(!S.timer)return;const tb=$('tbox');if(tb)tb.innerHTML=timerB
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-k],[data-tp]');if(!t)return;const d=t.dataset;
-  if(d.t){S.tab=d.t;save();showTab();return}
+  if(d.t){S.tab=d.t;S.sub=S.sub||{};S.sub[d.t]='';save();showTab();return}
   if(d.ev){const k=d.ev;change(()=>{if(S.cal[k])delete S.cal[k];else{S.cal[k]=Date.now();if(S.miss)delete S.miss[k]}},S.cal[k]?'':'Tamamlandı');return}
   if(d.play){if(S.timer&&S.timer.k===d.play){S.timer=null;save();render();return}const e=CAL.find(x=>x.k===d.play);const dur=Math.min(180,e.min||25)||25;S.timer={k:e.k,end:Date.now()+dur*60000,dur};save();render();openTimer();return}
   if(t.id==='spin'){const i=Math.floor(Math.random()*WHEEL.length);const wh=$('wheel');wh.dataset.spun=1;wh.style.transform=`rotate(${-(5*360)-(i+.5)/WHEEL.length*360}deg)`;setTimeout(()=>{S.wheel[TK]={i,done:false};save();render();toast('Görevin: '+WHEEL[i])},3000);t.disabled=true;return}
@@ -2031,12 +2043,29 @@ $('bkin').addEventListener('input',async()=>{bkParsed=null;const v=$('bkin').val
 /* ===== v3: organize tabs, design, smart study ===== */
 const ICO={cal:'<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/>',book:'<path d="M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',flame:'<path d="M12 21c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 5-5 8 0 4 3 7 7 7z"/>',gift:'<path d="M4 10h16v10H4zM2 7h20v3H2zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',pen:'<path d="M4 20l4-1L19 8l-3-3L5 16zM14 6l3 3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
 const icon=(k,c)=>`<span class="ic" style="--hc:${c||'var(--g)'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]||ICO.star}</svg></span>`;
+/* 11.3: dört sekme; her sekme önce ne işe yaradığını yazan bir liste açar, sayfadan "geri" ile listeye dönülür */
+const SEKME={ana:'Bugün',ders:'Ders',hayat:'Yaşam',ilerleme:'Durumum',ayar:'Ayarlar'};
 const LAYOUT={
  ana:{items:['#rpghero','#todayplan','Takvimim','#coach','#todayrev','.quote',"Günün boss'u",'Haftalık hedefler','Görev zincirleri','Günlük çark','Haftalık meydan okuma','Ödül oyunu','.ghost']},
- ders:{subs:[['plan','Plan',['Ders dengesi','Haftalık plan','TYT geri sayım']],['calisma','Çalışma',['#qlog','Kronometre','Soru sayacı','Tekrar zamanı','Sınav provası']],['konular','Konular',['Konu haritası','#ctopc','Ders yetenek ağacı']],['deneme','Deneme',['Deneme netleri','#optic','#optres','#aytc','Net hedefi','Net kaybın nereden?']],['yanlis','Yanlış defteri',['Yanlış defteri']],['paragraf','Paragraf',['#paragraf']]]},
- hayat:{subs:[['aliskanlik','Alışkanlık',['#habc']],['saglik','Fiziksel',['Uyku','Spor','Ruh hali ve enerji','Ekran süresi']],['gunluk','Günlük',['Günlüğüm','Günlük istatistiklerim','Eski sayfalar']],['muh','Mühendislik',['#engc']],['ibadet','İbadet',['Namaz serisi',"Kur'an okuma",'Zikir','Kaza namazı']],['diger','Diğer',['Bıraktıklarım','Harcamalarım']]]},
- gunluk:{items:['#profc','#goalc','#unic']},
- ilerleme:{subs:[['analiz','Analiz',['#anc','#weekrep','#monrep','Haftalık karne','Yaptım – yapamadım','Aylık özet','Aylık tablo','Alanlara göre bu ay','Günlük ilerleme','Haftalık halkalar','En verimli saatlerin']],['oduller','Ödüller',['Sıradaki büyük ödül','Sandıklar','#chest2','#seasonq','Ödül dükkanı']],['profil','Profil',['Profil kartım','#xparea','#charstat','Hikâyen','Rozetler','Karakter ve temalar','Arkadaşla yarış']]]},
+ /* her satır: kimlik, ad, bölümler, ne işe yaradığı, simge */
+ ders:{soru:'Ders çalışırken ne yapacaksın?',subs:[
+  ['calisma','Soru ve süre',['#qlog','Kronometre','Soru sayacı','Tekrar zamanı','Sınav provası'],'Süre tut, çözdüğün soruyu yaz','clock'],
+  ['yanlis','Yanlış defteri',['Yanlış defteri'],'Yanlışlarını sakla, tekrar çöz','x'],
+  ['deneme','Denemeler',['Deneme netleri','#optic','#optres','#aytc','Net hedefi','Net kaybın nereden?'],'Netlerini gir, gelişimini gör','chart'],
+  ['konular','Konular',['Konu haritası','#ctopc','Ders yetenek ağacı'],'Hangi konu bitti, hangisi kaldı','book'],
+  ['paragraf','Paragraf',['#paragraf'],'Paragraf çöz, hatalarını bul','pen'],
+  ['plan','Haftalık plan',['Haftalık plan','Ders dengesi','TYT geri sayım'],'Derslerin ve sınava kalan gün','cal']]},
+ hayat:{soru:'Ders dışında neyi takip edeceksin?',subs:[
+  ['aliskanlik','Alışkanlıklar',['#habc','Bıraktıklarım'],'Her gün yaptıkların ve bıraktıkların','star'],
+  ['ibadet','İbadet',['Namaz serisi',"Kur'an okuma",'Zikir','Kaza namazı'],"Namaz, Kur'an, zikir ve kaza takibi",'moon'],
+  ['saglik','Sağlık',['Uyku','Spor','Ruh hali ve enerji','Ekran süresi'],'Uyku, spor, ruh hali ve ekran süresi','heart'],
+  ['gunluk','Günlük',['Günlüğüm','Günlük istatistiklerim','Eski sayfalar'],'Gününü yaz, eski sayfalarını oku','pen'],
+  ['para','Harcamalar',['Harcamalarım'],'Paranı nereye harcadığını yaz','money']]},
+ ilerleme:{soru:'Nasıl gidiyorsun?',subs:[
+  ['hedef','Hedeflerim',['#profc','#goalc','#engc','#unic'],'Ana hedefin ve küçük hedeflerin','target'],
+  ['analiz','Grafikler ve raporlar',['#anc','#weekrep','#monrep','Haftalık karne','Yaptım – yapamadım','Aylık özet','Aylık tablo','Alanlara göre bu ay','Günlük ilerleme','Haftalık halkalar','En verimli saatlerin'],'Haftan ve ayın nasıl geçti','chart'],
+  ['oduller','Ödüller',['Sıradaki büyük ödül','Sandıklar','#chest2','#seasonq','Ödül dükkanı'],'Altınla ödül al, görevlere bak','gift'],
+  ['profil','Profilim',['Profil kartım','#xparea','#charstat','Hikâyen','Rozetler','Karakter ve temalar','Arkadaşla yarış'],'Seviyen, rozetlerin, temalar','user']]},
  ayar:{items:['Ayarlar ve yedek','#homeset']}
 };
 const HICON={"Bugünün çalışma planı":['bolt','#0e6163'],'Takvimim':['cal'],"Günün boss'u":['flame','#b3301c'],'Haftalık hedefler':['target','#bd4a0c'],'Görev zincirleri':['star','#9a6412'],'Günlük çark':['gift','#e8a317'],'Haftalık meydan okuma':['flame','#bd4a0c'],'Ödül oyunu':['gift','#e8a317'],
@@ -2053,24 +2082,24 @@ function organize(){
   ['ilerleme','ayar'].forEach(t=>{if(!$('t-'+t)){const d=document.createElement('div');d.className='tab';d.id='t-'+t;main.appendChild(d)}});
   for(const[t,cfg] of Object.entries(LAYOUT)){const pane=$('t-'+t);
     if(cfg.items){cfg.items.forEach(k=>{const sct=findSec(k);if(sct)pane.appendChild(sct)})}
-    else{const nav=document.createElement('div');nav.className='subnav';nav.dataset.for=t;pane.prepend(nav);
-      cfg.subs.forEach(([id,label,list])=>{const b=document.createElement('button');b.dataset.sub=id;b.dataset.tab=t;b.textContent=label;nav.appendChild(b);
+    else{const nav=document.createElement('div');nav.className='subnav';nav.dataset.for=t;nav.innerHTML=`<p class="msoru">${cfg.soru}</p>`;const gr=document.createElement('div');gr.className='geri';gr.innerHTML=`<button data-t="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${SEKME[t]}</button><b></b>`;pane.prepend(nav,gr);
+      cfg.subs.forEach(([id,label,list,ne,sim])=>{const b=document.createElement('button');b.dataset.sub=id;b.dataset.tab=t;b.innerHTML=`${icon(sim)}<span class="ma"><b>${label}</b><small>${ne}</small></span>`;nav.appendChild(b);
         const sp=document.createElement('div');sp.className='sub';sp.dataset.s=t+':'+id;pane.appendChild(sp);list.forEach(k=>{const sct=findSec(k);if(sct)sp.appendChild(sct)})})}}
   // leftover sections from ders/hayat (safety): append to first sub
-  ['t-odul','t-analiz'].forEach(id=>{const e=$(id);if(e){[...e.querySelectorAll(':scope>section,:scope>.g2>section')].forEach(sc=>$('t-ilerleme').querySelector('.sub').appendChild(sc));e.remove()}});
+  ['t-odul','t-analiz','t-gunluk'].forEach(id=>{const e=$(id);if(e){[...e.querySelectorAll(':scope>section,:scope>.g2>section')].forEach(sc=>$('t-ilerleme').querySelector('.sub').appendChild(sc));e.remove()}});
   document.querySelectorAll('.g2').forEach(g=>{if(!g.querySelector('section'))g.remove()});
-  ['ders','hayat','ilerleme'].forEach(t=>{const p=$('t-'+t);[...p.children].forEach(c=>{if(!c.classList.contains('subnav')&&!c.classList.contains('sub'))c.remove()})});
+  ['ders','hayat','ilerleme'].forEach(t=>{const p=$('t-'+t);[...p.children].forEach(c=>{if(!/^(subnav|geri|sub)$/.test(c.classList[0]))c.remove()})});
   // hero into Bugün top
   const hero=document.querySelector('.hero');if(hero)$('t-ana').prepend(hero);
   // icons on headings
   document.querySelectorAll('h2').forEach(h=>{const tx=[...h.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();const ic=HICON[tx];if(ic&&!h.querySelector('.ic'))h.insertAdjacentHTML('afterbegin',icon(ic[0],ic[1]))});
   // nav
-  const TN=[['ana','Ana Sayfa','<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5M8 14h.01M12 14h.01M16 14h.01"/>'],['ders','Akademi','<path d="M12 5L2 10l10 5 10-5zM6 12.5V17c3 2.5 9 2.5 12 0v-4.500M22 10v5"/>'],['hayat','Gelişim','<path d="M12 21v-9M12 13C6 13 4 9 4 5c5 0 8 3 8 8zM12 11c0-4 3-6 8-6 0 4-3 7-8 7"/>'],['gunluk','Hedefler','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'],['ilerleme','Analiz','<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>']];
+  const TN=[['ana',SEKME.ana,'<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5M8 14h.01M12 14h.01M16 14h.01"/>'],['ders',SEKME.ders,'<path d="M12 5L2 10l10 5 10-5zM6 12.5V17c3 2.5 9 2.5 12 0v-4.500M22 10v5"/>'],['hayat',SEKME.hayat,'<path d="M12 21v-9M12 13C6 13 4 9 4 5c5 0 8 3 8 8zM12 11c0-4 3-6 8-6 0 4-3 7-8 7"/>'],['ilerleme',SEKME.ilerleme,'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>']];
   $('tabs').innerHTML=TN.map(([t,n,p])=>`<button data-t="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${n}</button>`).join('');
   // app bar
   const ab=document.createElement('header');ab.className='appbar';ab.innerHTML=`<div class="ring"><svg class="r" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="abring" cx="23" cy="23" r="21" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 132"/></svg><div class="av"><svg id="abav" viewBox="0 0 100 116"></svg></div><b id="ablv">1</b></div><div class="who"><b id="abname">Merhaba</b><span id="abtitle"></span></div><span class="pill f" id="abst"></span><span class="pill c" id="abco"></span><button class="gear" id="abgear" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICO.gear}</svg></button>`;
   document.body.prepend(ab);
-  if(!S.sub)S.sub={};if(S.tab==='odul'||S.tab==='analiz')S.tab='ilerleme';
+  if(!S.sub)S.sub={};if(S.tab==='odul'||S.tab==='analiz')S.tab='ilerleme';hedefYeri();
 }
 /* Paragraf Laboratuvarı köprüsü: modül (paragraf/) Hayat'a yalnız buradan erişir */
 const KPL={key,addD,pk,TK,AY,esc,toast,S:()=>S,degistir:(f,m)=>{change(f,m);return !DHATA.has(K)},calismaEkle:logQ,calismaSil:id=>{const x=(S.qs||[]).find(q=>q.id===id);if(x)qsSil(x)},cevapla:wqCevap,
@@ -2080,8 +2109,13 @@ const KPL={key,addD,pk,TK,AY,esc,toast,S:()=>S,degistir:(f,m)=>{change(f,m);retu
   taze:()=>localStorage.getItem(K)===JSON.stringify(S),disk:()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}},kopyaAl:takeSnap,veriYukle:applyData,veriDenetle:validS,
   modul:null,ciz(){try{if(this.modul)this.modul()}catch(e){console.error('paragraf',e)}}};
 window.__hayatParagraf=KPL;
-function applySubs(){document.querySelectorAll('.subnav').forEach(nav=>{const t=nav.dataset.for;const cur=(S.sub&&S.sub[t])||nav.querySelector('button').dataset.sub;
-  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sub===cur));document.querySelectorAll(`.sub[data-s^="${t}:"]`).forEach(p=>p.classList.toggle('on',p.dataset.s===t+':'+cur))});
+/* Hedefler sekmesi Durumum içine taşındı; eski kayıt ve eski düğmeler oraya gider */
+/* Android geri tuşu Bugün sekmesine basar (isTrusted=false); önce açık sayfadan listeye dönülür */
+document.addEventListener('click',e=>{if(e.isTrusted||!window.AndroidApp||!e.target.closest||!e.target.closest('#tabs [data-t=ana]')||document.querySelector('dialog[open]'))return;const g=document.querySelector('.tab.on .geri:not([hidden]) button');if(!g)return;e.preventDefault();e.stopImmediatePropagation();g.click()},true);
+function hedefYeri(){if(S.tab==='gunluk'){S.tab='ilerleme';S.sub=S.sub||{};S.sub.ilerleme='hedef'}}
+function applySubs(){document.querySelectorAll('.subnav').forEach(nav=>{const t=nav.dataset.for,bs=[...nav.querySelectorAll('button')],b=bs.find(b=>b.dataset.sub===(S.sub||{})[t]),cur=b?b.dataset.sub:'',g=nav.nextElementSibling;
+  nav.hidden=!!b;g.hidden=!b;g.querySelector('b').textContent=b?b.querySelector('b').textContent:'';
+  bs.forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll(`.sub[data-s^="${t}:"]`).forEach(p=>p.classList.toggle('on',p.dataset.s===t+':'+cur))});
   document.querySelectorAll('.tab.on .card,.tab.on .g2').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,8)));KPL.ciz()}
 function renderBar(){const X=xp(),L=lvlOf(X),st=streakInfo();const C=2*Math.PI*21;const r=$('abring');if(!r)return;r.setAttribute('stroke-dasharray',(C*L.x/L.need)+' '+C);
   $('ablv').textContent=L.l;$('abav').innerHTML=$('avatar').innerHTML;const h=now.getHours();$('abname').textContent=(h<11?'Günaydın':h<17?'Merhaba':h<22?'İyi akşamlar':'İyi geceler')+(S.name?', '+S.name:'');
@@ -2360,7 +2394,7 @@ function coachItems(){const out=[],tp=S.tp||{};
   const wq={};(S.wq||[]).forEach(w=>{if(w.st==='acik'&&wqYan(w))wq[w.d]=(wq[w.d]||0)+1});const wqt=Object.entries(wq).sort((a,b)=>b[1]-a[1])[0];if(wqt&&wqt[1]>=3)out.push({sc:55+wqt[1],t:`${wqt[0]}: ${wqt[1]} yanlış soru bekliyor`,why:'Yanlış defterinde tekrar çözülmemiş sorular birikiyor.',act:'Bugün bunları yeniden çöz.',go:'yanlis'});
   const hq=(S.wq||[]).filter(wqHard);if(hq.length)out.push({sc:75+hq.length,t:`${hq.length} inatçı soru var`,why:`Bu soruları en az 2 kez tekrar yanlış yaptın (${[...new Set(hq.map(w=>w.k))].slice(0,3).join(', ')}).`,act:'Doğru çözümlerine tekrar bak, sonra yeniden çöz.',go:'yanlis'});
   out.sort((a,b)=>b.sc-a.sc);const seen=new Set();return out.filter(x=>{const id=x.k||x.t;if(seen.has(id))return false;seen.add(id);return true}).slice(0,4)}
-function renderCoach(){const L=coachItems();$('coachl').innerHTML=L.length?L.map(x=>`<div class="coach"><b>${esc(x.t)}</b><div class="why">Neden: ${esc(x.why)}</div><div style="font-size:14px;margin-top:6px">${esc(x.act)}</div>${x.k||x.go?`<div class="acts">${x.k?`<button data-tpd="${esc(x.k)}">Konuyu aç</button>`:''}${x.go==='todayrev'?'<button data-cgo="todayrev">Tekrarlara git</button>':''}${x.go==='yanlis'?'<button data-cgo="yanlis">Yanlış defteri</button>':''}</div>`:''}</div>`).join(''):'<p class="mut" style="margin:0">Konu bazlı soru kaydettikçe (Ders → Çalışma → Soru çözdüm) sana özel öneriler burada çıkacak.</p>'}
+function renderCoach(){const L=coachItems();$('coachl').innerHTML=L.length?L.map(x=>`<div class="coach"><b>${esc(x.t)}</b><div class="why">Neden: ${esc(x.why)}</div><div style="font-size:14px;margin-top:6px">${esc(x.act)}</div>${x.k||x.go?`<div class="acts">${x.k?`<button data-tpd="${esc(x.k)}">Konuyu aç</button>`:''}${x.go==='todayrev'?'<button data-cgo="todayrev">Tekrarlara git</button>':''}${x.go==='yanlis'?'<button data-cgo="yanlis">Yanlış defteri</button>':''}</div>`:''}</div>`).join(''):'<p class="mut" style="margin:0">Konu bazlı soru kaydettikçe (Ders → Soru ve süre → Soru çözdüm) sana özel öneriler burada çıkacak.</p>'}
 /* --- optical exam --- */
 const OSEC=[['tr','Türkçe',1,40],['sos','Sosyal',41,60],['mat','Matematik',61,100],['fen','Fen',101,120]];
 const OSUB=[['Tarih',41,45],['Coğrafya',46,50],['Felsefe',51,55],['Din',56,60],['Fizik',101,107],['Kimya',108,114],['Biyoloji',115,120]];
@@ -2448,7 +2482,7 @@ function renderAnc(){const seg=$('anseg');if(!seg)return;seg.innerHTML=[['7','7 
   <div class="ah3">Çalışma süresi</div>${anBars(mins,B,hFmt,'var(--g)')}
   <div class="ah3">Çözülen soru</div>${anBars(qs,B,v=>v,'#0e6163')}
   <div class="ah3">Derslere göre çalışma (${rng})</div>${pt?Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([d,m])=>`<div class="bar"><span>${esc(d)}</span><div class="t"><i style="width:${m/pm*100}%;background:${CC[d]||'#9a6412'}"></i></div><b>%${Math.round(m/pt*100)}</b></div>`).join(''):'<p class="mut" style="margin:0">Bu aralıkta kayıtlı ders çalışması yok.</p>'}
-  <div class="ah3">Doğru, yanlış ve boş oranı (${rng})</div>${n?`<div class="dyb"><i style="width:${c/n*100}%;background:var(--g)"></i><i style="width:${w/n*100}%;background:#b3301c"></i><i style="width:${bl/n*100}%;background:#8a958d"></i></div><div class="mut" style="font-size:13px">${c} doğru (%${Math.round(c/n*100)}) · ${w} yanlış (%${Math.round(w/n*100)}) · ${bl} boş (%${Math.round(bl/n*100)})</div>`:'<p class="mut" style="margin:0">Konu bazlı soru kaydı yok (Ders → Çalışma → Soru çözdüm).</p>'}
+  <div class="ah3">Doğru, yanlış ve boş oranı (${rng})</div>${n?`<div class="dyb"><i style="width:${c/n*100}%;background:var(--g)"></i><i style="width:${w/n*100}%;background:#b3301c"></i><i style="width:${bl/n*100}%;background:#8a958d"></i></div><div class="mut" style="font-size:13px">${c} doğru (%${Math.round(c/n*100)}) · ${w} yanlış (%${Math.round(w/n*100)}) · ${bl} boş (%${Math.round(bl/n*100)})</div>`:'<p class="mut" style="margin:0">Konu bazlı soru kaydı yok (Ders → Soru ve süre → Soru çözdüm).</p>'}
   <div class="ah3">TYT net gelişimi</div>${ex.length?`<div class="ach">${ex.slice(-12).map((e,i,a)=>{const v=tot(e),mx=Math.max(1,...a.map(tot));return `<div class="c${i===a.length-1?' td':''}"><small>${v}</small><i style="height:${Math.max(0,v)/mx*100}%;--ac:#bd4a0c"></i></div>`}).join('')}</div><div class="alab">${ex.slice(-12).map(e=>`<span>${esc(e.d.slice(5).split('-').reverse().join('.'))}</span>`).join('')}</div>`:'<p class="mut" style="margin:0">Henüz deneme kaydı yok.</p>'}
   <div class="ah3">AYT net gelişimi</div>${(S.ayt||[]).length?(()=>{const L=[...S.ayt].sort((a,b)=>a.d<b.d?-1:1).slice(-12),tt=e=>Math.round(e.n.reduce((a,b)=>a+b,0)*100)/100,mx=Math.max(1,...L.map(tt));return `<div class="ach">${L.map((e,i)=>`<div class="c${i===L.length-1?' td':''}"><small>${String(tt(e)).replace('.',',')}</small><i style="height:${Math.max(0,tt(e))/mx*100}%;--ac:#0e6163"></i></div>`).join('')}</div><div class="alab">${L.map(e=>`<span>${esc(e.d.slice(5).split('-').reverse().join('.'))}</span>`).join('')}</div>`})():'<p class="mut" style="margin:0">Henüz AYT denemesi yok.</p>'}
   <div class="ah3">Hedef gerçekleşme</div>${(S.goals||[]).filter(g=>!g.arch).length?(S.goals||[]).filter(g=>!g.arch).slice(0,8).map(g=>`<div class="bar"><span>${esc(g.t)}</span><div class="t"><i style="width:${gPct(g)}%;background:var(--g)"></i></div><b>%${gPct(g)}</b></div>`).join(''):'<p class="mut" style="margin:0">Henüz hedef yok.</p>'}
@@ -2838,7 +2872,7 @@ function renderNew(){
   if(!y){y=document.createElement('aside');y.id='yan';y.innerHTML=`<div class="lg">${LOGO}Hayat</div><div id="yanb"></div><svg class="dag" viewBox="0 0 272 118" aria-hidden="true"><circle cx="178" cy="32" r="29" fill="var(--gun)" opacity=".85"/><path d="M0 52Q40 34 78 50T150 44T272 38V118H0z" fill="var(--dag1)"/><path d="M0 74 60 44 106 20 150 62 196 52 236 36 272 54V118H0z" fill="var(--dag2)"/><path d="M0 98Q52 74 104 82 150 100 190 76 228 58 272 82V118H0z" fill="var(--dag3)"/></svg>`;document.body.prepend(y)}
   if(mq&&nav.parentNode!==y)y.insertBefore(nav,$('yanb'));if(!mq&&nav.parentNode===y)document.body.appendChild(nav);
   if(!$('logo')){const b=document.querySelector('.appbar');b.insertAdjacentHTML('afterbegin',`<div id="logo">${LOGO}<b>Hayat</b></div><div id="hdr"></div><span class="pill" id="hdf"></span>`)}
-  $('hdr').innerHTML=S.tab==='ana'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${ICO.cal}</svg>Bugün, ${TODAY.getDate()} ${AY[TODAY.getMonth()]} ${GT[TODAY.getDay()]}`:({ders:'Akademi',hayat:'Gelişim',gunluk:'Hedefler',ilerleme:'Analiz',ayar:'Ayarlar'})[S.tab]||'';
+  $('hdr').innerHTML=S.tab==='ana'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${ICO.cal}</svg>Bugün, ${TODAY.getDate()} ${AY[TODAY.getMonth()]} ${GT[TODAY.getDay()]}`:SEKME[S.tab]||'';
   $('hdf').textContent=(S.prof||{}).rank?'Hedefim: ilk '+(+S.prof.rank).toLocaleString('tr-TR'):'';$('hdf').hidden=!(S.prof||{}).rank;
   const f=v=>String(Math.round(v*100)/100).replace('.',','),la=a=>[...(a||[])].sort((p,q)=>p.d<q.d?-1:1).at(-1),su=e=>e?f(e.n.reduce((a,b)=>a+b,0)):'—',t=la(S.exams),a=la(S.ayt);
   const hb=(S.hab||[]).filter(h=>!h.arch).slice(0,4);
@@ -2943,7 +2977,7 @@ function trend(s,hd,name,ex,max,col){if(!s)return;const tot=e=>e.n.reduce((a,b)=
     if(l||x-lx>62&&xe-x>62){lx=x;g+=`<text x="${x}" y="${H-7}" text-anchor="${v.length===1?'middle':l?'end':i?'middle':'start'}" font-size="13" fill="var(--mut)">${lb(i)}</text>`}});
   s.innerHTML=g}
 const drawAyt=()=>trend($('aytchart'),$('ayth'),'AYT',[...(S.ayt||[])].sort((a,b)=>a.d<b.d?-1:1),80,'var(--m4)');
-function showTab(){setTimeout(()=>{try{renderNew()}catch(e){console.error(e)}});try{bkSched()}catch(e){}if(!$('t-'+S.tab))S.tab='ana';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);applySubs();drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
+function showTab(){setTimeout(()=>{try{renderNew()}catch(e){console.error(e)}});try{bkSched()}catch(e){}hedefYeri();if(!$('t-'+S.tab))S.tab='ana';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+S.tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));window.scrollTo(0,0);applySubs();drawLine();drawEx([...S.exams].sort((a,b)=>a.d<b.d?-1:1))}
 {const a=snaps().filter(x=>!x.es),last=a[a.length-1],lv=(()=>{try{return localStorage.getItem('hayat-oyun-lastver')}catch(e){return null}})();
  if(lv!==APPV){takeSnap(lv?'Güncelleme öncesi ('+lv+' → '+APPV+')':'İlk kopya');try{localStorage.setItem('hayat-oyun-lastver',APPV)}catch(e){}}
  else if(!last||key(new Date(last.t))!==TK)takeSnap('Günlük kopya');}
@@ -3855,7 +3889,7 @@ function gunlukE(){const d=D(),o=oturumlar(d),b=topla(arada(o,[K.TK,K.TK])),h=VK
 <p class="pl-gb">${b.n?`Bugünkü doğruluk %${Math.round(b.dog)}${b.n>=h?'. Hedefini tamamladın.':''}`:'Bugün henüz paragraf kaydın yok.'}</p>
 <div class="pl-dz">${dg('calis',sim('oynat')+'Çalışmaya başla','ana')}${dg('plan',sim('hedef')+'Günlük planı gör')}</div></div></section>
 <div class="pl-bb">${kutu('grafik')}<div><h3>Performansım</h3><p>Paragraf çalışmalarındaki durumun</p></div>${donemSec()}</div>
-${!o.length?bosluk('grafik','Henüz paragraf çalışman yok','İlk testini kaydettiğinde doğru, yanlış, net ve süre burada görünür. Çalışma sekmesindeki “Soru çözdüm” kutusundan Türkçe, Paragraf diye girdiğin kayıtlar da buraya gelir.',dg('calis',sim('artik')+'Çalışma kaydet','ana')+dg('demo:1',sim('goz')+'Örnek veriyle gör')):`<div class="pl-pf">${kart('hedef','Çözülen soru',t.n,p1)}${kart('ok','Doğru',t.c,p2,'d')}${kart('carpi','Yanlış',t.w,t.n?pil('%'+yz[1]):'')}${kart('eksi','Boş',t.b,t.n?pil('%'+yz[2]):'')}${kart('terazi','Net',ky(t.net),t.n?kr('doğru − yanlış ÷ 4'):'')}${kart('kum','Ortalama süre',t.ort===null?'—':sureP(t.ort).map(([n,b])=>`<span>${n}<small> ${b}</small></span>`).join(' '),p6,t.ort>=600?'s uz':'s')}</div>${t.n?'':'<p class="pl-mut pl-ort">Bu dönemde kayıt yok.</p>'}`}
+${!o.length?bosluk('grafik','Henüz paragraf çalışman yok','İlk testini kaydettiğinde doğru, yanlış, net ve süre burada görünür. Soru ve süre sayfasındaki “Soru çözdüm” kutusundan Türkçe, Paragraf diye girdiğin kayıtlar da buraya gelir.',dg('calis',sim('artik')+'Çalışma kaydet','ana')+dg('demo:1',sim('goz')+'Örnek veriyle gör')):`<div class="pl-pf">${kart('hedef','Çözülen soru',t.n,p1)}${kart('ok','Doğru',t.c,p2,'d')}${kart('carpi','Yanlış',t.w,t.n?pil('%'+yz[1]):'')}${kart('eksi','Boş',t.b,t.n?pil('%'+yz[2]):'')}${kart('terazi','Net',ky(t.net),t.n?kr('doğru − yanlış ÷ 4'):'')}${kart('kum','Ortalama süre',t.ort===null?'—':sureP(t.ort).map(([n,b])=>`<span>${n}<small> ${b}</small></span>`).join(' '),p6,t.ort>=600?'s uz':'s')}</div>${t.n?'':'<p class="pl-mut pl-ort">Bu dönemde kayıt yok.</p>'}`}
 <div class="pl-ik"><div><div class="pl-bb">${kutu('kitap')}<div><h3>Son yaptığım hatalar</h3><p>Defterinde açık duran son yanlışların</p></div></div>
 ${hat.length?`<ul class="pl-hs">${hat.map(x=>`<li>${kutu(TSIM[x.st]||'soru')}<div><b>${esc(turAd(x.st)||'Soru türü yazılmamış')}</b><span>${x.b?esc(hataAd(x.b)):'Hata türü henüz seçilmedi'}</span></div><dl><div><dt>Son tekrar</dt><dd>${x.v.last?gk(x.v.last):'Yapılmadı'}</dd></div><div><dt>Bu hata</dt><dd>${x.b&&x.b!=='bel'?say[x.b]+' kez':'—'}</dd></div></dl>${dg('soru:'+x.id,sim('tekrar')+'Tekrar et','ana')}</li>`).join('')}</ul>`:bosluk('ok',q.length?'Açık yanlışın kalmadı':'Burada henüz yanlış yok','Yanlış yaptığın soruyu Çözüm Masası’nda incelediğinde buraya gelir.',dg('git:masa',sim('masa')+'Çözüm Masası’nı aç'))}${dgm?`<div class="pl-dgm">${sim('soru')}<p><b>${dgm} sorunun doğru cevabı yazılmadı.</b> Doğrulanana kadar yanlış sayılmaz.</p>${dg('dgm','Tamamla')}</div>`:''}</div>
 <aside class="pl-not"><h3>${hk.kisisel?'Bugün dikkat etmem gerekenler':'Her paragrafta işe yarar'}</h3><ol>${hk.l.map(x=>`<li>${esc(x.t)}${x.n?`<small>Son 30 günde ${x.n} kez</small>`:''}</li>`).join('')}</ol><p>${hk.kisisel?'Kendi sınıflandırdığın yanlışlardan seçildi.':'Bunlar genel ipuçları, sana özel değil. Aynı hatayı üç kez işaretlediğinde burada senin hatırlatmaların çıkar.'}</p></aside></div>
@@ -3864,7 +3898,7 @@ ${VK.demo()?'':`<p class="pl-onz">${dg('demo:1',sim('goz')+'Tasarım Önizleme: 
 const hataAd=k=>k==='bel'?'Belirsiz':(hataBul(k)||{}).ad||'';
 /* --- çalışma formu --- */
 function calisAc(){const s=oturumlar(D()).filter(x=>x.ky).pop()||{},say=(k,a)=>`<label>${a}<input name="${k}" inputmode="numeric" maxlength="3" autocomplete="off"></label>`;
-  ac(`<form class="pl-f" data-f="calis" novalidate><h3>Çalışmanı kaydet</h3><p class="pl-mut">Kayıt, Çalışma sekmesindeki soru sayacına ve XP’ne bir kez işlenir. Aynı testi orada ayrıca girme.</p>
+  ac(`<form class="pl-f" data-f="calis" novalidate><h3>Çalışmanı kaydet</h3><p class="pl-mut">Kayıt, Soru ve süre sayfasındaki soru sayacına ve XP’ne bir kez işlenir. Aynı testi orada ayrıca girme.</p>
 <div class="pl-g4">${say('n','Toplam soru')}${say('c','Doğru')}${say('w','Yanlış')}${say('b','Boş')}</div><p class="pl-top" aria-live="polite"></p>
 <div class="pl-g2"><label>Tarih<input type="date" name="dk" value="${K.TK}" max="${K.TK}" min="${G(-365)}"></label><div class="pl-al"><span id="plsure">Toplam süre</span><div class="pl-sr" role="group" aria-labelledby="plsure"><input name="dd" inputmode="numeric" maxlength="3" aria-label="Dakika"><span>dk</span><input name="sn" inputmode="numeric" maxlength="2" aria-label="Saniye"><span>sn</span></div></div>
 <label>Kaynak adı<input name="ky" maxlength="60" value="${esc(s.ky||'')}" placeholder="Yayınevi"></label><label>Kitap adı<input name="kt" maxlength="80" value="${esc(s.kt||'')}"></label><label>Test numarası<input name="ts" maxlength="20"></label><label>Kullandığın teknik<select name="tk">${secenek(TEKNIK,'','Seçilmedi')}</select></label></div>
@@ -4684,6 +4718,8 @@ K.modul=z=>{const g=gorunur();if(g&&!gorunduMu){hazirla();setTimeout(denetle,800
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pldepo]'))K.depolama()});
 /* Android geri tuşu sayfada Ana Sayfa sekmesine basar. Pencere açıkken sekme değişmez, yalnız üstteki pencere kapanır */
 document.addEventListener('click',e=>{const d=duz.open?duz:pen.open?pen:null;if(!d||!e.target.closest||!e.target.closest('#tabs [data-t=ana]'))return;e.preventDefault();e.stopImmediatePropagation();if(d===pen)return kapa();if(E&&E.coz)dzEy('vazgec')},true);
+/* uygulama doğrudan bu sayfada yenilenirse ekran boş kalmasın */
+try{if(gorunur())K.modul()}catch(e){console.error('paragraf',e)}
 })();
 </script>
 <!-- PARAGRAF:GOVDE:SON -->

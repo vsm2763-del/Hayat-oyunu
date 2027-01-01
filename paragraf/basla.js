@@ -32,3 +32,5 @@ K.modul=z=>{const g=gorunur();if(g&&!gorunduMu){hazirla();setTimeout(denetle,800
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pldepo]'))K.depolama()});
 /* Android geri tuşu sayfada Ana Sayfa sekmesine basar. Pencere açıkken sekme değişmez, yalnız üstteki pencere kapanır */
 document.addEventListener('click',e=>{const d=duz.open?duz:pen.open?pen:null;if(!d||!e.target.closest||!e.target.closest('#tabs [data-t=ana]'))return;e.preventDefault();e.stopImmediatePropagation();if(d===pen)return kapa();if(E&&E.coz)dzEy('vazgec')},true);
+/* uygulama doğrudan bu sayfada yenilenirse ekran boş kalmasın */
+try{if(gorunur())K.modul()}catch(e){console.error('paragraf',e)}
