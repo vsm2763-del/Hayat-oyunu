@@ -406,15 +406,15 @@ body.simple .gm{display:none!important}
 </section>
 <section class="card"><div class="row"><h2>Ödül oyunu</h2><span class="chip">altın kazan</span></div><div id="mini"></div></section>
 <style>
-.chain{border:2px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;background:var(--card)}
-.chain .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.path{display:flex;align-items:flex-start;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity}
-.node{flex:none;width:86px;text-align:center;position:relative;scroll-snap-align:start}
-.node::before{content:"";position:absolute;top:21px;left:-50%;width:100%;height:4px;background:var(--line);z-index:0}
-.node:first-child::before{display:none}.node.dn::before{background:var(--cc)}
-.node i{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;margin:0 auto;border-radius:50%;border:3px solid var(--cc);background:var(--card);font:800 15px var(--fd);font-style:normal;color:var(--cc)}
-.node.dn i{background:var(--cc);color:#fff}.node.nx i{box-shadow:0 0 0 5px color-mix(in srgb,var(--cc) 25%,transparent)}
-.node small{display:block;font-size:11px;line-height:1.25;margin-top:4px;color:var(--mut)}.node b{display:block;font-size:11px}
+/* 11.5: görev zincirleri tren hattı olarak */
+.chain{border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;background:var(--card);min-width:0}
+.hz .tb{display:flex;align-items:center;gap:10px;background:var(--cc);color:var(--card);border-radius:13px;padding:9px 13px}
+.hz .tb svg{flex:none;width:26px;height:26px}
+.hz .tb b{display:block;font:700 17px/1.2 var(--fb)}.hz .tb small{display:block;font-size:13px;line-height:1.3}
+.hz .ry{overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:thin}
+.hz .ry svg{display:block;flex:none}.hz .ry text{font-family:var(--fb);fill:var(--ink)}
+.hz .sr{margin-top:6px;font-size:14px;line-height:1.4;color:var(--mut)}.hz .sr b{color:var(--ink)}
+@media(min-width:700px){.hz{display:grid;grid-template-columns:172px minmax(0,1fr);align-items:start}.hz .ry{margin-top:0}.hz .tb{margin-top:var(--tt);border-radius:13px 0 0 13px;min-height:58px}.hz .sr{grid-column:1/-1}}
 </style>
 <section class="card"><div class="row"><h2>Görev zincirleri</h2><span class="chip">zincir bitince +150 XP</span></div>
   <p class="mut" style="margin:0 0 8px">Bu haftanın Google Takvim etkinliklerinden oluşuyor. Takvimde işaretledikçe zincir ilerler.</p>
@@ -1209,7 +1209,7 @@ details.tp .tl input:checked{background:var(--lc2);box-shadow:inset 0 0 0 3px va
 :root[data-skin^=hayat] #t-ana .rvi span.mut{display:inline-block;line-height:1.35}
 :root[data-skin^=hayat] #t-ana .quote{background:var(--soft);border-color:transparent;text-align:center;padding:20px}
 :root[data-skin^=hayat] #t-ana .gl .x{min-height:38px;min-width:38px;padding:0;border:0;background:none;color:var(--mut);font-size:20px}
-:root[data-skin^=hayat] #t-ana .gl .t{height:9px}:root[data-skin^=hayat] #t-ana .chain .t{height:8px}
+:root[data-skin^=hayat] #t-ana .gl .t{height:9px}
 :root[data-skin^=hayat] #wgadd>div{border-top:1px solid var(--line)!important;margin-top:16px!important;padding-top:14px!important}
 :root[data-skin^=hayat] #t-ana .gtype{margin:10px 0;gap:8px}:root[data-skin^=hayat] #t-ana .gtype button{border-radius:999px;padding:0 14px}
 @media(max-width:999px){
@@ -1231,7 +1231,7 @@ details.tp .tl input:checked{background:var(--lc2);box-shadow:inset 0 0 0 3px va
 @media(max-width:379px){:root[data-skin^=hayat] #t-ana .dls{grid-template-columns:minmax(0,1fr)}:root[data-skin^=hayat] #t-ana .rvi{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:700px){
 :root[data-skin^=hayat] #t-ana .dls{padding:10px;grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
-:root[data-skin^=hayat] #t-ana :is(#coachl,#wg,#chains):has(>:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-skin^=hayat] #t-ana :is(#coachl,#wg):has(>:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:700px) and (max-width:999px){:root[data-skin^=hayat] #hrest{grid-template-columns:repeat(3,minmax(0,1fr))}:root[data-skin^=hayat] #t-ana #todayplan{padding:16px}:root[data-skin^=hayat] #t-ana #todayplan>.row{right:30px;top:30px}}
 @media(min-width:1000px){
@@ -1282,7 +1282,7 @@ const toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m
 const CATS=[['Namaz',/namaz/i],['Türkçe',/Türkçe/],['Matematik',/Mat:/],['Fen',/Fen/],['Anneme yardım',/Anneme/i],['YouTube',/YT|Shorts/i],['Yemek',/Yemek|makarna/i],['Mola',/Mola/i]];
 const cat=t=>{for(const[c,r]of CATS)if(r.test(t))return c;return 'Diğer'};
 const CC={'Namaz':'#0e5052','Türkçe':'#bd4a0c','Matematik':'#9a6412','Fen':'#417d61','Anneme yardım':'#2b7256','YouTube':'#9c3a4c','Yemek':'#a8791a','Mola':'#8a7768','Diğer':'#735a4c'};
-const APPV='11.4';
+const APPV='11.5';
 let CAL=[],CALSRC='embed';try{CAL=JSON.parse($('caldata').textContent)}catch(e){}if(window.__PID!=='p1')CAL=[];
 try{if(CAL.length)localStorage.setItem('hayat-oyun-calbak',JSON.stringify(CAL));const ic=JSON.parse(localStorage.getItem('hayat-oyun-icsev')||'null');if(ic&&ic.ev&&ic.ev.length){CAL=ic.ev;CALSRC='ics'}else if(!CAL.length){CAL=JSON.parse(localStorage.getItem('hayat-oyun-calbak')||'[]');CALSRC='bak'}}catch(e){}
 /* --- iCal parser --- */
@@ -1893,12 +1893,20 @@ function swMin(dk){return S.study.filter(x=>x.dk===dk).reduce((a,x)=>a+x.sec,0)/
 /* chains */
 function chainsOf(ws){return CHC.map(c=>{const l=[];for(let i=0;i<7;i++)evs(key(addD(ws,i)),c).forEach(e=>l.push(e));return{c,l}}).filter(x=>x.l.length)}
 function chainBonus(){const weeks=new Set(Object.keys(BY).map(dk=>wkKey(pk(dk))));let x=0;weeks.forEach(w=>chainsOf(pk(w)).forEach(ch=>{if(ch.l.every(done))x+=150}));return x}
+const ZHAT={'Türkçe':3,'Matematik':1,'Fen':4,'Anneme yardım':5};
+/* bir zincir = bir hat; hafta içindeki her etkinlik bir durak. Üç durakta bir hat bir basamak çıkar ya da iner */
+function zincirHat(ch,nx){const c='var(--cc)',n=ch.l.length,X=i=>84+i*122,Y=i=>i%6<3?92:62,W=X(n-1)+72,pt=[[0,Y(0)]];
+  for(let i=0;i<n;i++){if(i&&Y(i)!==Y(i-1))pt.push([X(i)-76,Y(i-1)],[X(i)-46,Y(i)]);pt.push([X(i),Y(i)])}
+  const P=a=>'M'+a.map(p=>p.join(' ')).join('L'),k=nx<0?pt.length:pt.findIndex(p=>p[0]===X(nx))+1,yol=(a,o)=>`<path d="${P(a)}" fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"${o}/>`;
+  let alt=0;const du=ch.l.map((e,i)=>{const x=X(i),y=Y(i),cu=i===nx,ok=done(e),d=pk(e[0]),ad=e[3].replace(/^[^\wÇĞİÖŞÜçğıöşü]+/,'').replace(/^(TYT )?(Mat|Matematik|Fen|Türkçe|Anneme yardım): */,'').replace(/^TYT /,'')||e[3],L=hatWrap(ad,15),y0=y+(cu?40:31);alt=Math.max(alt,y0+17+L.length*16);
+    return `<g><title>${esc(e[3])}</title>${cu?`<circle cx="${x}" cy="${y}" r="24" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="18" fill="var(--card)" stroke="${c}" stroke-width="5"/><svg x="${x-11}" y="${y-11}" width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:${c}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${TREN}</svg>`:`<circle cx="${x}" cy="${y}" r="11" fill="${ok?c:'var(--card)'}" stroke="${c}" stroke-width="4"/>${ok?`<path d="M${x-4} ${y}l3 3.500 5-6.500" fill="none" stroke="var(--card)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>`:''}`}<text x="${x}" y="${y0}" text-anchor="middle" font-size="13" font-weight="700">${GN[d.getDay()]} ${esc(e[1])}</text>${L.map((t,q)=>`<text x="${x}" y="${y0+17+q*16}" text-anchor="middle" font-size="13.500" font-weight="${cu?700:500}">${esc(t)}</text>`).join('')}</g>`}).join('');
+  const ust=Math.min(...ch.l.map((_,i)=>Y(i)-20),nx<0?99:Y(nx)-64);
+  return{x:nx<0?0:X(nx),y:Y(0)-ust,svg:`<svg width="${W}" height="${alt-ust}" viewBox="0 ${ust} ${W} ${alt-ust}" role="img" aria-label="${esc(ch.c)} hattı, ${n} durak. ${esc(ch.l.map((e,i)=>GN[pk(e[0]).getDay()]+' '+e[1]+' '+e[3]+(done(e)?' bitti':i===nx?' sıradaki':'')).join(', '))}">${yol(pt,' opacity=".38"')}${k>1?yol(pt.slice(0,k),''):''}${du}${nx<0?'':hatPin(X(nx),Y(nx)-32,c,Math.max(0,78-X(nx)))}</svg>`}}
 function renderChains(){const ws=weekStart(TODAY),chs=chainsOf(ws);
-  $('chains').innerHTML=chs.length?chs.map(ch=>{const n=ch.l.filter(done).length,fin=n===ch.l.length,nx=ch.l.findIndex(e=>!done(e));
-    return `<div class="chain" style="--cc:${CC[ch.c]}"><div class="hd"><b style="font:800 17px var(--fd);color:${CC[ch.c]}">${esc(ch.c)} zinciri</b><span class="chip">${n}/${ch.l.length}${fin?' · bitti!':''}</span></div>
-    <div class="path">${ch.l.map((e,i)=>{const d=pk(e[0]);return `<div class="node${done(e)?' dn':''}${i===nx?' nx':''}"><i>${done(e)?'✓':i+1}</i><b>${GN[d.getDay()]} ${e[1]}</b><small>${esc(e[3].replace(/^[^\wÇĞİÖŞÜçğıöşü]+/,'').replace(/^(TYT |Mat: |TYT Fen: |TYT Türkçe: )/,'').slice(0,34))}</small></div>`}).join('')}</div>
-    <div class="t"><i style="width:${n/ch.l.length*100}%;background:${CC[ch.c]}"></i></div>${fin?'':`<div class="mut" style="margin-top:6px;font-size:13px">Sıradaki: ${esc(ch.l[nx][3])} · ${GT[pk(ch.l[nx][0]).getDay()]} ${ch.l[nx][1]}</div>`}</div>`}).join(''):'<p class="mut">Bu hafta takviminde ders ya da ev görevi yok.</p>';
-  setTimeout(()=>document.querySelectorAll('.chain .path').forEach(p=>{const nx=p.querySelector('.nx');if(nx)p.scrollLeft=Math.max(0,nx.offsetLeft-p.offsetLeft-90)}),0)}
+  $('chains').innerHTML=chs.length?chs.map(ch=>{const n=ch.l.filter(done).length,nx=ch.l.findIndex(e=>!done(e)),h=zincirHat(ch,nx),e=ch.l[nx];
+    return `<div class="chain hz" style="--cc:var(--m${ZHAT[ch.c]||6});--tt:${Math.max(0,h.y-29)}px"><div class="tb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TREN}</svg><span><b>${esc(ch.c)} Hattı</b><small>${n}/${ch.l.length} durak${e?'':' · bitti!'}</small></span></div>
+    <div class="ry" tabindex="0" role="group" aria-label="${esc(ch.c)} hattı durakları" data-x="${h.x}">${h.svg}</div>${e?`<div class="sr">Sıradaki durak: <b>${esc(e[3])}</b> · ${GT[pk(e[0]).getDay()]} ${esc(e[1])}</div>`:''}</div>`}).join(''):'<p class="mut">Bu hafta takviminde ders ya da ev görevi yok.</p>';
+  setTimeout(()=>document.querySelectorAll('.hz .ry').forEach(r=>{r.scrollLeft=Math.max(0,+r.dataset.x-r.clientWidth/2)}),0)}
 
 /* weekly plan from calendar */
 function renderPlan(){const ws=plW,we=addD(ws,6);$('plname').textContent=ws.getDate()+' '+AY[ws.getMonth()].slice(0,3)+' – '+we.getDate()+' '+AY[we.getMonth()].slice(0,3);
